@@ -17,7 +17,7 @@ namespace HelmetHustle
         Label timer, weather, objectives, missionObjectives, inventory, notice, prompt, room, resultText, status, guardAlert, shopSummary, rewardStatus;
         TextField nameInput, addressInput, codeInput;
         IntegerField lockpickCount, wrenchCount;
-        ProgressBar theft, stamina;
+        ProgressBar theft, collection, stamina;
         bool missionOpen, pauseOpen, shopOpen;
         int pendingCharacter = -1;
         float nextRefresh;
@@ -37,7 +37,7 @@ namespace HelmetHustle
             guardAlert = root.Q<Label>("guardAlert"); shopSummary = root.Q<Label>("shopSummary"); rewardStatus = root.Q<Label>("rewardStatus");
             nameInput = root.Q<TextField>("playerName"); addressInput = root.Q<TextField>("address"); codeInput = root.Q<TextField>("roomCode");
             lockpickCount = root.Q<IntegerField>("lockpickCount"); wrenchCount = root.Q<IntegerField>("wrenchCount");
-            theft = root.Q<ProgressBar>("theftProgress"); stamina = root.Q<ProgressBar>("stamina");
+            theft = root.Q<ProgressBar>("theftProgress"); collection = root.Q<ProgressBar>("collectionProgress"); stamina = root.Q<ProgressBar>("stamina");
 
             root.Q<Button>("soloButton").clicked += () => { SetName(); HustleConnection.Instance.StartLocal(true); };
             root.Q<Button>("localHostButton").clicked += () => { SetName(); HustleConnection.Instance.StartLocal(false); };
@@ -121,6 +121,14 @@ namespace HelmetHustle
             Cursor.lockState = modal ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = modal;
 
+            if (connected && match != null && match.IsSpawned)
+            {
+                var collecting = match.LocalInteracting && !match.LocalStealing;
+                collection.value = collecting && match.LocalInteractionDuration > 0
+                    ? Mathf.Clamp01((float)((match.Now - match.LocalInteractionStart) / match.LocalInteractionDuration)) * 100
+                    : 0;
+                Show(collection, collecting);
+            }
 
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + .1f;

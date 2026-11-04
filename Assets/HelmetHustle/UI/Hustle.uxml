@@ -19,6 +19,7 @@
             <ui:VisualElement class="interaction" picking-mode="Ignore">
                 <ui:Label name="prompt" class="prompt" />
                 <ui:ProgressBar name="theftProgress" title="PICKPOCKET" low-value="0" high-value="100" class="hidden" />
+                <ui:ProgressBar name="collectionProgress" title="COLLECTING ITEM" low-value="0" high-value="100" class="hidden" />
             </ui:VisualElement>
             <ui:VisualElement class="bottom" picking-mode="Ignore">
                 <ui:Label name="notice" class="notice" />
