@@ -36,6 +36,20 @@
 *.unitypackage
 *.log
 
+# Unused Unity template art and demo scenes
+/Assets/Shooter/Art/
+/Assets/Shooter/Art.meta
+/Assets/Shooter/Prefabs/
+/Assets/Shooter/Prefabs.meta
+/Assets/Shooter/TestScenes/
+/Assets/Shooter/TestScenes.meta
+/Assets/Platformer/Audio/
+/Assets/Platformer/Audio.meta
+/Assets/Platformer/Prefabs/
+/Assets/Platformer/Prefabs.meta
+/Assets/Platformer/TestScenes/
+/Assets/Platformer/TestScenes.meta
+
 # Operating system files
 .DS_Store
 Thumbs.db

@@ -27,3 +27,5 @@ Helmet Hustle is a 3D campus heist game built with Unity 6.6.6f1. Players search
 - Runtime UI: `Assets/HelmetHustle/UI/`
 
 Generated Unity caches, editor data, and local builds are excluded from Git. Unity recreates the cache when the project is opened.
+
+Unrelated Unity Shooter and Platformer sample art and demo scenes are also excluded. Their gameplay modules remain where the Unity template requires them; the Helmet Hustle scene has no dependencies on the omitted sample assets.
