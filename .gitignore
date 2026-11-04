@@ -1,0 +1,41 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+/Build/
+/Builds/
+[Ll]ogs/
+[Uu]serSettings/
+
+# Local editor and version control data
+.vs/
+.vscode/
+.idea/
+.plastic/
+
+# Generated IDE files
+*.csproj
+*.sln
+*.slnx
+*.unityproj
+*.user
+*.userprefs
+*.suo
+*.tmp
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Local builds and archives
+*.apk
+*.aab
+*.app
+*.unitypackage
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
