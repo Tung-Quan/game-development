@@ -1,0 +1,281 @@
+[
+  {
+    "id": "match-init",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 43,
+    "endLine": 48,
+    "sha256": "f1041d2e4f53ba7679238e2d3bb976d4f9d2a77ab6fcb329a33d2eb77e6fd239",
+    "language": "csharp"
+  },
+  {
+    "id": "model-start",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 117,
+    "endLine": 124,
+    "sha256": "c6eae56dd1711c5b3c6faa4567e3566f312322e7ea826e1a12b637cd6cc25cd6",
+    "language": "csharp"
+  },
+  {
+    "id": "match-interact-item",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 115,
+    "endLine": 124,
+    "sha256": "95c24fbe581569798488f6f48dcb82dc2d41191aa47ec6fc2de2ecbb57b879f9",
+    "language": "csharp"
+  },
+  {
+    "id": "model-pickup",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 147,
+    "endLine": 153,
+    "sha256": "fc8f0463cfd1bcd6a3b7ba1cf17b71c8db3dbcc5e8f2d85f68bfb08c18637a83",
+    "language": "csharp"
+  },
+  {
+    "id": "match-private",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 234,
+    "endLine": 241,
+    "sha256": "cf1c1ecd5df0e56310bceed70974a92cfb92e06aacfa72d207a2fd7f4281a4df",
+    "language": "csharp"
+  },
+  {
+    "id": "match-valid-steal",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 169,
+    "endLine": 178,
+    "sha256": "0a4a910a6f3668952860c8d257d39f7de0357756ed86c52c35bf516a41b8c747",
+    "language": "csharp"
+  },
+  {
+    "id": "match-steal-loop",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 66,
+    "endLine": 85,
+    "sha256": "02f6fe39ebfb6804727ae976f38a155fe0a799de9b549d4c15301540f3dc2e16",
+    "language": "csharp"
+  },
+  {
+    "id": "model-score",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 144,
+    "endLine": 145,
+    "sha256": "12273192ce562d93d252037627b304467fed8b948bf6b256031a294fbfd85157",
+    "language": "csharp"
+  },
+  {
+    "id": "puzzle-facts",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 63,
+    "endLine": 66,
+    "sha256": "8efe2088f796666e2e745a44b747f95556eff656b734a20ce46267d7dbba4118",
+    "language": "csharp"
+  },
+  {
+    "id": "match-capture",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleMatch.cs",
+    "startLine": 198,
+    "endLine": 207,
+    "sha256": "a6cc3b15f7e1465c600eb8ddb65210b24d09013ec674ca96943b99ed826c6f38",
+    "language": "csharp"
+  },
+  {
+    "id": "model-remove-player",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 183,
+    "endLine": 190,
+    "sha256": "8e8ce0ba5ac61556a549aedd011fcf2b98564a29d07638064863bd5b8b330ab6",
+    "language": "csharp"
+  },
+  {
+    "id": "model-advance",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/MatchModel.cs",
+    "startLine": 126,
+    "endLine": 135,
+    "sha256": "f2b608ab8a225ec1ea7eb579ceda77edf01989fd2fddf268bf132147c389af37",
+    "language": "csharp"
+  },
+  {
+    "id": "ledger-credit",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Domain/RewardLedger.cs",
+    "startLine": 15,
+    "endLine": 36,
+    "sha256": "7c306e76694f5f25cafeb986b816e905ad8af9355521c3f058ffef3c8d527f00",
+    "language": "csharp"
+  },
+  {
+    "id": "test-deadline",
+    "document": "01-RULES-AND-DATA.vi.md",
+    "source": "Assets/HelmetHustle/Tests/Editor/MatchModelTests.cs",
+    "startLine": 58,
+    "endLine": 65,
+    "sha256": "3c47c517387a969bd4c4c50a16487c64869a0dd21354508c4d5b02d615c243b4",
+    "language": "csharp"
+  },
+  {
+    "id": "ui-buttons",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleUI.cs",
+    "startLine": 36,
+    "endLine": 42,
+    "sha256": "62e529b5530a80c858159e958337e662faf0fc107120366526449ef8c279b217",
+    "language": "csharp"
+  },
+  {
+    "id": "connection-local",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleConnection.cs",
+    "startLine": 56,
+    "endLine": 69,
+    "sha256": "7a5d828a5817dde3547225c964d6f616cf8e6ba0c441d82eb193d05cba48478b",
+    "language": "csharp"
+  },
+  {
+    "id": "connection-approve",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleConnection.cs",
+    "startLine": 46,
+    "endLine": 55,
+    "sha256": "8f11dd7d731d4974d8e1a4ba7df2937b4581baf3e1be7bdab059d5bed96553b7",
+    "language": "csharp"
+  },
+  {
+    "id": "core-addons",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/Core/Scripts/Runtime/Components/CorePlayerManager.cs",
+    "startLine": 190,
+    "endLine": 201,
+    "sha256": "a088e409d5414a5124e648c80d851d07215975edfbec06d8072e01575e3f6bfb",
+    "language": "csharp"
+  },
+  {
+    "id": "player-movement",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustlePlayer.cs",
+    "startLine": 54,
+    "endLine": 59,
+    "sha256": "151734da6fccd60b2b4f9ad1379ac8ecb17da2a255d86bbde663bd731cddc2e1",
+    "language": "csharp"
+  },
+  {
+    "id": "player-target",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustlePlayer.cs",
+    "startLine": 92,
+    "endLine": 107,
+    "sha256": "31566e61b1e47cb64ce1bdfc0e08d4766832bb7d88e7fc6d91bcdcc5cf1888f0",
+    "language": "csharp"
+  },
+  {
+    "id": "station-apply",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/CampusInteractable.cs",
+    "startLine": 17,
+    "endLine": 21,
+    "sha256": "368a52a8afd16d5980c44ff08f454b5eeb47c345221d1861592709ff096ea391",
+    "language": "csharp"
+  },
+  {
+    "id": "guard-see",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/CampusGuard.cs",
+    "startLine": 28,
+    "endLine": 36,
+    "sha256": "125a03e741d61df3b02c2ae0e456456e4829cb194aa52b11f61ab49116fe20dd",
+    "language": "csharp"
+  },
+  {
+    "id": "guard-evidence",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/CampusGuard.cs",
+    "startLine": 85,
+    "endLine": 106,
+    "sha256": "f949030d2aa161e04b38949a5b5841d832c9b22933364f16ecc8fe569f497736",
+    "language": "csharp"
+  },
+  {
+    "id": "weather-apply",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/CampusWeather.cs",
+    "startLine": 16,
+    "endLine": 21,
+    "sha256": "5213d1990e9aefc339fe2dac4ff2fa1af711d5d9769b4c4d93bd083aa00432c1",
+    "language": "csharp"
+  },
+  {
+    "id": "ui-uxml-hud",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/UI/Hustle.uxml",
+    "startLine": 8,
+    "endLine": 9,
+    "sha256": "3cf629065f69cd4d552015440b3aa7d2ed378d574e2eb4dd31904acf7fe315ad",
+    "language": "xml"
+  },
+  {
+    "id": "connection-leave",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleConnection.cs",
+    "startLine": 128,
+    "endLine": 143,
+    "sha256": "a99e0b6f155351e57199f0d0bea77382203a728aff913b106eb0143f9929c40f",
+    "language": "csharp"
+  },
+  {
+    "id": "builder-safety",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Editor/CampusBuilder.cs",
+    "startLine": 30,
+    "endLine": 35,
+    "sha256": "5d8c0bcb48c25da5e330a726bc3881946010838f33727261a66957ae0adfcc89",
+    "language": "csharp"
+  },
+  {
+    "id": "builder-build",
+    "document": "02-SYSTEMS.vi.md",
+    "source": "Assets/HelmetHustle/Editor/CampusBuilder.cs",
+    "startLine": 229,
+    "endLine": 247,
+    "sha256": "d07813bd4349a6b1f8193289a42d779ad1817f9e28eb10fb84f2e5d513e2e163",
+    "language": "csharp"
+  },
+  {
+    "id": "config-fields",
+    "document": "03-TUNING-AND-DEBUG.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustleConfig.cs",
+    "startLine": 6,
+    "endLine": 19,
+    "sha256": "9deaf34e375f1ae850656159bbb33a8a695bb7ac33c477e1e1249246ee168c5d",
+    "language": "csharp"
+  },
+  {
+    "id": "player-speed",
+    "document": "03-TUNING-AND-DEBUG.vi.md",
+    "source": "Assets/HelmetHustle/Runtime/HustlePlayer.cs",
+    "startLine": 57,
+    "endLine": 58,
+    "sha256": "582904865815dd44652ffc8fee3aaea553e54aea471fbad58ea8e7465f7d0554",
+    "language": "csharp"
+  },
+  {
+    "id": "ui-style",
+    "document": "03-TUNING-AND-DEBUG.vi.md",
+    "source": "Assets/HelmetHustle/UI/Hustle.uss",
+    "startLine": 1,
+    "endLine": 7,
+    "sha256": "1fb1d1b97df113425f3d5753924452aacbeb41c102f876d8e9bd1c8c6dd967d7",
+    "language": "css"
+  }
+]

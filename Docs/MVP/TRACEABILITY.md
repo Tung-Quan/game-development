@@ -1,0 +1,29 @@
+# GDD v1.1 → first MVP slice
+
+> **Historical traceability:** This table covers the superseded v1.1 prototype. Current v3.3 implementation notes are in `GDD33-IMPLEMENTATION.md`; rows and acceptance evidence below are not current requirements or v3.3 verification.
+
+Project scope is the user's 2026-10-19 PvP revision, recorded in `GDD-v1.1-reference.md`. `IMPLEMENTED` here means the code and assets exist; the evidence column states what has actually been executed. Network acceptance is recorded separately in `VALIDATION.md`.
+
+| Requirement | Implementation / assets | Status | Acceptance and current evidence | Dependencies / risks |
+|---|---|---|---|---|
+| Theft premise; Level 1 campus | CampusLevel1, CampusBuilder, briefing UI | IMPLEMENTED | New parking campus, ten interaction stations, six items; no exit condition or Level 2 route | Blockout art |
+| First-person movement | HustlePlayer derived prefab; existing CoreMovement, CoreCameraController | PARTIAL | First-person camera shown in Play Mode; combat and JumpAbility removed; Ctrl is slow walk | Full crouch capsule/animation and movement anti-cheat pending |
+| Identical objective lists, private progress | MatchModel.Objectives, HustleMatch private RPC | IMPLEMENTED | Three categories; real Windows client pickup leaves host inventory empty; client has no server model | Targeted delivery verified on local normal flow, not a security certification |
+| US-16: finish early, continue until timeout | MatchModel.Advance; HustleMatch.Update | IMPLEMENTED | Unit test plus live 300-point state remained Playing with 20 seconds left; natural timeout → Results | Server clock and replicated phase |
+| US-17: one holder under contention | MatchModel.TryPickup/TrySteal, item revisions | IMPLEMENTED | Single-winner and stale-revision unit tests pass | Network scheduling, host latency advantage; not ranked fairness |
+| Pickpocket from behind | HustleMatch.ValidSteal, continuously checked attempt and heartbeat; HustlePlayer | IMPLEMENTED | Real two-process held theft transfers helmet; moving out of range cancels mirror theft | Defaults need human balance and latency testing |
+| US-18: client departure resets only held items | MatchModel.RemovePlayer; HustleMatch.PlayerLeft | IMPLEMENTED | Real Windows client departure returns its mirror, preserves stolen helmet on host and unchanged deadline | No migration/reconnect |
+| US-19: objective rewards, no transfer farming | MatchModel.Score/Results; RewardLedger; results UI | IMPLEMENTED | Fourteen rule/persistence tests pass; live result 300 and local saved total 300 | Local receipts are not a trusted server economy |
+| Partial scores and ties | Final connected-player snapshot, equal-score rank | IMPLEMENTED | Unit tests pass for partial objectives, equal ranks and immutable final snapshot | Disconnect/deadline order explicitly defined |
+| US-20: synchronized deadline/weather | Server-written NetworkVariables; CampusWeather | IMPLEMENTED | Same deadline/weather across two processes; sunny screenshot and forced-rain Solo particles/fog/audio verified | Full weather balance/performance acceptance pending |
+| US-21: multiple item challenges | Helmet pickup, raincoat locker, mirror near guard area | IMPLEMENTED | Live helmet/raincoat/mirror collection yields 300; all six item positions reachable after unlock | Item supply and capacity need 4-player playtest |
+| Puzzle and clue consistency | LockerPuzzle; Ticket/Attendant/Sign stations; private journal | IMPLEMENTED | Three live canonical facts open locker; exactly-one-solution unit test; physical shutter opens | One authored puzzle template, not a general AND/OR graph generator |
+| NPC perception/navigation | CampusGuard, baked CampusNavMesh, dynamic locker obstacle | PARTIAL | LOS clear/wall checks; routes complete; real FSM capture after placing actor in visible restricted area; agent on baked mesh | Full chase/search human playtest and fairness tuning still needed |
+| Capture continues the round | MatchModel.Capture; player stun/protection/respawn | IMPLEMENTED | Domain tests; network adapter reset/penalty smoke; live guard capture returns player to spawn with phase Playing | Solo uses timed practice rule; balance unmeasured |
+| Journal/menu do not pause round | HustleUI local modals; movement gating | IMPLEMENTED | Journal open with Time.timeScale=1 and advancing frames; natural timeout still occurred | NPCs can catch stationary readers |
+| US-22: mandatory facts survive dialogue failure | Deterministic attendant dialogue and canonical facts | PARTIAL | Facts available offline and journal populated in live test | Free-text dialogue, intent classification, LLM/backend integration remain missing |
+| Online rooms, up to four players | HustleConnection; installed multiplayer API; connection approval | PARTIAL | Two-process local host/client and clean restart pass; create/join code flow exists | Unity service access, internet and full four-player/device tests pending |
+| US-23: Windows MVP, Level 1 only | CampusBuilder.BuildWindows; new scene first in build settings | IMPLEMENTED | Windows build succeeds, 0 errors / 1 TMP shader warning; actual exe participates in all 9 network acceptance checks | Development/QA build; final art/audio and performance not certified |
+| Shops, cosmetics, Level 2, reflection, trained ML | Roadmap only | MISSING | Outside this first MVP slice | Post-MVP work; no placeholder completion claims |
+
+No external AI provider is called by this implementation. No credentials were added. Scene/prefab creation and repairs were performed through Unity APIs with original template GUIDs preserved. Unity may serialize its default network-prefab registry and upgrade TMP font data; baseline differences are recorded in `baseline-diff.json` and original matching font assets are retained in `template-reference`.

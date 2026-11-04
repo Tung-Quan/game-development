@@ -1,0 +1,8 @@
+{
+  "baselineFiles": 2187,
+  "missing": 0,
+  "changed": 12,
+  "changedOriginalCodeScenesPrefabs": [],
+  "changedOriginalMeta": [],
+  "note": "ignore.conf additionally excludes local Pipeline descriptors; original template GUIDs preserved"
+}

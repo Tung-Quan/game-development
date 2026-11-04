@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var m=HelmetHustle.HustleMatch.Instance; var p=HelmetHustle.HustlePlayer.Local; var w=UnityEngine.Object.FindFirstObjectByType<HelmetHustle.CampusWeather>(); return new {frame=UnityEngine.Time.frameCount,phase=m.Phase.Value.ToString(),captured=p.StunnedUntil.Value>0,respawnDistance=UnityEngine.Vector3.Distance(p.transform.position,HelmetHustle.HustlePlayer.SpawnPoint(0)),notice=m.Notice,rain=w.rain.isPlaying,particles=w.rain.particleCount,fog=UnityEngine.RenderSettings.fog,audio=w.ambience.isPlaying,clip=w.ambience.clip!=null};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "frame": 2412,
+        "phase": "Playing",
+        "captured": true,
+        "respawnDistance": 0.08000016,
+        "notice": "Caught! Your items returned home. Wait for release.",
+        "rain": true,
+        "particles": 1170,
+        "fog": true,
+        "audio": true,
+        "clip": true
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

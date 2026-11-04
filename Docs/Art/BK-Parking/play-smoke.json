@@ -1,0 +1,44 @@
+{
+  "mode": "Editor Solo host RPC smoke",
+  "guardSuspendedDuringPickups": true,
+  "checks": [
+    {
+      "check": "real locker RPC and animated shutter",
+      "passed": true,
+      "opened": true,
+      "doorHeight": 4.7
+    },
+    {
+      "check": "pickup 10",
+      "passed": true,
+      "holder": 0,
+      "visualHidden": true
+    },
+    {
+      "check": "pickup 15",
+      "passed": true,
+      "holder": 0,
+      "visualHidden": true
+    },
+    {
+      "check": "pickup 12",
+      "passed": true,
+      "holder": 0,
+      "visualHidden": true
+    },
+    {
+      "check": "actual open-door navigation 12",
+      "passed": true
+    },
+    {
+      "check": "actual open-door navigation 13",
+      "passed": true
+    },
+    {
+      "check": "three objective categories",
+      "passed": true,
+      "score": 300,
+      "phase": "Playing"
+    }
+  ]
+}

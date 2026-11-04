@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "return new {phase=HelmetHustle.HustleMatch.Instance.Phase.Value.ToString(), remaining=HelmetHustle.HustleMatch.Instance.Remaining, results=HelmetHustle.HustleMatch.Instance.ResultsJson.Value.ToString(), timeScale=UnityEngine.Time.timeScale,frames=UnityEngine.Time.frameCount};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "phase": "Results",
+        "remaining": 0,
+        "results": "{\"matchId\":\"01f0f5c235754df58a830a05c9955dc8\",\"rows\":[{\"playerId\":0,\"name\":\"SmokeHost\",\"score\":300,\"rank\":1}]}",
+        "timeScale": 1,
+        "frames": 7000
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,126 @@
+{
+  "success": true,
+  "command": "command test_status",
+  "data": {
+    "command": "test_status",
+    "parameters": {},
+    "result": {
+      "status": "completed",
+      "duration": 0.53,
+      "summary": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.AllObjectivesEarlyDoesNotFinish",
+          "Status": "Passed",
+          "Duration": 0.0503767,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.CaptureResetsItemsAndPreventsActionsDuringPenalty",
+          "Status": "Passed",
+          "Duration": 0.0033193,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ConcurrentPickupHasExactlyOneWinner",
+          "Status": "Passed",
+          "Duration": 0.0006926,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureBeforeDeadlineExcludesPlayerFromResults",
+          "Status": "Passed",
+          "Duration": 0.005961,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureOnlyReturnsCurrentlyHeldItems",
+          "Status": "Passed",
+          "Duration": 0.0025252,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DuplicatesGiveNoAdditionalObjectivePoints",
+          "Status": "Passed",
+          "Duration": 0.000422,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ExactDeadlineRejectsTransferAndFreezesSnapshot",
+          "Status": "Passed",
+          "Duration": 0.001571,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.LockerNeedsCorrectCodeAndHasExactlyOneSolution",
+          "Status": "Passed",
+          "Duration": 0.0007227,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.NoLateJoinAndNoResultForAbortedRound",
+          "Status": "Passed",
+          "Duration": 0.0018476,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.StaleRevisionAndFullInventoryRejectWithoutMutation",
+          "Status": "Passed",
+          "Duration": 0.0005004,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TiesHaveEqualRankAndPartialObjectivesStillReward",
+          "Status": "Passed",
+          "Duration": 0.0010366,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TransfersReverseProgressAndCannotFarmRewards",
+          "Status": "Passed",
+          "Duration": 0.0011213,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.InvalidLedgerIsPreservedInsteadOfResettingBalance",
+          "Status": "Passed",
+          "Duration": 0.0395027,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.RestartAndReplayCannotCreditTwice",
+          "Status": "Passed",
+          "Duration": 0.0481475,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "passed": true,
+    "name": "two-process connection, deadline, weather and server-only model",
+    "data": {
+      "deadline": 189.0344109808188,
+      "weather": 0,
+      "serverModelAbsent": true
+    }
+  },
+  {
+    "passed": true,
+    "name": "client pickup confirmed by host; host private inventory stays empty",
+    "data": {
+      "holder": 1,
+      "hostInventory": 0
+    }
+  },
+  {
+    "passed": true,
+    "name": "held rear pickpocket transfers one item and reverses victim progress",
+    "data": {
+      "score": 100,
+      "holder": 0
+    }
+  },
+  {
+    "passed": true,
+    "name": "moving out of range cancels the held theft",
+    "data": {
+      "holder": 1,
+      "stealing": false
+    }
+  },
+  {
+    "passed": true,
+    "name": "departure resets currently held item; transferred item and deadline survive",
+    "data": {
+      "heldByHost": 0,
+      "returned": true,
+      "phase": "Playing",
+      "deadline": 189.0344109808188
+    }
+  },
+  {
+    "passed": true,
+    "name": "capture returns inventory and applies penalty without ending round",
+    "data": {
+      "empty": true,
+      "penalty": true,
+      "phase": "Playing"
+    }
+  },
+  {
+    "passed": true,
+    "name": "model resolution during validation still publishes the final network phase (simulated deadline)",
+    "data": null
+  },
+  {
+    "passed": true,
+    "name": "leaving reloads clean menu and singleton services",
+    "data": {
+      "directors": 1,
+      "managers": 1,
+      "scene": "CampusLevel1"
+    }
+  },
+  {
+    "passed": true,
+    "name": "new Solo round starts after leaving previous match",
+    "data": null
+  }
+]

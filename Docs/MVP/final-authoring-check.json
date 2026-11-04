@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene(); var manager=UnityEngine.Object.FindFirstObjectByType<Unity.Netcode.NetworkManager>();\nreturn new {scene=scene.name,dirty=scene.isDirty,playing=UnityEditor.EditorApplication.isPlaying,missingScripts=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<UnityEngine.Transform>(true)).Sum(t=>UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)),stations=UnityEngine.Object.FindObjectsByType<HelmetHustle.CampusInteractable>().Length,managerType=manager.GetType().FullName,transportAssigned=manager.NetworkConfig.NetworkTransport!=null,playerAssigned=manager.NetworkConfig.PlayerPrefab!=null,prefabLists=manager.NetworkConfig.Prefabs.NetworkPrefabsLists.Count,roundSeconds=UnityEngine.Object.FindFirstObjectByType<HelmetHustle.HustleMatch>().config.roundSeconds,inspectorEnabled=Unity.Pipeline.Config.RuntimePipelineConfig.Load().enableInBuilds};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "scene": "CampusLevel1",
+        "dirty": false,
+        "playing": false,
+        "missingScripts": 0,
+        "stations": 10,
+        "managerType": "Unity.Netcode.NetworkManager",
+        "transportAssigned": true,
+        "playerAssigned": true,
+        "prefabLists": 1,
+        "roundSeconds": 180,
+        "inspectorEnabled": false
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

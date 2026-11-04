@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var manager=UnityEngine.Object.FindAnyObjectByType<Unity.Netcode.NetworkManager>(); var deps=UnityEditor.AssetDatabase.GetDependencies(\"Assets/HelmetHustle/Scenes/CampusLevel1.unity\",true); var sampleDeps=new System.Collections.Generic.List<string>(); foreach(var p in deps) if(p.StartsWith(\"Assets/Shooter/\") || p.StartsWith(\"Assets/Platformer/\")) sampleDeps.Add(p); return new {playerPrefab=manager.NetworkConfig.PlayerPrefab!=null,prefabLists=manager.NetworkConfig.Prefabs.NetworkPrefabsLists.Count,prefabCount=manager.NetworkConfig.Prefabs.NetworkPrefabsLists[0].PrefabList.Count,otherSampleDependencies=sampleDeps,graphics=UnityEditor.PlayerSettings.GetGraphicsAPIs(UnityEditor.BuildTarget.StandaloneWindows64),material=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(\"Assets/HelmetHustle/Materials/CampusGreen.mat\").shader.name};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "playerPrefab": true,
+        "prefabLists": 1,
+        "prefabCount": 1,
+        "otherSampleDependencies": [],
+        "graphics": [
+          2
+        ],
+        "material": "Universal Render Pipeline/Simple Lit"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

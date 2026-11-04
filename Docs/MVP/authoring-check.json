@@ -1,0 +1,92 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var stations = UnityEngine.Object.FindObjectsByType<HelmetHustle.CampusInteractable>();\nvar match = UnityEngine.Object.FindAnyObjectByType<HelmetHustle.HustleMatch>();\nvar guards = UnityEngine.Object.FindObjectsByType<HelmetHustle.CampusGuard>();\nvar points = new System.Collections.Generic.List<object>();\nforeach (var station in stations) { UnityEngine.AI.NavMeshHit hit; bool onMesh = UnityEngine.AI.NavMesh.SamplePosition(station.transform.position, out hit, 2f, -1); var path = new UnityEngine.AI.NavMeshPath(); bool reachable = onMesh && UnityEngine.AI.NavMesh.CalculatePath(HelmetHustle.HustlePlayer.SpawnPoint(0), hit.position, -1, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete; points.Add(new { station.id, station.label, onMesh, reachable }); }\nvar missing = 0; foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) foreach (var t in go.GetComponentsInChildren<UnityEngine.Transform>(true)) missing += UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);\nreturn new { scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path, missingScripts=missing, stationCount=stations.Length, guardCount=guards.Length, points=points, hasPanel=UnityEngine.Object.FindAnyObjectByType<UnityEngine.UIElements.UIDocument>().panelSettings != null, navData=UnityEngine.Object.FindAnyObjectByType<Unity.AI.Navigation.NavMeshSurface>().navMeshData != null };"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "scene": "Assets/HelmetHustle/Scenes/CampusLevel1.unity",
+        "missingScripts": 0,
+        "stationCount": 10,
+        "guardCount": 1,
+        "points": [
+          {
+            "id": 10,
+            "label": "Take helmet",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 103,
+            "label": "Enter locker code",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 101,
+            "label": "Ask attendant about the hook",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 11,
+            "label": "Take helmet",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 100,
+            "label": "Read parking ticket",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 12,
+            "label": "Take raincoat",
+            "onMesh": true,
+            "reachable": false
+          },
+          {
+            "id": 15,
+            "label": "Take mirror",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 13,
+            "label": "Take raincoat",
+            "onMesh": true,
+            "reachable": false
+          },
+          {
+            "id": 102,
+            "label": "Read locker sign",
+            "onMesh": true,
+            "reachable": true
+          },
+          {
+            "id": 14,
+            "label": "Take mirror",
+            "onMesh": true,
+            "reachable": true
+          }
+        ],
+        "hasPanel": true,
+        "navData": true
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,48 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var checks=new System.Collections.Generic.List<object>(); foreach(var s in UnityEngine.Object.FindObjectsByType<HelmetHustle.CampusInteractable>()) { if(s.interaction!=HelmetHustle.InteractionKind.Item) continue; UnityEngine.AI.NavMeshHit hit; var path=new UnityEngine.AI.NavMeshPath(); var sampled=UnityEngine.AI.NavMesh.SamplePosition(s.transform.position,out hit,2,-1); var reachable=sampled && UnityEngine.AI.NavMesh.CalculatePath(HelmetHustle.HustlePlayer.SpawnPoint(0),hit.position,-1,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete; checks.Add(new {s.id,reachable}); } return checks;"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": [
+        {
+          "id": 14,
+          "reachable": true
+        },
+        {
+          "id": 10,
+          "reachable": true
+        },
+        {
+          "id": 11,
+          "reachable": true
+        },
+        {
+          "id": 15,
+          "reachable": true
+        },
+        {
+          "id": 13,
+          "reachable": true
+        },
+        {
+          "id": 12,
+          "reachable": true
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

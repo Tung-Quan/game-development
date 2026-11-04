@@ -1,0 +1,9 @@
+{
+  "scene": "Assets/HelmetHustle/Scenes/CampusLevel1.unity",
+  "scooters": 96,
+  "interactables": 219,
+  "navMesh": "Assets/HelmetHustle/Art/BKParking/BKParkingNavMesh.asset",
+  "meshes": 5547,
+  "renderers": 1493,
+  "backup": "Assets/HelmetHustle/Art/BKParking/CampusLevel1-PreArt.unity"
+}

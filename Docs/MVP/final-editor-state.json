@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "if(UnityEditor.EditorApplication.isPlaying) throw new System.Exception(\"Stop Play first\");\nUnityEditor.AssetDatabase.DeleteAsset(\"Assets/Docs/MVP/gameplay-rain.png\");\nvar cfg=Unity.Pipeline.Config.RuntimePipelineConfig.Load(); if(cfg!=null) { cfg.enableInBuilds=false; cfg.Save(); UnityEngine.Object.DestroyImmediate(cfg); }\nvar name=UnityEditor.SessionState.GetString(\"HH.PreviousName\",\"Player\"); UnityEngine.PlayerPrefs.SetString(\"HelmetHustle.Name\",name); UnityEngine.PlayerPrefs.Save();\nreturn new {scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,dirty=UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty,playing=UnityEditor.EditorApplication.isPlaying,profile=name,compiled=!UnityEditor.EditorApplication.isCompiling};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "scene": "CampusLevel1",
+        "dirty": false,
+        "playing": false,
+        "profile": "Player",
+        "compiled": true
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

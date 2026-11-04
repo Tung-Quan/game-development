@@ -1,0 +1,143 @@
+{
+  "scene": "Assets/HelmetHustle/Scenes/CampusLevel1.unity",
+  "missingScripts": 0,
+  "stations": [
+    {
+      "id": 10,
+      "reachable": true,
+      "sampled": 25,
+      "clear": 25,
+      "paths": 25,
+      "lines": 25,
+      "approaches": 25,
+      "position": "(-9.500, 0.083, -0.116)",
+      "requiresLocker": false
+    },
+    {
+      "id": 11,
+      "reachable": true,
+      "sampled": 62,
+      "clear": 62,
+      "paths": 62,
+      "lines": 35,
+      "approaches": 35,
+      "position": "(-3.333, 0.083, 6.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 12,
+      "reachable": true,
+      "sampled": 93,
+      "clear": 92,
+      "paths": 92,
+      "lines": 92,
+      "approaches": 92,
+      "position": "(11.250, 0.083, 11.000)",
+      "requiresLocker": true
+    },
+    {
+      "id": 13,
+      "reachable": true,
+      "sampled": 93,
+      "clear": 92,
+      "paths": 92,
+      "lines": 92,
+      "approaches": 92,
+      "position": "(14.250, 0.083, 11.000)",
+      "requiresLocker": true
+    },
+    {
+      "id": 14,
+      "reachable": true,
+      "sampled": 93,
+      "clear": 85,
+      "paths": 85,
+      "lines": 85,
+      "approaches": 85,
+      "position": "(6.250, 0.083, 10.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 15,
+      "reachable": true,
+      "sampled": 96,
+      "clear": 96,
+      "paths": 96,
+      "lines": 96,
+      "approaches": 96,
+      "position": "(8.250, 0.083, -6.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 100,
+      "reachable": true,
+      "sampled": 96,
+      "clear": 96,
+      "paths": 96,
+      "lines": 96,
+      "approaches": 96,
+      "position": "(-6.750, 0.083, -10.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 101,
+      "reachable": true,
+      "sampled": 95,
+      "clear": 95,
+      "paths": 95,
+      "lines": 95,
+      "approaches": 95,
+      "position": "(-11.750, 0.083, -7.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 102,
+      "reachable": true,
+      "sampled": 96,
+      "clear": 96,
+      "paths": 96,
+      "lines": 96,
+      "approaches": 96,
+      "position": "(6.250, 0.083, 4.000)",
+      "requiresLocker": false
+    },
+    {
+      "id": 103,
+      "reachable": true,
+      "sampled": 92,
+      "clear": 91,
+      "paths": 91,
+      "lines": 91,
+      "approaches": 91,
+      "position": "(10.250, 0.083, 6.800)",
+      "requiresLocker": false
+    }
+  ],
+  "patrol": [
+    {
+      "from": 0,
+      "to": 1,
+      "complete": true
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "complete": true
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "complete": true
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "complete": true
+    }
+  ],
+  "shaderIssues": 0,
+  "navMeshTriangles": 216,
+  "sourceAssembliesChanged": false,
+  "playMode": true,
+  "doorTemporarilyDisabled": true
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "Path": "Assets\\DefaultNetworkPrefabs.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "Assets\\Core\\Settings\\PC_RPAsset.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "Assets\\Core\\Settings\\UniversalRenderPipelineGlobalSettings.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "Assets\\Core\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF - Fallback.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "Assets\\Core\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "Packages\\manifest.json",
+    "Status": "changed"
+  },
+  {
+    "Path": "Packages\\packages-lock.json",
+    "Status": "changed"
+  },
+  {
+    "Path": "ProjectSettings\\EditorBuildSettings.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "ProjectSettings\\GraphicsSettings.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "ProjectSettings\\ProjectSettings.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "ProjectSettings\\UnityConnectSettings.asset",
+    "Status": "changed"
+  },
+  {
+    "Path": "ProjectSettings\\VersionControlSettings.asset",
+    "Status": "changed"
+  }
+]

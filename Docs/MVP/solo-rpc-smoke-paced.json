@@ -1,0 +1,40 @@
+[
+  {
+    "success": true,
+    "result": {
+      "facts": [
+        "Parking ticket: ROW 9, SLOT 3.",
+        "Locker sign: code order is ROW, SLOT, HOOK.",
+        "Attendant: the raincoat is on HOOK 9."
+      ],
+      "notice": "Attendant: the raincoat is on HOOK 9."
+    },
+    "name": "attendant"
+  },
+  {
+    "success": true,
+    "result": {
+      "open": true,
+      "notice": "Locker open. Raincoats are now accessible to everyone."
+    },
+    "name": "unlock"
+  },
+  {
+    "success": true,
+    "result": {
+      "score": 200,
+      "notice": "Collected Raincoat."
+    },
+    "name": "raincoat"
+  },
+  {
+    "success": true,
+    "result": {
+      "score": 300,
+      "phase": "Playing",
+      "remaining": 20.050491501824,
+      "notice": "Collected Mirror."
+    },
+    "name": "mirror"
+  }
+]

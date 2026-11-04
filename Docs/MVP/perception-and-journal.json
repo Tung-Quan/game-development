@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var p=HelmetHustle.HustlePlayer.Local; var guard=UnityEngine.Object.FindAnyObjectByType<HelmetHustle.CampusGuard>(); var agent=guard.GetComponent<UnityEngine.AI.NavMeshAgent>(); agent.Warp(new UnityEngine.Vector3(4,0,0)); guard.transform.rotation=UnityEngine.Quaternion.identity; p.GetComponent<Blocks.Gameplay.Core.CoreMovement>().SetPosition(new UnityEngine.Vector3(4,.15f,4)); UnityEngine.Physics.SyncTransforms(); var visible=guard.CanSee(p); var wall=UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Cube); wall.transform.position=new UnityEngine.Vector3(4,1.5f,2); wall.transform.localScale=new UnityEngine.Vector3(3,3,.25f); UnityEngine.Physics.SyncTransforms(); var throughWall=guard.CanSee(p); UnityEngine.Object.DestroyImmediate(wall); HelmetHustle.HustleUI.Instance.ToggleJournal(); return new { visible, throughWall, timeScale=UnityEngine.Time.timeScale, remaining=HelmetHustle.HustleMatch.Instance.Remaining, phase=HelmetHustle.HustleMatch.Instance.Phase.Value.ToString() };"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "visible": true,
+        "throughWall": false,
+        "timeScale": 1,
+        "remaining": 9.31933081053198,
+        "phase": "Playing"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "C:\\Users\\tungq\\HelmetHustle"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

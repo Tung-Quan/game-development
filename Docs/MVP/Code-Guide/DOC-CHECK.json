@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-10-19T10:58:42.901321+07:00",
+  "scope": "Markdown links, source excerpt identity and unchanged MVP source/assets; no gameplay tests were run in this documentation pass",
+  "success": true,
+  "guideDocuments": [
+    {
+      "file": "01-RULES-AND-DATA.vi.md",
+      "lines": 399
+    },
+    {
+      "file": "02-SYSTEMS.vi.md",
+      "lines": 427
+    },
+    {
+      "file": "03-TUNING-AND-DEBUG.vi.md",
+      "lines": 234
+    },
+    {
+      "file": "README.vi.md",
+      "lines": 137
+    }
+  ],
+  "localLinksChecked": 126,
+  "codeFencesChecked": 35,
+  "extractedSnippetsChecked": 31,
+  "protectedMvpFilesChecked": 74,
+  "changedGameplayFiles": [],
+  "historicalEvidenceOnly": {
+    "editModeSummary": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "networkChecks": 9,
+    "networkPassed": 9
+  },
+  "errors": []
+}

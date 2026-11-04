@@ -1,0 +1,51 @@
+[
+  {
+    "name": "helmet",
+    "errors": [],
+    "data": {
+      "score": 100,
+      "phase": "Playing"
+    },
+    "success": true
+  },
+  {
+    "name": "ticket",
+    "errors": [],
+    "data": 1,
+    "success": true
+  },
+  {
+    "name": "attendant",
+    "errors": [],
+    "data": 1,
+    "success": true
+  },
+  {
+    "name": "sign",
+    "errors": [],
+    "data": 2,
+    "success": true
+  },
+  {
+    "name": "unlock",
+    "errors": [],
+    "data": false,
+    "success": true
+  },
+  {
+    "name": "raincoat",
+    "errors": [],
+    "data": 100,
+    "success": true
+  },
+  {
+    "name": "mirror",
+    "errors": [],
+    "data": {
+      "score": 100,
+      "phase": "Playing",
+      "remaining": 41.63142188400496
+    },
+    "success": true
+  }
+]
