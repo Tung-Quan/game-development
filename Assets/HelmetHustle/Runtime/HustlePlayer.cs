@@ -1,0 +1,289 @@
+using System.Collections.Generic;
+using System.Linq;
+using Blocks.Gameplay.Core;
+using HelmetHustle.Domain;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+
+namespace HelmetHustle
+{
+    public sealed class HustlePlayer : NetworkBehaviour, IPlayerAddon
+    {
+        public static HustlePlayer Local { get; private set; }
+        public readonly NetworkVariable<int> BagTag = new NetworkVariable<int>(-1);
+        public readonly NetworkVariable<int> Character = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> CarryCount = new NetworkVariable<int>();
+        public readonly NetworkVariable<float> Stamina = new NetworkVariable<float>(100);
+        public readonly NetworkVariable<bool> SprintLocked = new NetworkVariable<bool>();
+        public readonly NetworkVariable<bool> ServerSprinting = new NetworkVariable<bool>();
+        public readonly NetworkVariable<double> StunnedUntil = new NetworkVariable<double>();
+        public readonly NetworkVariable<double> ProtectedUntil = new NetworkVariable<double>();
+        public readonly NetworkVariable<double> RespawnAt = new NetworkVariable<double>();
+
+        public Vector3 Eye => transform.position + Vector3.up * 1.45f;
+        public string Prompt { get; private set; } = "";
+        public float StealProgress { get; private set; }
+        CorePlayerManager core;
+        CampusInteractable target;
+        HustlePlayer victim;
+        readonly HashSet<int> slipperyAreas = new HashSet<int>();
+        float nextRegister, nextHeartbeat, lastStaminaSync;
+        double lastSprintStopped;
+        bool stealing, interactionHeld, sprintRequested;
+
+        public static Vector3 SpawnPoint(ulong id) => new Vector3(-2.5f + (id % 4) * 2.0f, .15f, -36.5f);
+        public void Initialize(CorePlayerManager playerManager) => core = playerManager;
+        public void OnPlayerSpawn() { }
+        public void OnPlayerDespawn() { }
+        public void OnLifeStateChanged(PlayerLifeState previous, PlayerLifeState current) { }
+
+        public override void OnNetworkSpawn()
+        {
+            core = GetComponent<CorePlayerManager>();
+            if (IsServer) lastSprintStopped = HustleMatch.Instance != null ? HustleMatch.Instance.Now : 0;
+            if (!IsOwner) return;
+            Local = this;
+            core.CoreMovement.SetPosition(SpawnPoint(OwnerClientId));
+            foreach (var renderer in GetComponentsInChildren<SkinnedMeshRenderer>()) renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+        }
+
+        public override void OnNetworkDespawn() { if (Local == this) Local = null; }
+
+        public void SetCharacter(int value)
+        {
+            if (IsServer) Character.Value = Mathf.Clamp(value, 0, 2);
+        }
+
+        public void SetCarriedCount(int value)
+        {
+            if (IsServer) CarryCount.Value = Mathf.Max(0, value);
+        }
+
+        public void SetServerSprint(bool value)
+        {
+            if (!IsServer) return;
+            var match = HustleMatch.Instance;
+            var allowed = value && match != null && match.Model != null && match.Model.CanAct(OwnerClientId, match.Now) &&
+                !SprintLocked.Value && Stamina.Value > 0 && match.Phase.Value == RoundPhase.Playing;
+            if (ServerSprinting.Value == allowed) return;
+            ServerSprinting.Value = allowed;
+            if (!allowed && match != null) lastSprintStopped = match.Now;
+        }
+
+        public void SetCapturedUntil(double until)
+        {
+            if (IsServer) StunnedUntil.Value = System.Math.Max(StunnedUntil.Value, until);
+        }
+
+        public void MoveToGuardRoom(Vector3 position, double releaseAt)
+        {
+            if (!IsServer) return;
+            StunnedUntil.Value = releaseAt;
+            RespawnAt.Value = releaseAt;
+            SetServerSprint(false);
+            if (core != null) core.CoreMovement.SetPosition(position, false);
+            TeleportOwnerRpc(position, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        }
+
+        public void ReturnToSpawn()
+        {
+            if (!IsServer) return;
+            var position = SpawnPoint(OwnerClientId);
+            if (core != null) core.CoreMovement.SetPosition(position, false);
+            TeleportOwnerRpc(position, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)] void TeleportOwnerRpc(Vector3 position, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId == NetworkManager.ServerClientId && IsOwner && core != null)
+                core.CoreMovement.SetPosition(position);
+        }
+
+        void Update()
+        {
+            if (!IsSpawned) return;
+            var match = HustleMatch.Instance;
+            if (IsServer) TickStamina(match);
+            if (!IsOwner || core == null || match == null || !match.IsSpawned) return;
+
+            if (!match.Registered && Time.unscaledTime >= nextRegister)
+            {
+                nextRegister = Time.unscaledTime + 1;
+                match.RegisterRpc(HustleConnection.Instance != null ? HustleConnection.Instance.PlayerName : "Player");
+            }
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            var ui = HustleUI.Instance;
+            if (keyboard.tabKey.wasPressedThisFrame) ui?.ToggleMissionList();
+            if (keyboard.escapeKey.wasPressedThisFrame) ui?.TogglePause();
+
+            var actionBusy = match.LocalInteracting || match.LocalStealing;
+            var canMove = match.Phase.Value == RoundPhase.Playing && match.Now >= StunnedUntil.Value &&
+                !(ui != null && ui.ModalOpen) && !actionBusy;
+            core.SetMovementInputEnabled(canMove);
+            core.CoreCamera.SetLookSensitivity(canMove ? .08f : 0);
+
+            var count = match.LocalState.items != null ? match.LocalState.items.Length : CarryCount.Value;
+            var loadMultiplier = Mathf.Max(.7f, 1f - .02f * count);
+            core.CoreMovement.moveSpeed = match.config.walkingSpeed * loadMultiplier;
+            core.CoreMovement.sprintSpeed = (Character.Value == (int)PlayerCharacter.Runner ? match.config.runnerSprintSpeed : match.config.sprintSpeed) * loadMultiplier;
+
+            var wantsSprint = canMove && keyboard.leftShiftKey.isPressed && !SprintLocked.Value && Stamina.Value > 0;
+            if (wantsSprint != sprintRequested)
+            {
+                sprintRequested = wantsSprint;
+                match.SprintStateRpc(sprintRequested);
+            }
+
+            if (!canMove)
+            {
+                if (sprintRequested) { sprintRequested = false; match.SprintStateRpc(false); }
+                CancelSteal(match); CancelInteraction(match); Prompt = ""; UpdateSlipperyAreas(match, keyboard); return;
+            }
+
+            FindTarget();
+            Prompt = MakePrompt(target, victim, match);
+            if (keyboard.eKey.wasPressedThisFrame)
+            {
+                if (target != null)
+                {
+                    switch (target.interaction)
+                    {
+                        case InteractionKind.Shop: match.OpenShopRpc(); break;
+                        case InteractionKind.Deposit: match.JoinDepositRpc(); break;
+                        case InteractionKind.Trunk:
+                        case InteractionKind.Raincoat:
+                        case InteractionKind.Mirror:
+                            interactionHeld = true;
+                            match.BeginInteractionRpc(target.id, target.Revision);
+                            break;
+                    }
+                }
+                else if (victim != null && victim.BagTag.Value >= 0)
+                {
+                    stealing = true; nextHeartbeat = 0;
+                    match.BeginStealRpc(victim.OwnerClientId);
+                }
+            }
+            if (interactionHeld)
+            {
+                if (!keyboard.eKey.isPressed) CancelInteraction(match);
+                else if (match.LocalInteracting && Time.unscaledTime >= nextHeartbeat)
+                { nextHeartbeat = Time.unscaledTime + .1f; match.HoldInteractionRpc(); }
+            }
+            if (stealing)
+            {
+                if (!keyboard.eKey.isPressed || victim == null) CancelSteal(match);
+                else
+                {
+                    StealProgress = match.LocalStealing ? Mathf.Clamp01((float)(match.Now - match.LocalStealStart) / match.config.stealSeconds) : 0;
+                    if (match.LocalStealing && Time.unscaledTime >= nextHeartbeat)
+                    { nextHeartbeat = Time.unscaledTime + .1f; match.HoldStealRpc(); }
+                }
+            }
+            UpdateSlipperyAreas(match, keyboard);
+        }
+
+        void TickStamina(HustleMatch match)
+        {
+            if (match == null || match.Model == null || match.Phase.Value != RoundPhase.Playing) return;
+            var now = match.Now; var dt = Time.deltaTime;
+            if (ServerSprinting.Value)
+            {
+                if (!match.Model.CanAct(OwnerClientId, now) || SprintLocked.Value || Stamina.Value <= 0)
+                    SetServerSprint(false);
+                else
+                {
+                    var drain = match.config.sprintDrain + (match.Weather.Value == 0 ? match.config.sunnySprintDrain - match.config.sprintDrain : 0);
+                    Stamina.Value = Mathf.Max(0, Stamina.Value - drain * dt);
+                    if (Stamina.Value <= 0) { SprintLocked.Value = true; SetServerSprint(false); }
+                }
+            }
+            else if (now >= lastSprintStopped + match.config.staminaRegenDelay)
+            {
+                Stamina.Value = Mathf.Min(match.config.maxStamina, Stamina.Value + match.config.staminaRegeneration * dt);
+                if (SprintLocked.Value && Stamina.Value >= match.config.sprintUnlockThreshold) SprintLocked.Value = false;
+            }
+            match.Model.SetStamina(OwnerClientId, Stamina.Value, SprintLocked.Value);
+        }
+
+        static string MakePrompt(CampusInteractable station, HustlePlayer other, HustleMatch match)
+        {
+            if (station != null)
+            {
+                switch (station.interaction)
+                {
+                    case InteractionKind.Trunk: return station.IsOpen ? "[HOLD E] Search the opened trunk" : "[HOLD E] Open trunk / Lockpick required";
+                    case InteractionKind.Raincoat: return "[HOLD E] Take common raincoat";
+                    case InteractionKind.Mirror: return "[HOLD E] Remove mirror / Wrench required";
+                    case InteractionKind.Shop: return "[E] Shop — Lockpick $14 / Wrench $12";
+                    case InteractionKind.Deposit:
+                        if (match.IsQueueProtected(NetworkManager.Singleton.LocalClientId)) return "In the Deposit queue — leave the marked area to lose your place";
+                        return DepositMayReplace(match.LocalState, match) ? "[E] Join Deposit queue  ·  a lower-value item may be replaced" : "[E] Join Deposit queue";
+                }
+            }
+            if (other != null && other.BagTag.Value >= 0) return "[HOLD E] Pickpocket from behind";
+            return "";
+        }
+
+        static bool DepositMayReplace(PrivateState state, HustleMatch match)
+        {
+            if (state == null || state.items == null || state.deposited == null) return false;
+            foreach (var item in state.items)
+            {
+                var required = item.kind == (int)ItemKind.Helmet ? match.RequiredHelmets.Value :
+                    item.kind == (int)ItemKind.Raincoat ? match.RequiredRaincoats.Value : match.RequiredMirrors.Value;
+                var current = state.deposited.Where(x => x.kind == item.kind).ToArray();
+                if (required > 0 && current.Length >= required && current.Min(x => x.value) < item.value) return true;
+            }
+            return false;
+        }
+
+        void UpdateSlipperyAreas(HustleMatch match, Keyboard keyboard)
+        {
+            var nowInside = new HashSet<int>();
+            foreach (var area in FindObjectsByType<CampusSlipperyArea>())
+            {
+                if (!area.Contains(transform.position)) continue;
+                nowInside.Add(area.areaId);
+                if (!slipperyAreas.Contains(area.areaId) && match.Weather.Value == 1 && keyboard.leftShiftKey.isPressed)
+                    match.SlipRpc(area.areaId);
+            }
+            slipperyAreas.Clear(); foreach (var id in nowInside) slipperyAreas.Add(id);
+        }
+
+        void CancelSteal(HustleMatch match)
+        {
+            if (stealing) match.CancelStealRpc();
+            stealing = false; StealProgress = 0;
+        }
+
+        void CancelInteraction(HustleMatch match)
+        {
+            if (interactionHeld) match.CancelInteractionRpc();
+            interactionHeld = false;
+        }
+
+        void FindTarget()
+        {
+            target = null; victim = null;
+            var camera = Camera.main;
+            if (camera == null) return;
+            var hits = Physics.RaycastAll(camera.transform.position, camera.transform.forward, 3.2f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance);
+            foreach (var hit in hits)
+            {
+                if (hit.transform.IsChildOf(transform)) continue;
+                var other = hit.collider.GetComponentInParent<HustlePlayer>();
+                if (other != null && other != this) { victim = other; return; }
+                var station = hit.collider.GetComponentInParent<CampusInteractable>();
+                if (station != null && station.Available) { target = station; return; }
+                if (hit.collider.GetComponentInParent<CampusGuard>() != null) continue;
+                if (hit.transform.name.StartsWith("Scooter ", System.StringComparison.Ordinal)) continue;
+                if (hit.collider.gameObject.layer == LayerMask.NameToLayer("Ignore Raycast")) continue;
+                return;
+            }
+        }
+    }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "HelmetHustle.Runtime",
+  "rootNamespace": "HelmetHustle",
+  "references": ["HelmetHustle.Domain", "Blocks.Gameplay.Core", "Unity.Netcode.Runtime", "Unity.Collections", "Unity.InputSystem", "Unity.Cinemachine", "Unity.Services.Core", "Unity.Services.Authentication", "Unity.Services.Multiplayer", "Unity.Networking.Transport"]
+}

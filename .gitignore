@@ -12,6 +12,7 @@
 .vscode/
 .idea/
 .plastic/
+/ignore.conf
 
 # Generated IDE files
 *.csproj

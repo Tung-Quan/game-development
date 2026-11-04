@@ -1,0 +1,113 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hustle.uss" />
+    <ui:VisualElement class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud hidden" picking-mode="Ignore">
+            <ui:VisualElement class="top" picking-mode="Ignore">
+                <ui:VisualElement class="small-panel" picking-mode="Ignore">
+                    <ui:Label text="HELMET HUSTLE  /  BÁCH KHOA" class="eyebrow" />
+                    <ui:Label name="weather" text="ROUND 1 / SUNNY" />
+                    <ui:Label name="timer" text="03:20" class="timer" />
+                    <ui:Label name="guardAlert" text="SECURITY / scanning" class="guard-alert" />
+                </ui:VisualElement>
+                <ui:VisualElement class="small-panel objective-card" picking-mode="Ignore">
+                    <ui:Label text="DAI CA'S ORDER" class="eyebrow" />
+                    <ui:Label name="objectives" class="objectives" />
+                    <ui:Label text="Find the right items, then queue at Deposit to secure their value." class="hint" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label text="+" class="crosshair" picking-mode="Ignore" />
+            <ui:VisualElement class="interaction" picking-mode="Ignore">
+                <ui:Label name="prompt" class="prompt" />
+                <ui:ProgressBar name="theftProgress" title="PICKPOCKET" low-value="0" high-value="100" class="hidden" />
+            </ui:VisualElement>
+            <ui:VisualElement class="bottom" picking-mode="Ignore">
+                <ui:Label name="notice" class="notice" />
+                <ui:ProgressBar name="stamina" title="STAMINA" low-value="0" high-value="100" />
+                <ui:Label name="inventory" class="inventory" />
+                <ui:Label text="WASD move  /  Mouse look  /  Shift sprint  /  Hold E to search or steal  /  E at Shop or Deposit  /  Tab mission list  /  Esc menu" class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="menuPanel" class="overlay">
+            <ui:VisualElement class="card">
+                <ui:Label text="BÁCH KHOA CAMPUS HEIST" class="eyebrow" />
+                <ui:Label text="HELMET HUSTLE" class="title" />
+                <ui:Label text="Search 96 motorbikes, outsmart campus security, and deliver your haul before the 200-second round ends." class="subtitle" />
+                <ui:TextField name="playerName" label="Player name" max-length="24" />
+                <ui:Button name="soloButton" text="SOLO PRACTICE" class="primary" />
+                <ui:VisualElement class="row">
+                    <ui:Button name="localHostButton" text="Host local room" />
+                    <ui:TextField name="address" value="127.0.0.1" />
+                    <ui:Button name="localJoinButton" text="Join IP" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row">
+                    <ui:Button name="onlineHostButton" text="Create online room" />
+                    <ui:TextField name="roomCode" label="Room code" max-length="12" />
+                    <ui:Button name="onlineJoinButton" text="Join code" />
+                </ui:VisualElement>
+                <ui:Label name="menuStatus" class="status" />
+                <ui:Button name="resetConnection" text="Return to menu" class="leave-button hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="lobbyPanel" class="overlay hidden">
+            <ui:VisualElement class="card">
+                <ui:Label text="PRE-ROUND BRIEFING" class="eyebrow" />
+                <ui:Label text="CHOOSE YOUR CREW ROLE" class="title" />
+                <ui:Label name="roomStatus" class="body" />
+                <ui:VisualElement class="character-row">
+                    <ui:Button name="characterRunner" text="RUNNER\nSprint 5.0 m/s" />
+                    <ui:Button name="characterTechnician" text="TECHNICIAN\nInteractions 20% faster" />
+                    <ui:Button name="characterCarrier" text="CARRIER\nBackpack capacity 13" />
+                </ui:VisualElement>
+                <ui:Label text="2–4 players share one item list. Every round lasts 200 seconds; the first player to 3 round wins takes the match." class="subtitle" />
+                <ui:Button name="startButton" text="START 200-SECOND ROUND" class="primary" />
+                <ui:Button text="Leave room" class="leave-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="missionPanel" class="overlay hidden">
+            <ui:VisualElement class="card">
+                <ui:Label text="SHARED DELIVERY LIST" class="eyebrow" />
+                <ui:Label text="DAI CA'S ORDER" class="title" />
+                <ui:Label name="missionObjectives" class="body" />
+                <ui:Label text="Trunk contents are hidden until opened. Helmet and mirror values are revealed only after collection." class="subtitle" />
+                <ui:Button name="closeMission" text="Back to campus / Tab" class="primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="shopPanel" class="overlay hidden">
+            <ui:VisualElement class="card shop-card">
+                <ui:Label text="CAMPUS SUPPLY KIOSK" class="eyebrow" />
+                <ui:Label text="TOOLS FOR THE JOB" class="title" />
+                <ui:Label name="shopSummary" class="subtitle" />
+                <ui:IntegerField name="lockpickCount" label="Lockpicks  ·  $14 each" value="1" />
+                <ui:IntegerField name="wrenchCount" label="Wrenches  ·  $12 each" value="1" />
+                <ui:Button name="buyToolsButton" text="PACK ORDER" class="primary" />
+                <ui:Button name="closeShop" text="Cancel" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pausePanel" class="overlay hidden">
+            <ui:VisualElement class="card">
+                <ui:Label text="THE ROUND CLOCK KEEPS RUNNING" class="eyebrow" />
+                <ui:Label text="TAKE A BREATH" class="title" />
+                <ui:Label text="Leaving the room returns carried items to their original locations. Other players continue the round." class="subtitle" />
+                <ui:Button name="resumeButton" text="RESUME" class="primary" />
+                <ui:Button text="Leave room" class="leave-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="resultsPanel" class="overlay hidden">
+            <ui:VisualElement class="card results-card">
+                <ui:Label text="TIME'S UP" class="eyebrow" />
+                <ui:Label text="DELIVERY RESULTS" class="title" />
+                <ui:Label name="matchWinner" class="body winner" />
+                <ui:Label name="resultText" class="body" />
+                <ui:Label name="rewardStatus" class="subtitle" />
+                <ui:Button name="nextRoundButton" text="NEXT ROUND" class="primary" />
+                <ui:Button text="RETURN TO MENU" class="leave-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

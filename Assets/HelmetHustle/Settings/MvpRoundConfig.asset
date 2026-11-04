@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a43e913bdab62c74593a1e7cb034fc94, type: 3}
+  m_Name: MvpRoundConfig
+  m_EditorClassIdentifier: HelmetHustle.Runtime::HelmetHustle.HustleConfig
+  mapWidth: 55
+  mapLength: 80
+  roundSeconds: 200
+  rainChance: 0.5
+  startingCash: 160
+  roundCashGrant: 30
+  standardCapacity: 10
+  carrierCapacity: 13
+  carriedSpeedLoss: 0.02
+  bikeCount: 96
+  guardCount: 3
+  impactChance: 0.08
+  mirrorClangChance: 0.12
+  slipChance: 0.1
+  trunkUnlockSeconds: 7.5
+  premiumRaincoatSeconds: 8
+  helmetSeconds: 11
+  commonRaincoatSeconds: 8
+  mirrorSeconds: 11
+  emptyTrunkSeconds: 7.5
+  interactionRange: 3.2
+  technicianMultiplier: 0.8
+  shopBaseSeconds: 4
+  shopItemSeconds: 0.55
+  lockpickPrice: 14
+  wrenchPrice: 12
+  depositBaseSeconds: 2.5
+  depositItemSeconds: 0.4
+  depositQueueRadius: 3.5
+  progressReward: 20
+  loseBonus: 5
+  winnerBonus: 8
+  walkingSpeed: 1.8
+  sprintSpeed: 4.5
+  runnerSprintSpeed: 5
+  maxStamina: 100
+  sprintDrain: 10
+  sunnySprintDrain: 11
+  staminaRegeneration: 15
+  staminaRegenDelay: 1
+  sprintUnlockThreshold: 30
+  slipSeconds: 1.2
+  stealRange: 1.5
+  stealSeconds: 1.2
+  victimSightCancelSeconds: 0.4
+  thiefCooldownSeconds: 8
+  victimImmunitySeconds: 12
+  spottedCooldownSeconds: 3
+  guardFov: 100
+  guardViewRange: 12
+  normalHearingRange: 8
+  loudHearingRange: 14
+  dangerZoneRange: 5
+  guardPatrolSpeed: 1.5
+  guardChaseSpeed: 4
+  captureDistance: 1.2
+  escapeSeconds: 4
+  searchSeconds: 5
+  captureHoldSeconds: 4
+  spawnProtectionSeconds: 3
+  shopDepositZ: -33
+  firstVehicleClusterZ: -17
+  secondVehicleClusterZ: 11
+  guardRoomZ: 32

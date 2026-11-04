@@ -1,0 +1,6 @@
+{
+  "name": "HelmetHustle.Domain",
+  "rootNamespace": "HelmetHustle.Domain",
+  "references": [],
+  "noEngineReferences": true
+}
