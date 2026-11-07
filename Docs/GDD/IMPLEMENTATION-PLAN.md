@@ -40,6 +40,22 @@ Maps to GDD weeks 4–10 (BTL2–BTL4).
 
 **Step 0 (first 2–3 days, Trúc, everyone else waits on it):** split `HustleMatch.cs` into the GDD components so four people stop editing one file. Keep behaviour unchanged; Nam and Quân review.
 
+Step 0 is done as a `partial class` split: the same `HustleMatch` component, now spread over one file per GDD component. The code was moved line for line, so behaviour, RPCs, NetworkVariables, the scene and prefabs are unchanged. Each part can later become its own class without touching the others.
+
+| File (`Assets/HelmetHustle/Runtime/`) | GDD component | Owner |
+|---|---|---|
+| `HustleMatch.cs` | Core: NetworkVariables, spawn, host `Update` loop, shared helpers | Trúc |
+| `HustleMatch.Sync.cs` | NetworkManager / state replication, client RPCs | Trúc |
+| `HustleMatch.Round.cs` | RoundManager: join, character, round start, respawn, disconnect | Trúc |
+| `HustleMatch.Interaction.cs` | InteractionSystem + LootRegistry hooks, alarms, impacts | Nam |
+| `HustleMatch.Theft.cs` | PvP Theft | Nam |
+| `HustleMatch.Movement.cs` | PlayerController host checks: sprint, slips | Nam |
+| `HustleMatch.Shop.cs` | ShopManager | Quân |
+| `HustleMatch.Deposit.cs` | DepositManager | Quân |
+| `HustleMatch.Guards.cs` | GuardAI bridge: capture, sight, sound | Quân |
+
+Rule: edit only your own files. A change to `HustleMatch.cs` (shared helpers, the `Update` order, NetworkVariables) goes through Trúc.
+
 | Owner | Phase 1 tasks |
 |---|---|
 | **Trúc** — network + round | Step 0 refactor (RoundManager, NetworkManager wrapper). Round progression Easy→Medium→Medium+→Hard. Lobby ready toggles, ≥2-ready start. Full disconnect/forfeit table (§1.7), host-left message, 10 s timeout, reject rejoin and late commands. Delete v1.1 legacy code. 4-player Relay + LAN smoke test each week. Branch/PR rules for the team. |
