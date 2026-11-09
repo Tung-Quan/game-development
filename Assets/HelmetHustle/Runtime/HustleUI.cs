@@ -223,7 +223,7 @@ namespace HelmetHustle
                 $"Round wins {r.roundWins}  ·  reward +${r.cashReward}  ·  cash ${r.cashEnd}" +
                 (r.fullList ? $"  ·  full list at {r.completionTime:0.0}s" : "")));
             root.Q<Label>("matchWinner").text = table.matchFinished
-                ? "MATCH WINNER  /  " + (table.rows.FirstOrDefault(r => r.playerId == table.matchWinnerId)?.name ?? "Crew")
+                ? (table.wonByForfeit ? "WINNER BY FORFEIT  /  " : "MATCH WINNER  /  ") + (table.rows.FirstOrDefault(r => r.playerId == table.matchWinnerId)?.name ?? "Crew")
                 : $"ROUND {table.round} COMPLETE  /  first player to 3 wins takes the match";
             Show(root.Q("nextRoundButton"), !table.matchFinished);
             var own = table.rows.FirstOrDefault(r => r.playerId == NetworkManager.Singleton.LocalClientId);

@@ -41,7 +41,7 @@ namespace HelmetHustle.Tests
         }
 
         // The smallest bike list the model accepts: 4 clusters of 24, mirrors 29/48/19, 35 outside raincoats.
-        static IEnumerable<HeistBikeDefinition> Bikes()
+        internal static IEnumerable<HeistBikeDefinition> Bikes()
         {
             var nextStation = 0;
             return Enumerable.Range(0, 96).Select(id =>

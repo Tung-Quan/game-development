@@ -72,6 +72,7 @@ namespace HelmetHustle
         public int round;
         public bool matchFinished;
         public ulong matchWinnerId;
+        public bool wonByForfeit;
         public ResultRow[] rows = Array.Empty<ResultRow>();
     }
 }

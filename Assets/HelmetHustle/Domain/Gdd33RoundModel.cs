@@ -154,6 +154,7 @@ namespace HelmetHustle.Domain
         public int TotalLootSpawned => items.Count;
         public ulong? RoundWinner { get; private set; }
         public ulong? MatchWinner { get; private set; }
+        public bool WonByForfeit { get; private set; }
 
         public Gdd33RoundModel(IEnumerable<HeistBikeDefinition> bikeDefinitions, int seed)
         {
@@ -372,6 +373,25 @@ namespace HelmetHustle.Domain
             player.Connected = false; LeaveDepositQueue(id);
             foreach (var itemId in player.MutableInventory.ToArray()) ReturnItemHome(Item(itemId));
             player.MutableInventory.Clear();
+            EndMatchIfOnePlayerRemains();
+        }
+
+        // GDD 1.7: once a match has started, a sole remaining player wins by forfeit at once.
+        void EndMatchIfOnePlayerRemains()
+        {
+            var remaining = players.Values.Where(p => p.Connected).ToArray();
+            if (RoundNumber == 0 || MatchFinished || remaining.Length != 1) return;
+            var winner = remaining[0];
+            depositQueue.Clear(); winner.Queued = false;
+            MatchFinished = true; WonByForfeit = true; MatchWinner = winner.Id;
+            Phase = RoundPhase.Results;
+            results.Clear();
+            results.Add(new HeistResult {
+                PlayerId = winner.Id, Name = winner.Name, Rank = 1,
+                FullList = FullList(winner.Id), TotalValue = Score(winner.Id),
+                CompletionTime = winner.CompletionTime, LastDepositTime = winner.LastDepositTime,
+                DepositedCount = winner.Deposited.Count, CashEnd = winner.Cash, RoundWins = winner.RoundWins
+            });
         }
 
         public void SetStamina(ulong id, float value, bool sprintLocked)
