@@ -204,7 +204,7 @@ namespace HelmetHustle.Domain
                 if (RoundNumber == 1) player.Cash = 160;
             }
             GenerateLoot();
-            RollMission();
+            SetMissionForRound();
             Weather = random.NextDouble() < Math.Max(0, Math.Min(1, rainChance)) ? 1 : 0;
             Deadline = now + seconds;
             RoundStartTime = now;
@@ -468,9 +468,9 @@ namespace HelmetHustle.Domain
             items.Add(item.Id, item); return item;
         }
 
-        void RollMission()
+        void SetMissionForRound()
         {
-            Difficulty = (MissionDifficulty)random.Next(0, 4);
+            Difficulty = (MissionDifficulty)Math.Min(RoundNumber - 1, (int)MissionDifficulty.Hard);
             switch (Difficulty)
             {
                 case MissionDifficulty.Easy: RequiredHelmets = 2; RequiredRaincoats = 2; RequiredMirrors = 2; break;
