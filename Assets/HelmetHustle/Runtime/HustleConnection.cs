@@ -20,8 +20,11 @@ namespace HelmetHustle
         public string RoomCode { get; private set; } = "";
         public bool Busy { get; private set; }
         public bool ConnectionLost { get; private set; }
+        const string HostLeftMessage = "The host left, the match ended";
+        // Leave() reloads the scene and creates a new HustleConnection, so the message has to outlive this one.
+        static string messageAfterReload;
         ISession session;
-        bool autoStart, leaving;
+        bool autoStart, leaving, joined, returnToMenu;
         NetworkManager manager;
         void Awake()
         {
@@ -31,9 +34,13 @@ namespace HelmetHustle
             var profile = Array.IndexOf(args, "--hustle-profile");
             PlayerName = profile >= 0 && profile + 1 < args.Length ? args[profile + 1] : PlayerPrefs.GetString("HelmetHustle.Name", "Player");
             SelectProfile(PlayerName);
+            // Set here rather than on the scene's transport, because the value has to come from HustleConfig.
+            manager.GetComponent<UnityTransport>().DisconnectTimeoutMS = FindAnyObjectByType<HustleMatch>().config.disconnectTimeoutSeconds * 1000;
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback += Approve;
+            manager.OnClientConnectedCallback += Connected;
             manager.OnClientDisconnectCallback += Disconnected;
+            if (messageAfterReload != null) { Status = messageAfterReload; messageAfterReload = null; }
         }
         public void SelectProfile(string name)
         {
@@ -115,15 +122,29 @@ namespace HelmetHustle
         {
             if (autoStart && HustleMatch.Instance != null && HustleMatch.Instance.Registered)
             { autoStart = false; HustleMatch.Instance.StartRoundRpc(); }
+            // Done here, not in Disconnected, so the NetworkManager isn't shut down from inside its own callback.
+            if (returnToMenu) { returnToMenu = false; Leave(); }
+        }
+        void Connected(ulong id)
+        {
+            if (id == manager.LocalClientId) joined = true;
         }
         void Disconnected(ulong id)
         {
-            if (!leaving && id == manager.LocalClientId && !manager.IsServer)
+            if (leaving || id != manager.LocalClientId || manager.IsServer) return;
+            if (joined)
             {
-                Status = "Connection ended. A lost host aborts the round; no unfinished-round reward is credited.";
-                ConnectionLost = true;
-                if (HustleUI.Instance != null) HustleUI.Instance.ShowConnectionError(Status);
+                // A client cannot tell a host that quit from a lost link; both end the session for it (GDD 1.7).
+                Status = messageAfterReload = HostLeftMessage;
+                returnToMenu = true;
             }
+            else
+            {
+                // The host refused this join, so show why instead of reporting a host that left.
+                Status = string.IsNullOrEmpty(manager.DisconnectReason) ? "Could not join the room." : manager.DisconnectReason;
+                ConnectionLost = true;
+            }
+            if (HustleUI.Instance != null) HustleUI.Instance.ShowConnectionError(Status);
         }
         public async void Leave()
         {
@@ -132,6 +153,9 @@ namespace HelmetHustle
             try { if (session != null) await session.LeaveAsync(); }
             catch (Exception) { /* Shutdown and reload still release local objects if the service is unreachable. */ }
             if (manager != null && manager.IsListening) manager.Shutdown();
+            // The transport is destroyed with this object below. Without this wait the disconnect is never
+            // sent, and everyone else only finds out when the timeout runs out.
+            while (manager != null && manager.ShutdownInProgress) await Task.Yield();
             var director = Blocks.Gameplay.Core.CoreDirector.GetInstance();
             if (director != null) Destroy(director.gameObject);
             var soundPool = GameObject.Find("SoundSystemSources");
@@ -143,7 +167,7 @@ namespace HelmetHustle
         }
         void OnDestroy()
         {
-            if (manager != null) { manager.ConnectionApprovalCallback -= Approve; manager.OnClientDisconnectCallback -= Disconnected; }
+            if (manager != null) { manager.ConnectionApprovalCallback -= Approve; manager.OnClientConnectedCallback -= Connected; manager.OnClientDisconnectCallback -= Disconnected; }
             if (Instance == this) Instance = null;
         }
     }
