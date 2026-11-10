@@ -25,7 +25,8 @@ namespace HelmetHustle
         {
             public ulong victim;
             public int itemId;
-            public double start, heartbeat, victimSightSince = -1;
+            public double start, heartbeat;
+            public readonly ContinuousObservation observation = new ContinuousObservation();
         }
 
         readonly Dictionary<ulong, StealAttempt> steals = new Dictionary<ulong, StealAttempt>();
@@ -36,7 +37,7 @@ namespace HelmetHustle
         [Rpc(SendTo.Server)] public void BeginStealRpc(ulong victim, RpcParams rpc = default)
         {
             var actor = rpc.Receive.SenderClientId;
-            if (!Throttle(actor) || steals.ContainsKey(actor) || !ValidSteal(actor, victim)) { Feedback(actor, "Stay behind the player and keep within arm's reach."); return; }
+            if (!Throttle(actor) || steals.ContainsKey(actor) || interactions.ContainsKey(actor) || purchases.ContainsKey(actor) || !ValidSteal(actor, victim)) { Feedback(actor, "Stay behind the player and keep within arm's reach."); return; }
             var victimState = Model.Player(victim);
             if (victimState == null || victimState.Inventory.Count == 0) return;
             var itemId = victimState.Inventory[UnityEngine.Random.Range(0, victimState.Inventory.Count)];
@@ -60,7 +61,9 @@ namespace HelmetHustle
                    HasLine(b.Eye, a.Eye, b.transform, a.transform);
         }
 
-        public bool ValidSteal(ulong actor, ulong victim)
+        public bool ValidSteal(ulong actor, ulong victim) => ValidSteal(actor, victim, true);
+
+        bool ValidSteal(ulong actor, ulong victim, bool requireBehind)
         {
             if (actor == victim || Model == null || !Model.CanAct(actor, Now) || !Model.CanAct(victim, Now) || Model.IsQueueProtected(actor) || Model.IsQueueProtected(victim) || !Model.CanCarry(actor)) return false;
             if (thiefReadyAt.TryGetValue(actor, out var thiefReady) && Now < thiefReady) return false;
@@ -70,7 +73,8 @@ namespace HelmetHustle
             if (a == null || b == null || Now < a.ProtectedUntil.Value || Now < b.ProtectedUntil.Value) return false;
             var delta = a.transform.position - b.transform.position; delta.y = 0;
             return delta.sqrMagnitude <= config.stealRange * config.stealRange && delta.sqrMagnitude > .01f &&
-                Vector3.Dot(b.transform.forward, delta.normalized) < -.35f && Vector3.Dot(a.transform.forward, -delta.normalized) > .3f &&
+                (!requireBehind || Vector3.Dot(b.transform.forward, delta.normalized) < -.35f) &&
+                Vector3.Dot(a.transform.forward, -delta.normalized) > .3f &&
                 HasLine(a.Eye, b.Eye, a.transform, b.transform);
         }
 
@@ -79,19 +83,13 @@ namespace HelmetHustle
             foreach (var pair in steals.ToArray())
             {
                 var actor = pair.Key; var attempt = pair.Value;
-                if (Now - attempt.heartbeat > .45 || !ValidSteal(actor, attempt.victim) || Model.Item(attempt.itemId)?.Holder != attempt.victim)
+                if (Now - attempt.heartbeat > .45 || !ValidSteal(actor, attempt.victim, false) || Model.Item(attempt.itemId)?.Holder != attempt.victim)
                 { EndSteal(actor); continue; }
-                var observed = IsPlayerObserved(attempt.victim, actor);
-                if (observed)
+                if (attempt.observation.Advance(IsPlayerObserved(attempt.victim, actor), Now, config.victimSightCancelSeconds))
                 {
-                    if (attempt.victimSightSince < 0) attempt.victimSightSince = Now;
-                    if (Now - attempt.victimSightSince >= config.victimSightCancelSeconds)
-                    {
-                        spottedUntil[new Pair(actor, attempt.victim)] = Now + config.spottedCooldownSeconds;
-                        EndSteal(actor); Feedback(actor, "Spotted! Wait before trying that player again."); continue;
-                    }
+                    spottedUntil[new Pair(actor, attempt.victim)] = Now + config.spottedCooldownSeconds;
+                    EndSteal(actor); Feedback(actor, "Spotted! Wait before trying that player again."); continue;
                 }
-                else attempt.victimSightSince = -1;
                 if (Now - attempt.start < config.stealSeconds) continue;
                 var item = Model.Item(attempt.itemId);
                 if (item == null || !Model.TrySteal(actor, attempt.victim, item.Id)) { EndSteal(actor); continue; }

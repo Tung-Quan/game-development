@@ -1,0 +1,1271 @@
+{
+  "build": {
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 5,
+    "seconds": 292.664487
+  },
+  "transport": "UnityTransport direct 127.0.0.1:7777, one batchmode Editor host and one separate Windows Development Player",
+  "config": "Unmodified asset: stealRange=1.5m, stealSeconds=1.2s",
+  "checks": [
+    {
+      "check": "Two real processes connect and register",
+      "passed": true,
+      "evidence": {
+        "client": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "notice": "Interaction cancelled.",
+          "error": "",
+          "now": 132.7501562955727,
+          "deadline": 238.1244401984755,
+          "stun": 0.0,
+          "position": {
+            "x": -10.100103378295898,
+            "y": 0.019999802112579346,
+            "z": -18.194419860839844
+          },
+          "inventory": {
+            "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+            "items": [],
+            "deposited": [],
+            "cash": 160,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 0,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 100.0,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          }
+        },
+        "host": {
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "now": 132.85853260067407,
+          "deadline": 238.1244401984755,
+          "players": [
+            {
+              "Id": 0,
+              "bag": [],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            },
+            {
+              "Id": 1,
+              "bag": [],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            }
+          ],
+          "positions": [
+            {
+              "id": 0,
+              "pos": {
+                "x": -8.0,
+                "y": 0.0199998319,
+                "z": -36.0
+              }
+            },
+            {
+              "id": 1,
+              "pos": {
+                "x": -10.1001034,
+                "y": 0.0247962866,
+                "z": -18.19442
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "Independent owner positions replicate to host",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 133.5118266918615,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": -8.0,
+              "y": 0.0199998915,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 8.0,
+              "y": 0.0243104454,
+              "z": -36.0
+            }
+          }
+        ]
+      },
+      "assertion": "Host observes owner 0 at x=-8 and owner 1 at x=8 after independent scripted movement commands."
+    },
+    {
+      "check": "Remote Hold-E collection and private inventory",
+      "passed": true,
+      "evidence": {
+        "client": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "notice": "Collected Raincoat. The tier and value are now in your bag.",
+          "error": "",
+          "now": 142.0499082581823,
+          "deadline": 238.1244401984755,
+          "stun": 0.0,
+          "position": {
+            "x": -10.100103378295898,
+            "y": 0.019999802112579346,
+            "z": -18.194419860839844
+          },
+          "inventory": {
+            "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+            "items": [
+              {
+                "id": 161,
+                "kind": 1,
+                "tier": 0,
+                "value": 217,
+                "toolCost": 0
+              }
+            ],
+            "deposited": [],
+            "cash": 160,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 0,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 100.0,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          }
+        },
+        "host": {
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "now": 142.14186908905512,
+          "deadline": 238.1244401984755,
+          "players": [
+            {
+              "Id": 0,
+              "bag": [],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            },
+            {
+              "Id": 1,
+              "bag": [
+                161
+              ],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            }
+          ],
+          "positions": [
+            {
+              "id": 0,
+              "pos": {
+                "x": -8.0,
+                "y": 0.0199998915,
+                "z": -36.0
+              }
+            },
+            {
+              "id": 1,
+              "pos": {
+                "x": -10.1001034,
+                "y": 0.0247963127,
+                "z": -18.19442
+              }
+            }
+          ]
+        },
+        "station": {
+          "id": 3010,
+          "x": -10.1001034,
+          "y": 0.72,
+          "z": -19.19442
+        }
+      }
+    },
+    {
+      "check": "World loot availability synchronized",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 142.14186908905512,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": -8.0,
+              "y": 0.0199998915,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": -10.1001034,
+              "y": 0.0247963127,
+              "z": -18.19442
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Continuous victim observation cancels theft",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 143.61494736839435,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.02488284,
+              "z": -35.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Spotted pair cooldown rejects immediate retry",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 143.61494736839435,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.02488284,
+              "z": -35.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Short glance preserves theft and transfers exactly one item",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 148.79355037975475,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.02430963,
+              "z": -35.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Success cooldown/immunity reject immediate theft",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 148.79355037975475,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.02430963,
+              "z": -35.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Victim immunity persists after thief cooldown",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 1,
+        "phase": "Playing",
+        "now": 157.0840305110335,
+        "deadline": 238.1244401984755,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [
+              161
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -36.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.02430963,
+              "z": -35.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Remote theft returns ownership without duplication",
+      "passed": true,
+      "evidence": {
+        "count": 2,
+        "round": 2,
+        "phase": "Playing",
+        "now": 286.2020308440493,
+        "deadline": 583.9905978609843,
+        "players": [
+          {
+            "Id": 0,
+            "bag": [],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          },
+          {
+            "Id": 1,
+            "bag": [
+              0
+            ],
+            "tools": 0,
+            "score": 0,
+            "queued": false
+          }
+        ],
+        "positions": [
+          {
+            "id": 0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0199998319,
+              "z": -35.0
+            }
+          },
+          {
+            "id": 1,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0248828344,
+              "z": -36.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "check": "Deposit queue protects remote carried loot from capture",
+      "passed": true,
+      "evidence": {
+        "connected": true,
+        "registered": true,
+        "active": false,
+        "stealing": false,
+        "id": 1,
+        "count": 2,
+        "round": 2,
+        "phase": "Playing",
+        "notice": "Deposit started. Keep your place for 2.9s.",
+        "error": "",
+        "now": 286.5832275277873,
+        "deadline": 583.9905978609843,
+        "stun": 0.0,
+        "position": {
+          "x": 7.0,
+          "y": 0.019999831914901733,
+          "z": -34.0
+        },
+        "inventory": {
+          "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+          "items": [
+            {
+              "id": 0,
+              "kind": 0,
+              "tier": 2,
+              "value": 685,
+              "toolCost": 0
+            }
+          ],
+          "deposited": [],
+          "cash": 190,
+          "lockpicks": 0,
+          "wrenches": 0,
+          "capacity": 10,
+          "character": 0,
+          "score": 0,
+          "roundWins": 0,
+          "queuePosition": 1,
+          "protectedAtDeposit": true,
+          "stamina": 100.0,
+          "sprintLocked": false,
+          "completionTime": -1.0
+        }
+      }
+    },
+    {
+      "check": "Remote deposit secures score and clears carried bag",
+      "passed": true,
+      "evidence": {
+        "connected": true,
+        "registered": true,
+        "active": false,
+        "stealing": false,
+        "id": 1,
+        "count": 2,
+        "round": 2,
+        "phase": "Playing",
+        "notice": "Deposit complete. Your loot is secured.",
+        "error": "",
+        "now": 289.51659005069484,
+        "deadline": 583.9905978609843,
+        "stun": 0.0,
+        "position": {
+          "x": 7.0,
+          "y": 0.019999831914901733,
+          "z": -34.0
+        },
+        "inventory": {
+          "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+          "items": [],
+          "deposited": [
+            {
+              "id": 0,
+              "kind": 0,
+              "tier": 2,
+              "value": 685,
+              "toolCost": 0
+            }
+          ],
+          "cash": 190,
+          "lockpicks": 0,
+          "wrenches": 0,
+          "capacity": 10,
+          "character": 0,
+          "score": 685,
+          "roundWins": 0,
+          "queuePosition": 0,
+          "protectedAtDeposit": false,
+          "stamina": 100.0,
+          "sprintLocked": false,
+          "completionTime": -1.0
+        }
+      }
+    },
+    {
+      "check": "Capture adapter synchronizes confiscation and stun",
+      "passed": true,
+      "evidence": {
+        "connected": true,
+        "registered": true,
+        "active": false,
+        "stealing": false,
+        "id": 1,
+        "count": 2,
+        "round": 2,
+        "phase": "Playing",
+        "notice": "Caught! Chú giữ đồ trong túi rồi. Chờ bốn giây sẽ được thả ra.",
+        "error": "",
+        "now": 331.683424926245,
+        "deadline": 583.9905978609843,
+        "stun": 335.6011593790713,
+        "position": {
+          "x": 20.5,
+          "y": 0.019999772310256958,
+          "z": 31.399999618530273
+        },
+        "inventory": {
+          "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+          "items": [],
+          "deposited": [
+            {
+              "id": 0,
+              "kind": 0,
+              "tier": 2,
+              "value": 685,
+              "toolCost": 0
+            }
+          ],
+          "cash": 164,
+          "lockpicks": 0,
+          "wrenches": 0,
+          "capacity": 10,
+          "character": 0,
+          "score": 685,
+          "roundWins": 0,
+          "queuePosition": 0,
+          "protectedAtDeposit": false,
+          "stamina": 0.0,
+          "sprintLocked": true,
+          "completionTime": -1.0
+        }
+      }
+    },
+    {
+      "check": "Accelerated deadline and round reset synchronize",
+      "passed": true,
+      "evidence": {
+        "client": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 3,
+          "phase": "Playing",
+          "notice": "Caught! Chú giữ đồ trong túi rồi. Chờ bốn giây sẽ được thả ra.",
+          "error": "",
+          "now": 336.6334422280764,
+          "deadline": 536.6040314835532,
+          "stun": 335.6011593790713,
+          "position": {
+            "x": -0.5,
+            "y": 0.01999989151954651,
+            "z": -36.5
+          },
+          "inventory": {
+            "matchId": "0b2abc9cd27640a3ba9db38b9f5089f1",
+            "items": [],
+            "deposited": [],
+            "cash": 204,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 1,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 100.0,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          }
+        },
+        "host": {
+          "count": 2,
+          "round": 3,
+          "phase": "Playing",
+          "now": 336.7205861497798,
+          "deadline": 536.6040314835532,
+          "players": [
+            {
+              "Id": 0,
+              "bag": [],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            },
+            {
+              "Id": 1,
+              "bag": [],
+              "tools": 0,
+              "score": 0,
+              "queued": false
+            }
+          ],
+          "positions": [
+            {
+              "id": 0,
+              "pos": {
+                "x": 0.0,
+                "y": 0.0199998319,
+                "z": -35.0
+              }
+            },
+            {
+              "id": 1,
+              "pos": {
+                "x": -0.5,
+                "y": 0.0248257,
+                "z": -36.5
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "harnessFailures": [
+    "Initial Python state read failed due to default Windows text encoding; changed QA reader to UTF-8.",
+    "An initial remote collection and an additional collection timed out with Interaction cancelled. A retry collected successfully. Probe first-frame synthetic input ordering is suspected, not proven.",
+    "A state snapshot was read during a write; the continuation polls through transient missing snapshot data.",
+    "Round 1 expired during paused automation. Round 2 was started; carried loot was seeded on host to isolate the remote theft/capture checks."
+  ],
+  "limitations": [
+    "Scripted transforms, selected targets and held input; no human WASD or camera-aim acceptance.",
+    "Single machine loopback is not two-device LAN or internet Relay evidence.",
+    "Guards were suspended to isolate transactions; capture used the host adapter with seeded tools/loot.",
+    "Cooldown retry checks are not complete independent boundary tests: the immediate spotted retry also had a facing constraint. Exact 8/12/3 boundaries remain manual.",
+    "World availability was inspected on the host; remote inventory was inspected in the Player. Remote visual disappearance remains manual.",
+    "Deadline was changed only in live memory to end a later test round; reset evidence is accelerated, not a fresh natural 200-second two-player acceptance.",
+    "No gameplay source, scene or config asset was changed for acceptance. Temporary QA source was removed; the standalone QA binary retains its opt-in file probe."
+  ],
+  "cleanupCompilation": {
+    "exitCode": 0,
+    "log": "%TEMP%/HelmetHustle-Nam-Multiplayer/cleanup-compile.log",
+    "temporaryProbeSourcesRemoved": true
+  },
+  "deliveryFocused20261110": {
+    "build": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 4,
+      "seconds": 41.4921479
+    },
+    "transport": "Editor host plus rebuilt separate Windows Development Player, UnityTransport 127.0.0.1:7777",
+    "productionFix": "HustlePlayer wantsSprint now also respects existing CoreStats stamina >=1 gate; two-budget architecture remains unresolved.",
+    "checks": [
+      {
+        "check": "Editor host and rebuilt Windows client connect",
+        "passed": true,
+        "evidence": {
+          "client": {
+            "connected": true,
+            "registered": true,
+            "active": false,
+            "stealing": false,
+            "id": 1,
+            "count": 2,
+            "round": 0,
+            "phase": "Waiting",
+            "notice": "Choose a crew role, then follow Đại Ca's order.",
+            "error": "",
+            "now": 15.721200634483248,
+            "deadline": 0.0,
+            "stun": 0.0,
+            "position": {
+              "x": -0.5,
+              "y": 0.01999989151954651,
+              "z": -36.5
+            },
+            "inventory": {
+              "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+              "items": [],
+              "deposited": [],
+              "cash": 160,
+              "lockpicks": 0,
+              "wrenches": 0,
+              "capacity": 10,
+              "character": 0,
+              "score": 0,
+              "roundWins": 0,
+              "queuePosition": 0,
+              "protectedAtDeposit": false,
+              "stamina": 100.0,
+              "sprintLocked": false,
+              "completionTime": -1.0
+            },
+            "motorSprint": false,
+            "serverSprint": false,
+            "coreStamina": 100.0,
+            "hhStamina": 100.0
+          },
+          "host": {
+            "count": 2,
+            "players": [
+              {
+                "id": 0,
+                "items": []
+              },
+              {
+                "id": 1,
+                "items": []
+              }
+            ],
+            "positions": [
+              {
+                "id": 0,
+                "x": -2.5,
+                "y": 0.0199997723,
+                "z": -36.5
+              },
+              {
+                "id": 1,
+                "x": -0.5,
+                "y": 0.06343092,
+                "z": -36.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "check": "Remote Core zero cannot be overridden by full HH budget",
+        "passed": true,
+        "evidence": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "notice": "Choose a crew role, then follow Đại Ca's order.",
+          "error": "",
+          "now": 16.31885207183659,
+          "deadline": 216.18765585535206,
+          "stun": 0.0,
+          "position": {
+            "x": -0.5,
+            "y": 0.019999951124191284,
+            "z": -36.479366302490234
+          },
+          "inventory": {
+            "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+            "items": [],
+            "deposited": [],
+            "cash": 160,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 0,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 100.0,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          },
+          "motorSprint": false,
+          "serverSprint": false,
+          "coreStamina": 0.0,
+          "hhStamina": 100.0
+        }
+      },
+      {
+        "check": "Remote held WASD plus Shift sprints when both budgets permit",
+        "passed": true,
+        "evidence": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "notice": "Choose a crew role, then follow Đại Ca's order.",
+          "error": "",
+          "now": 17.014860808271916,
+          "deadline": 216.18765585535206,
+          "stun": 0.0,
+          "position": {
+            "x": -0.5,
+            "y": 0.019999951124191284,
+            "z": -33.505828857421875
+          },
+          "inventory": {
+            "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+            "items": [],
+            "deposited": [],
+            "cash": 160,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 0,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 94.50027465820312,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          },
+          "motorSprint": true,
+          "serverSprint": true,
+          "coreStamina": 98.1999282836914,
+          "hhStamina": 93.40017700195312
+        }
+      },
+      {
+        "check": "Remote movement replicates while host remains independent",
+        "passed": true,
+        "evidence": {
+          "before": {
+            "count": 2,
+            "players": [
+              {
+                "id": 0,
+                "items": []
+              },
+              {
+                "id": 1,
+                "items": []
+              }
+            ],
+            "positions": [
+              {
+                "id": 0,
+                "x": -2.5,
+                "y": 0.0199998319,
+                "z": -36.5
+              },
+              {
+                "id": 1,
+                "x": -0.5,
+                "y": 0.0199999511,
+                "z": -36.5
+              }
+            ]
+          },
+          "after": {
+            "count": 2,
+            "players": [
+              {
+                "id": 0,
+                "items": []
+              },
+              {
+                "id": 1,
+                "items": []
+              }
+            ],
+            "positions": [
+              {
+                "id": 0,
+                "x": -2.5,
+                "y": 0.0199997723,
+                "z": -36.5
+              },
+              {
+                "id": 1,
+                "x": -0.5,
+                "y": 0.0199999511,
+                "z": -33.95944
+              }
+            ]
+          }
+        }
+      },
+      {
+        "check": "Remote HH lock still blocks Core-available sprint",
+        "passed": true,
+        "evidence": {
+          "connected": true,
+          "registered": true,
+          "active": false,
+          "stealing": false,
+          "id": 1,
+          "count": 2,
+          "round": 1,
+          "phase": "Playing",
+          "notice": "Interaction cancelled.",
+          "error": "",
+          "now": 17.317866970188916,
+          "deadline": 216.18765585535206,
+          "stun": 0.0,
+          "position": {
+            "x": -0.5,
+            "y": 0.019999831914901733,
+            "z": -32.782657623291016
+          },
+          "inventory": {
+            "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+            "items": [],
+            "deposited": [],
+            "cash": 160,
+            "lockpicks": 0,
+            "wrenches": 0,
+            "capacity": 10,
+            "character": 0,
+            "score": 0,
+            "roundWins": 0,
+            "queuePosition": 0,
+            "protectedAtDeposit": false,
+            "stamina": 92.50701141357422,
+            "sprintLocked": false,
+            "completionTime": -1.0
+          },
+          "motorSprint": false,
+          "serverSprint": false,
+          "coreStamina": 99.94999694824219,
+          "hhStamina": 0.0
+        }
+      },
+      {
+        "check": "Remote Hold-E still collects exactly one private item",
+        "passed": true,
+        "evidence": {
+          "client": {
+            "connected": true,
+            "registered": true,
+            "active": false,
+            "stealing": false,
+            "id": 1,
+            "count": 2,
+            "round": 1,
+            "phase": "Playing",
+            "notice": "Interaction cancelled.",
+            "error": "",
+            "now": 26.783390519376844,
+            "deadline": 216.18765585535206,
+            "stun": 0.0,
+            "position": {
+              "x": 7.599999904632568,
+              "y": 0.01999986171722412,
+              "z": -20.600038528442383
+            },
+            "inventory": {
+              "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+              "items": [
+                {
+                  "id": 82,
+                  "kind": 1,
+                  "tier": 0,
+                  "value": 208,
+                  "toolCost": 0
+                }
+              ],
+              "deposited": [],
+              "cash": 160,
+              "lockpicks": 0,
+              "wrenches": 0,
+              "capacity": 10,
+              "character": 0,
+              "score": 0,
+              "roundWins": 0,
+              "queuePosition": 0,
+              "protectedAtDeposit": false,
+              "stamina": 100.0,
+              "sprintLocked": false,
+              "completionTime": -1.0
+            },
+            "motorSprint": false,
+            "serverSprint": false,
+            "coreStamina": 100.0,
+            "hhStamina": 100.0
+          },
+          "host": {
+            "count": 2,
+            "players": [
+              {
+                "id": 0,
+                "items": []
+              },
+              {
+                "id": 1,
+                "items": [
+                  82
+                ]
+              }
+            ],
+            "positions": [
+              {
+                "id": 0,
+                "x": -2.5,
+                "y": 0.0199997723,
+                "z": -36.5
+              },
+              {
+                "id": 1,
+                "x": 7.6,
+                "y": 0.02479792,
+                "z": -20.6000385
+              }
+            ]
+          },
+          "probeRetryRequired": true
+        }
+      },
+      {
+        "check": "Host world marks collected remote loot unavailable",
+        "passed": true,
+        "evidence": {
+          "station": {
+            "id": 3024,
+            "x": 7.6,
+            "y": 0.72,
+            "z": -21.6000385
+          },
+          "client": {
+            "connected": true,
+            "registered": true,
+            "active": false,
+            "stealing": false,
+            "id": 1,
+            "count": 2,
+            "round": 1,
+            "phase": "Playing",
+            "notice": "Interaction cancelled.",
+            "error": "",
+            "now": 26.783390519376844,
+            "deadline": 216.18765585535206,
+            "stun": 0.0,
+            "position": {
+              "x": 7.599999904632568,
+              "y": 0.01999986171722412,
+              "z": -20.600038528442383
+            },
+            "inventory": {
+              "matchId": "861cc2a06adb4593a59e1e1df4fe7423",
+              "items": [
+                {
+                  "id": 82,
+                  "kind": 1,
+                  "tier": 0,
+                  "value": 208,
+                  "toolCost": 0
+                }
+              ],
+              "deposited": [],
+              "cash": 160,
+              "lockpicks": 0,
+              "wrenches": 0,
+              "capacity": 10,
+              "character": 0,
+              "score": 0,
+              "roundWins": 0,
+              "queuePosition": 0,
+              "protectedAtDeposit": false,
+              "stamina": 100.0,
+              "sprintLocked": false,
+              "completionTime": -1.0
+            },
+            "motorSprint": false,
+            "serverSprint": false,
+            "coreStamina": 100.0,
+            "hhStamina": 100.0
+          }
+        }
+      }
+    ],
+    "summary": {
+      "passed": 7,
+      "failed": 0,
+      "previous14Rerun": false
+    },
+    "harnessControlAttempt": [
+      {
+        "check": "Automation stopped",
+        "passed": false,
+        "error": "Remote end closed connection without response"
+      }
+    ],
+    "limitations": [
+      "Headless localhost, virtual WASD/Shift and scripted setup; not human input, LAN, Relay or latency acceptance.",
+      "CoreStats regeneration was temporarily disabled on the client to isolate stamina gates; snapshots do not prove production drain/regen rates.",
+      "Host set HH stamina/lock directly for the lock case. Sunny weather was forced in live QA memory, guards paused. No new Rainy slip acceptance.",
+      "Remote Hold-E probe cancelled on first attempt; retried after virtual E was established and collected exactly one item. Root cause of human-input pickup reliability remains unverified.",
+      "The initial harness-control attempt lost its HTTP connection during Unity domain reload before any Windows client was launched; retry logic fixed the harness. This was not a gameplay assertion failure.",
+      "No rerun of previous 14 assertions; old reports and failures retained."
+    ],
+    "buildDirectory": "C:\\Users\\Admin\\AppData\\Local\\Temp\\HelmetHustle-Nam-Delivery\\Build",
+    "temporaryProbeExcludedFromCommit": true
+  }
+}
