@@ -156,6 +156,8 @@ namespace HelmetHustle.Domain
         public ulong? RoundWinner { get; private set; }
         public ulong? MatchWinner { get; private set; }
         public bool WonByForfeit { get; private set; }
+        // Goes up every time Results changes, so the network layer knows when to send them again.
+        public int ResultsVersion { get; private set; }
 
         public Gdd33RoundModel(IEnumerable<HeistBikeDefinition> bikeDefinitions, int seed)
         {
@@ -200,9 +202,10 @@ namespace HelmetHustle.Domain
             return true;
         }
 
-        public bool StartNextRound(double now, double seconds, float rainChance)
+        public bool StartNextRound(double now, double seconds, float rainChance, int minReadyPlayers = 0)
         {
             if ((Phase != RoundPhase.Waiting && Phase != RoundPhase.Results) || MatchFinished || !players.Values.Any(p => p.Connected) || seconds <= 0) return false;
+            if (!CanStartRound(minReadyPlayers)) return false;
             RoundNumber++;
             results.Clear();
             RoundWinner = null;
@@ -398,7 +401,7 @@ namespace HelmetHustle.Domain
             if (MatchFinished) return;
             var row = results.FirstOrDefault(r => r.PlayerId == id);
             if (row == null) return;
-            results.Remove(row);
+            results.Remove(row); ResultsVersion++;
             if (row.Rank > 0) foreach (var other in results.Where(r => r.Rank > row.Rank)) other.Rank--;
             if (RoundWinner == id) RoundWinner = null;
         }
@@ -415,7 +418,7 @@ namespace HelmetHustle.Domain
             // Between rounds the winner keeps the row, and the reward, already earned for that round.
             var row = results.FirstOrDefault(r => r.PlayerId == winner.Id) ?? BuildResult(winner, 1, 0);
             row.Rank = 1;
-            results.Clear(); results.Add(row);
+            results.Clear(); results.Add(row); ResultsVersion++;
         }
 
         void ClearDepositQueue()
@@ -469,6 +472,7 @@ namespace HelmetHustle.Domain
                 results.Add(BuildResult(row.Player, anyDeposit && count > 0 ? rankIndex + 1 : 0, reward));
             }
             if (!anyDeposit) foreach (var result in results) result.Rank = 0;
+            ResultsVersion++;
             Phase = RoundPhase.Results;
             return true;
         }

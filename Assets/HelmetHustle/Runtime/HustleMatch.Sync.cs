@@ -14,7 +14,7 @@ namespace HelmetHustle
     {
         readonly Dictionary<int, WorldSlot> lastWorld = new Dictionary<int, WorldSlot>();
         readonly Dictionary<int, int> worldIndices = new Dictionary<int, int>();
-        int lastResultsRound;
+        int publishedResultsVersion;
 
         void WorldChanged(NetworkListEvent<WorldSlot> _) => ApplyWorld();
 
@@ -30,8 +30,10 @@ namespace HelmetHustle
             Difficulty.Value = (int)Model.Difficulty; RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats;
             RequiredMirrors.Value = Model.RequiredMirrors; MatchFinished.Value = Model.MatchFinished;
             ReadyCount.Value = Model.ReadyCount;
-            LobbyRoster.Value = new FixedString512Bytes(string.Join("\n", Model.Players.Values.Where(p => p.Connected)
-                .Select(p => p.Name + (p.Ready ? "  -  READY" : "  -  not ready"))));
+            // Only the lobby shows the roster, so don't rebuild it during rounds.
+            if (Model.Phase == RoundPhase.Waiting)
+                LobbyRoster.Value = new FixedString512Bytes(string.Join("\n", Model.Players.Values.Where(p => p.Connected)
+                    .Select(p => p.Name + (p.Ready ? "  -  READY" : "  -  not ready"))));
             PublishWorld();
             foreach (var state in Model.Players.Values.Where(p => p.Connected))
             {
@@ -44,9 +46,9 @@ namespace HelmetHustle
                 }
                 SendPrivate(state.Id);
             }
-            if (Model.Phase == RoundPhase.Results && lastResultsRound != Model.RoundNumber)
+            if (Model.Phase == RoundPhase.Results && publishedResultsVersion != Model.ResultsVersion)
             {
-                lastResultsRound = Model.RoundNumber;
+                publishedResultsVersion = Model.ResultsVersion;
                 var rows = Model.Results.Select(r => new ResultRow { playerId = r.PlayerId, name = r.Name, rank = r.Rank, fullList = r.FullList,
                     value = r.TotalValue, completionTime = r.CompletionTime, lastDepositTime = r.LastDepositTime,
                     depositedCount = r.DepositedCount, cashReward = r.CashReward, cashEnd = r.CashEnd, roundWins = r.RoundWins }).ToArray();

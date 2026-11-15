@@ -2,5 +2,5 @@
   "name": "HelmetHustle.Editor",
   "rootNamespace": "HelmetHustle.Editor",
   "includePlatforms": ["Editor"],
-  "references": ["HelmetHustle.Runtime", "HelmetHustle.Domain", "Blocks.Gameplay.Core", "Unity.Netcode.Runtime", "Unity.Collections", "Unity.Networking.Transport", "Unity.Cinemachine", "Unity.AI.Navigation", "Unity.TextMeshPro"]
+  "references": ["HelmetHustle.Runtime", "HelmetHustle.Domain"]
 }

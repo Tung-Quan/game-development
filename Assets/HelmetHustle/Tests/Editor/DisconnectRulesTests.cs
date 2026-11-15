@@ -174,11 +174,13 @@ namespace HelmetHustle.Tests
             DepositHelmet(model, A, 10); DepositHelmet(model, B, 20); DepositHelmet(model, C, 30);
             model.Advance(RoundSeconds);
             var roundWinner = model.RoundWinner.Value;
+            var version = model.ResultsVersion;
 
             model.RemovePlayer(roundWinner);
 
             Assert.That(model.Results.Select(r => r.PlayerId), Has.No.Member(roundWinner));
             Assert.That(model.Results.Select(r => r.Rank).OrderBy(r => r), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(model.ResultsVersion, Is.GreaterThan(version), "results changed, so they must be sent again");
             Assert.That(model.RoundWinner, Is.Null);
             Assert.That(model.MatchFinished, Is.False);
         }
@@ -197,8 +199,8 @@ namespace HelmetHustle.Tests
             for (var bWins = 1; bWins <= 3; bWins++)
             {
                 Assert.That(model.MatchFinished, Is.False, $"before B's win {bWins}");
-                model.StartNextRound(now, RoundSeconds, 0);
-                DepositHelmet(model, B, now + 10); now += RoundSeconds; model.Advance(now);
+                Assert.That(model.StartNextRound(now, RoundSeconds, 0), Is.True);
+                DepositHelmet(model, B, now + 10); now += RoundSeconds; Assert.That(model.Advance(now), Is.True);
             }
             Assert.That(model.MatchWinner, Is.EqualTo(B));
         }
@@ -241,9 +243,11 @@ namespace HelmetHustle.Tests
             }
             Assert.That(model.MatchWinner, Is.EqualTo(B));
 
+            var version = model.ResultsVersion;
             model.RemovePlayer(B);
             model.RemovePlayer(C);
 
+            Assert.That(model.ResultsVersion, Is.EqualTo(version), "final results are not sent again");
             Assert.That(model.MatchWinner, Is.EqualTo(B));
             Assert.That(model.WonByForfeit, Is.False);
             Assert.That(model.Results.Select(r => r.PlayerId), Is.EquivalentTo(new[] { A, B, C }));

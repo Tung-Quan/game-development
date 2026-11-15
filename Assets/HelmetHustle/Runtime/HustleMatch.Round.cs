@@ -47,10 +47,11 @@ namespace HelmetHustle
             { Feedback(host, "Wait for every player to finish joining."); return; }
             // Solo Practice has nobody to wait for, so it skips the ready rule.
             var solo = HustleConnection.Instance != null && HustleConnection.Instance.SoloPractice;
-            if (!Model.CanStartRound(solo ? 0 : config.minReadyPlayers))
+            var minReady = solo ? 0 : config.minReadyPlayers;
+            if (!Model.CanStartRound(minReady))
             { Feedback(host, $"At least {config.minReadyPlayers} players must be ready."); return; }
             CancelAllTransientActions();
-            if (!Model.StartNextRound(Now, config.roundSeconds, config.rainChance)) return;
+            if (!Model.StartNextRound(Now, config.roundSeconds, config.rainChance, minReady)) return;
             Phase.Value = Model.Phase; Deadline.Value = Model.Deadline; Weather.Value = Model.Weather;
             RoundNumber.Value = Model.RoundNumber; Difficulty.Value = (int)Model.Difficulty;
             RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats; RequiredMirrors.Value = Model.RequiredMirrors;
@@ -80,14 +81,13 @@ namespace HelmetHustle
         void PlayerLeft(ulong id)
         {
             // When the host quits, Netcode disconnects every client; that must not count as them leaving the match.
-            if (Model == null || NetworkManager.ShutdownInProgress) return;
+            var manager = NetworkManager;
+            if (Model == null || manager == null || manager.ShutdownInProgress) return;
             CancelActorActions(id);
             foreach (var thief in steals.Where(p => p.Value.victim == id).Select(p => p.Key).ToArray()) EndSteal(thief);
             Model.RemovePlayer(id); thiefReadyAt.Remove(id); victimImmuneUntil.Remove(id);
             foreach (var key in spottedUntil.Keys.Where(k => k.a == id || k.b == id).ToArray()) spottedUntil.Remove(key);
             if (Model.WonByForfeit) CancelAllTransientActions();
-            // Leaving on the results screen changes results that were already sent, so send them again.
-            if (Model.Phase == RoundPhase.Results) lastResultsRound = 0;
             PlayerCount.Value = Model.Players.Values.Count(p => p.Connected); Publish();
         }
     }

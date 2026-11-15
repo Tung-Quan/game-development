@@ -79,10 +79,23 @@ namespace HelmetHustle.Tests
             Assert.That(model.CanStartRound(MinReady), Is.True);
         }
 
+        [Test] public void MatchCannotStartFromTheLobbyBelowTheMinimum()
+        {
+            var model = Lobby(A, B);
+            model.SetReady(A, true);
+            Assert.That(model.StartNextRound(0, 200, 0, MinReady), Is.False);
+            Assert.That(model.Phase, Is.EqualTo(RoundPhase.Waiting));
+            Assert.That(model.RoundNumber, Is.Zero);
+
+            model.SetReady(B, true);
+            Assert.That(model.StartNextRound(0, 200, 0, MinReady), Is.True);
+        }
+
         [Test] public void SoloPracticeStartsWithNoReadyPlayers()
         {
             var model = Lobby(A);
             Assert.That(model.CanStartRound(0), Is.True);
+            Assert.That(model.StartNextRound(0, 200, 0, 0), Is.True);
         }
     }
 }

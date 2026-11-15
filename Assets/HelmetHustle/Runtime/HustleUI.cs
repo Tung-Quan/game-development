@@ -17,6 +17,7 @@ namespace HelmetHustle
         Label timer, weather, objectives, missionObjectives, inventory, notice, prompt, room, resultText, status, guardAlert, shopSummary, rewardStatus;
         TextField nameInput, addressInput, codeInput;
         Button readyButton;
+        Label resultsHeading;
         IntegerField lockpickCount, wrenchCount;
         ProgressBar theft, collection, stamina;
         bool missionOpen, pauseOpen, shopOpen;
@@ -46,8 +47,9 @@ namespace HelmetHustle
             root.Q<Button>("onlineHostButton").clicked += () => { SetName(); HustleConnection.Instance.CreateOnline(); };
             root.Q<Button>("onlineJoinButton").clicked += () => { SetName(); HustleConnection.Instance.JoinOnline(codeInput.value); };
             root.Q<Button>("startButton").clicked += () => HustleConnection.Instance.StartRound();
+            resultsHeading = results?.Q<Label>(className: "eyebrow");
             readyButton = root.Q<Button>("readyButton");
-            readyButton.clicked += () => { var match = HustleMatch.Instance; if (match != null && match.Registered) match.SetReadyRpc(!match.LocalState.ready); };
+            if (readyButton != null) readyButton.clicked += () => { var match = HustleMatch.Instance; if (match != null && match.Registered) match.SetReadyRpc(!match.LocalState.ready); };
             root.Q<Button>("nextRoundButton").clicked += () => HustleConnection.Instance.StartRound();
             foreach (var button in root.Query<Button>(className: "leave-button").ToList()) button.clicked += () => HustleConnection.Instance.Leave();
             root.Q<Button>("closeMission").clicked += ToggleMissionList;
@@ -148,9 +150,12 @@ namespace HelmetHustle
             var needed = match.config.minReadyPlayers;
             var solo = connection != null && connection.SoloPractice;
             room.text = (connection != null ? connection.Status : "") + "\nPlayers: " + match.PlayerCount.Value + "/4  -  ready: " + match.ReadyCount.Value +
-                " (need " + needed + " to start)\n" + match.LobbyRoster.Value;
-            readyButton.text = match.LocalState.ready ? "READY  -  click to cancel" : "CLICK WHEN READY";
-            readyButton.SetEnabled(match.Registered);
+                " (need " + needed + " to start)\n" + match.LobbyRoster.Value + "\n" + match.Notice;
+            if (readyButton != null)
+            {
+                readyButton.text = match.LocalState.ready ? "READY  -  click to cancel" : "CLICK WHEN READY";
+                readyButton.SetEnabled(match.Registered);
+            }
             root.Q<Button>("startButton").SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (solo || match.ReadyCount.Value >= needed));
             root.Q<Button>("nextRoundButton").SetEnabled(manager.IsHost && !match.MatchFinished.Value);
 
@@ -230,7 +235,7 @@ namespace HelmetHustle
                 $"{(r.rank > 0 ? "#" + r.rank : "—")}  {r.name}  ·  ${r.value} secured  ·  {r.depositedCount} items\n" +
                 $"Round wins {r.roundWins}  ·  reward +${r.cashReward}  ·  cash ${r.cashEnd}" +
                 (r.fullList ? $"  ·  full list at {r.completionTime:0.0}s" : "")));
-            results.Q<Label>(className: "eyebrow").text = table.wonByForfeit ? "EVERYONE ELSE LEFT" : "TIME'S UP";
+            if (resultsHeading != null) resultsHeading.text = table.wonByForfeit ? "EVERYONE ELSE LEFT" : "TIME'S UP";
             root.Q<Label>("matchWinner").text = table.matchFinished
                 ? (table.wonByForfeit ? "WINNER BY FORFEIT  /  " : "MATCH WINNER  /  ") + (table.rows.FirstOrDefault(r => r.playerId == table.matchWinnerId)?.name ?? "Crew")
                 : $"ROUND {table.round} COMPLETE  /  first player to 3 wins takes the match";
