@@ -16,6 +16,7 @@ namespace HelmetHustle
         VisualElement root, menu, lobby, hud, mission, pause, shop, results;
         Label timer, weather, objectives, missionObjectives, inventory, notice, prompt, room, resultText, status, guardAlert, shopSummary, rewardStatus;
         TextField nameInput, addressInput, codeInput;
+        Button readyButton;
         IntegerField lockpickCount, wrenchCount;
         ProgressBar theft, collection, stamina;
         bool missionOpen, pauseOpen, shopOpen;
@@ -45,6 +46,8 @@ namespace HelmetHustle
             root.Q<Button>("onlineHostButton").clicked += () => { SetName(); HustleConnection.Instance.CreateOnline(); };
             root.Q<Button>("onlineJoinButton").clicked += () => { SetName(); HustleConnection.Instance.JoinOnline(codeInput.value); };
             root.Q<Button>("startButton").clicked += () => HustleConnection.Instance.StartRound();
+            readyButton = root.Q<Button>("readyButton");
+            readyButton.clicked += () => { var match = HustleMatch.Instance; if (match != null && match.Registered) match.SetReadyRpc(!match.LocalState.ready); };
             root.Q<Button>("nextRoundButton").clicked += () => HustleConnection.Instance.StartRound();
             foreach (var button in root.Query<Button>(className: "leave-button").ToList()) button.clicked += () => HustleConnection.Instance.Leave();
             root.Q<Button>("closeMission").clicked += ToggleMissionList;
@@ -142,8 +145,13 @@ namespace HelmetHustle
                 pendingCharacter = -1;
             }
 
-            room.text = (connection != null ? connection.Status : "") + "\nPlayers: " + match.PlayerCount.Value + "/4";
-            root.Q<Button>("startButton").SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value);
+            var needed = match.config.minReadyPlayers;
+            var solo = connection != null && connection.SoloPractice;
+            room.text = (connection != null ? connection.Status : "") + "\nPlayers: " + match.PlayerCount.Value + "/4  -  ready: " + match.ReadyCount.Value +
+                " (need " + needed + " to start)\n" + match.LobbyRoster.Value;
+            readyButton.text = match.LocalState.ready ? "READY  -  click to cancel" : "CLICK WHEN READY";
+            readyButton.SetEnabled(match.Registered);
+            root.Q<Button>("startButton").SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (solo || match.ReadyCount.Value >= needed));
             root.Q<Button>("nextRoundButton").SetEnabled(manager.IsHost && !match.MatchFinished.Value);
 
             var seconds = Mathf.CeilToInt((float)match.Remaining);

@@ -62,6 +62,7 @@
                     <ui:Button name="characterCarrier" text="CARRIER\nBackpack capacity 13" />
                 </ui:VisualElement>
                 <ui:Label text="2–4 players share one item list. Every round lasts 200 seconds; the first player to 3 round wins takes the match." class="subtitle" />
+                <ui:Button name="readyButton" text="CLICK WHEN READY" />
                 <ui:Button name="startButton" text="START 200-SECOND ROUND" class="primary" />
                 <ui:Button text="Leave room" class="leave-button" />
             </ui:VisualElement>

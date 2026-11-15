@@ -48,6 +48,7 @@ namespace HelmetHustle
         public bool protectedAtDeposit;
         public float stamina;
         public bool sprintLocked;
+        public bool ready;
         public double completionTime;
     }
 

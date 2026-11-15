@@ -29,6 +29,9 @@ namespace HelmetHustle
             Phase.Value = Model.Phase; Deadline.Value = Model.Deadline; Weather.Value = Model.Weather; RoundNumber.Value = Model.RoundNumber;
             Difficulty.Value = (int)Model.Difficulty; RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats;
             RequiredMirrors.Value = Model.RequiredMirrors; MatchFinished.Value = Model.MatchFinished;
+            ReadyCount.Value = Model.ReadyCount;
+            LobbyRoster.Value = new FixedString512Bytes(string.Join("\n", Model.Players.Values.Where(p => p.Connected)
+                .Select(p => p.Name + (p.Ready ? "  -  READY" : "  -  not ready"))));
             PublishWorld();
             foreach (var state in Model.Players.Values.Where(p => p.Connected))
             {
@@ -95,7 +98,7 @@ namespace HelmetHustle
                 character = (int)player.Character, score = Model.Score(id), roundWins = player.RoundWins,
                 queuePosition = Model.QueuePosition(id), protectedAtDeposit = Model.IsQueueProtected(id),
                 stamina = networkPlayer != null ? networkPlayer.Stamina.Value : 100, sprintLocked = networkPlayer != null && networkPlayer.SprintLocked.Value,
-                completionTime = player.CompletionTime
+                completionTime = player.CompletionTime, ready = player.Ready
             };
             PrivateRpc(JsonUtility.ToJson(state), RpcTarget.Single(id, RpcTargetUse.Temp));
         }

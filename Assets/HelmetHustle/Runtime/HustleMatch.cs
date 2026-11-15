@@ -24,6 +24,8 @@ namespace HelmetHustle
         public readonly NetworkVariable<int> RequiredMirrors = new NetworkVariable<int>();
         public readonly NetworkVariable<bool> MatchFinished = new NetworkVariable<bool>();
         public readonly NetworkVariable<int> PlayerCount = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> ReadyCount = new NetworkVariable<int>();
+        public readonly NetworkVariable<FixedString512Bytes> LobbyRoster = new NetworkVariable<FixedString512Bytes>();
         public readonly NetworkVariable<FixedString4096Bytes> ResultsJson = new NetworkVariable<FixedString4096Bytes>();
         readonly NetworkList<WorldSlot> world = new NetworkList<WorldSlot>();
         public PrivateState LocalState { get; private set; } = new PrivateState();

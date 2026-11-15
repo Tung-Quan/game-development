@@ -32,12 +32,23 @@ namespace HelmetHustle
             Player(actor)?.SetCharacter(character); SendPrivate(actor);
         }
 
+        [Rpc(SendTo.Server)] public void SetReadyRpc(bool ready, RpcParams rpc = default)
+        {
+            var actor = rpc.Receive.SenderClientId;
+            if (Model == null || !Throttle(actor) || !Model.SetReady(actor, ready)) return;
+            Publish();
+        }
+
         [Rpc(SendTo.Server)] public void StartRoundRpc(RpcParams rpc = default)
         {
             var host = rpc.Receive.SenderClientId;
             if (host != NetworkManager.ServerClientId || Model == null || MatchFinished.Value) return;
             if (NetworkManager.ConnectedClientsIds.Any(id => !Model.Players.ContainsKey(id)))
             { Feedback(host, "Wait for every player to finish joining."); return; }
+            // Solo Practice has nobody to wait for, so it skips the ready rule.
+            var solo = HustleConnection.Instance != null && HustleConnection.Instance.SoloPractice;
+            if (!Model.CanStartRound(solo ? 0 : config.minReadyPlayers))
+            { Feedback(host, $"At least {config.minReadyPlayers} players must be ready."); return; }
             CancelAllTransientActions();
             if (!Model.StartNextRound(Now, config.roundSeconds, config.rainChance)) return;
             Phase.Value = Model.Phase; Deadline.Value = Model.Deadline; Weather.Value = Model.Weather;

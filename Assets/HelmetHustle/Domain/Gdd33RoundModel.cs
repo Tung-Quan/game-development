@@ -80,6 +80,7 @@ namespace HelmetHustle.Domain
         public ulong Id { get; }
         public string Name { get; }
         public bool Connected { get; internal set; } = true;
+        public bool Ready { get; internal set; }
         public PlayerCharacter Character { get; internal set; } = PlayerCharacter.Runner;
         public int Cash { get; internal set; } = 160;
         public int CashSpent { get; internal set; }
@@ -178,6 +179,19 @@ namespace HelmetHustle.Domain
             players.Add(id, new HeistPlayerState(id, name));
             return true;
         }
+
+        // GDD 1.7: players mark themselves ready in the lobby, and can change their mind until the match starts.
+        public bool SetReady(ulong id, bool ready)
+        {
+            if (Phase != RoundPhase.Waiting || !players.TryGetValue(id, out var player) || !player.Connected) return false;
+            player.Ready = ready;
+            return true;
+        }
+
+        public int ReadyCount => players.Values.Count(p => p.Connected && p.Ready);
+
+        // Only the first round is gated on ready players; later rounds follow straight from the results.
+        public bool CanStartRound(int minReadyPlayers) => Phase != RoundPhase.Waiting || ReadyCount >= minReadyPlayers;
 
         public bool SelectCharacter(ulong id, PlayerCharacter character)
         {
@@ -370,7 +384,7 @@ namespace HelmetHustle.Domain
         public void RemovePlayer(ulong id)
         {
             if (!players.TryGetValue(id, out var player)) return;
-            player.Connected = false; LeaveDepositQueue(id);
+            player.Connected = false; player.Ready = false; LeaveDepositQueue(id);
             foreach (var itemId in player.MutableInventory.ToArray()) ReturnItemHome(Item(itemId));
             player.MutableInventory.Clear(); player.Lockpicks = 0; player.Wrenches = 0;
             RemoveFromResults(id);
