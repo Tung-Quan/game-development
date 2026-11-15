@@ -35,6 +35,8 @@ namespace HelmetHustle
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
+            // Bootstrap runs once per session, so the manager must outlive the scene reload on Leave.
+            DontDestroyOnLoad(gameObject);
             if (library == null) library = Resources.Load<SoundLibrary>("SoundLibrary");
             ui = NewSource("UI", 0);
             voices = new AudioSource[spatialVoices];
@@ -72,7 +74,8 @@ namespace HelmetHustle
             if (!TryInstance(out var audio)) return;
             value = Mathf.Clamp01(value);
             audio.volume[(int)channel] = value;
-            PlayerPrefs.SetFloat(VolumeKey(channel), value); PlayerPrefs.Save();
+            // Staged only: sliders call this on every drag step; PlayerPrefs is written to disk on quit or by the caller.
+            PlayerPrefs.SetFloat(VolumeKey(channel), value);
             if (channel == Channel.Master) AudioListener.volume = value;
             if (channel == Channel.Music && audio.fade == null) audio.music[audio.activeMusic].volume = audio.MusicVolume(audio.currentMusic);
         }
