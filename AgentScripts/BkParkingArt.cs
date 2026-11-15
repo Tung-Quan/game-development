@@ -32,7 +32,7 @@ public static class BkParkingArt
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play Mode before authoring.");
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if (scene.path != HelmetHustle.Editor.CampusBuilder.ScenePath) throw new InvalidOperationException("Open CampusLevel1 first.");
+        if (scene.path != HelmetHustle.Editor.WindowsBuild.ScenePath) throw new InvalidOperationException("Open CampusLevel1 first.");
         Directory.CreateDirectory(ReportPath);
         if (GameObject.Find(ArtName) == null && scene.isDirty) throw new InvalidOperationException("Save existing scene changes before first art pass.");
         // The pre-art scene and original NavMesh are copied once, never overwritten.
