@@ -125,6 +125,8 @@ namespace HelmetHustle.Domain
     {
         const int LockpickPrice = 14;
         const int WrenchPrice = 12;
+        const int WinnerBonus = 8;
+        const int LoseBonus = 5;
         readonly Dictionary<int, HeistBikeState> bikes = new Dictionary<int, HeistBikeState>();
         readonly Dictionary<int, HeistItemState> items = new Dictionary<int, HeistItemState>();
         readonly Dictionary<ulong, HeistPlayerState> players = new Dictionary<ulong, HeistPlayerState>();
@@ -403,7 +405,21 @@ namespace HelmetHustle.Domain
             if (row == null) return;
             results.Remove(row); ResultsVersion++;
             if (row.Rank > 0) foreach (var other in results.Where(r => r.Rank > row.Rank)) other.Rank--;
-            if (RoundWinner == id) RoundWinner = null;
+            if (RoundWinner == id) PassRoundWinToNextPlayer();
+        }
+
+        // The round is ranked as if the leaver had not played, so the next player who deposited wins it.
+        // The leaver keeps their own win count, which no longer matters once they are gone.
+        void PassRoundWinToNextPlayer()
+        {
+            RoundWinner = null;
+            var next = results.FirstOrDefault(r => r.Rank == 1 && r.DepositedCount > 0);
+            if (next == null) return;
+            var player = players[next.PlayerId];
+            RoundWinner = player.Id;
+            player.RoundWins++; player.Cash += WinnerBonus - LoseBonus;
+            next.RoundWins = player.RoundWins; next.CashReward += WinnerBonus - LoseBonus; next.CashEnd = player.Cash;
+            if (player.RoundWins >= 3) { MatchFinished = true; MatchWinner = player.Id; }
         }
 
         // GDD 1.7: once a match has started, a sole remaining player wins by forfeit at once.
@@ -466,7 +482,7 @@ namespace HelmetHustle.Domain
                 var count = row.Player.Deposited.Count;
                 var recovery = items.Values.Where(i => i.Location == LootLocation.Deposited && i.ToolPayer == row.Player.Id).Sum(i => i.ToolCost);
                 var progress = RequiredItems > 0 ? (int)Math.Floor(20.0 * count / RequiredItems) : 0;
-                var bonus = row.Player.Id == RoundWinner ? 8 : count > 0 ? 5 : 0;
+                var bonus = row.Player.Id == RoundWinner ? WinnerBonus : count > 0 ? LoseBonus : 0;
                 var reward = recovery + progress + bonus;
                 row.Player.Cash += reward;
                 results.Add(BuildResult(row.Player, anyDeposit && count > 0 ? rankIndex + 1 : 0, reward));
