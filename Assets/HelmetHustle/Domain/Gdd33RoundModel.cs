@@ -372,8 +372,19 @@ namespace HelmetHustle.Domain
             if (!players.TryGetValue(id, out var player)) return;
             player.Connected = false; LeaveDepositQueue(id);
             foreach (var itemId in player.MutableInventory.ToArray()) ReturnItemHome(Item(itemId));
-            player.MutableInventory.Clear();
+            player.MutableInventory.Clear(); player.Lockpicks = 0; player.Wrenches = 0;
+            RemoveFromResults(id);
             EndMatchIfOnePlayerRemains();
+        }
+
+        // GDD 1.7: a leaver is removed from the results, so the players ranked below them move up.
+        void RemoveFromResults(ulong id)
+        {
+            var row = results.FirstOrDefault(r => r.PlayerId == id);
+            if (row == null) return;
+            results.Remove(row);
+            if (row.Rank > 0) foreach (var other in results.Where(r => r.Rank > row.Rank)) other.Rank--;
+            if (RoundWinner == id) RoundWinner = null;
         }
 
         // GDD 1.7: once a match has started, a sole remaining player wins by forfeit at once.
@@ -382,17 +393,27 @@ namespace HelmetHustle.Domain
             var remaining = players.Values.Where(p => p.Connected).ToArray();
             if (RoundNumber == 0 || MatchFinished || remaining.Length != 1) return;
             var winner = remaining[0];
-            depositQueue.Clear(); winner.Queued = false;
+            ClearDepositQueue();
             MatchFinished = true; WonByForfeit = true; MatchWinner = winner.Id;
             Phase = RoundPhase.Results;
-            results.Clear();
-            results.Add(new HeistResult {
-                PlayerId = winner.Id, Name = winner.Name, Rank = 1,
-                FullList = FullList(winner.Id), TotalValue = Score(winner.Id),
-                CompletionTime = winner.CompletionTime, LastDepositTime = winner.LastDepositTime,
-                DepositedCount = winner.Deposited.Count, CashEnd = winner.Cash, RoundWins = winner.RoundWins
-            });
+            // Between rounds the winner keeps the row, and the reward, already earned for that round.
+            var row = results.FirstOrDefault(r => r.PlayerId == winner.Id) ?? BuildResult(winner, 1, 0);
+            row.Rank = 1;
+            results.Clear(); results.Add(row);
         }
+
+        void ClearDepositQueue()
+        {
+            depositQueue.Clear();
+            foreach (var player in players.Values) player.Queued = false;
+        }
+
+        HeistResult BuildResult(HeistPlayerState player, int rank, int reward) => new HeistResult {
+            PlayerId = player.Id, Name = player.Name, Rank = rank,
+            FullList = FullList(player.Id), TotalValue = Score(player.Id),
+            CompletionTime = player.CompletionTime, LastDepositTime = player.LastDepositTime,
+            DepositedCount = player.Deposited.Count, CashReward = reward, CashEnd = player.Cash, RoundWins = player.RoundWins
+        };
 
         public void SetStamina(ulong id, float value, bool sprintLocked)
         {
@@ -402,7 +423,7 @@ namespace HelmetHustle.Domain
         public bool Advance(double now)
         {
             if (Phase != RoundPhase.Playing || now < Deadline) return false;
-            depositQueue.Clear(); foreach (var p in players.Values) p.Queued = false;
+            ClearDepositQueue();
             var active = players.Values.Where(p => p.Connected).Select(p => new RankingEntry { Player = p, Full = FullList(p.Id), Value = Score(p.Id) }).ToList();
             active.Sort((a, b) =>
             {
@@ -429,13 +450,7 @@ namespace HelmetHustle.Domain
                 var bonus = row.Player.Id == RoundWinner ? 8 : count > 0 ? 5 : 0;
                 var reward = recovery + progress + bonus;
                 row.Player.Cash += reward;
-                results.Add(new HeistResult {
-                    PlayerId = row.Player.Id, Name = row.Player.Name,
-                    Rank = anyDeposit && row.Player.Deposited.Count > 0 ? rankIndex + 1 : 0,
-                    FullList = row.Full, TotalValue = row.Value,
-                    CompletionTime = row.Player.CompletionTime, LastDepositTime = row.Player.LastDepositTime,
-                    DepositedCount = count, CashReward = reward, CashEnd = row.Player.Cash, RoundWins = row.Player.RoundWins
-                });
+                results.Add(BuildResult(row.Player, anyDeposit && count > 0 ? rankIndex + 1 : 0, reward));
             }
             if (!anyDeposit) foreach (var result in results) result.Rank = 0;
             Phase = RoundPhase.Results;

@@ -15,7 +15,6 @@ namespace HelmetHustle
         readonly Dictionary<int, WorldSlot> lastWorld = new Dictionary<int, WorldSlot>();
         readonly Dictionary<int, int> worldIndices = new Dictionary<int, int>();
         int lastResultsRound;
-        bool forfeitPublished;
 
         void WorldChanged(NetworkListEvent<WorldSlot> _) => ApplyWorld();
 
@@ -42,10 +41,9 @@ namespace HelmetHustle
                 }
                 SendPrivate(state.Id);
             }
-            // A forfeit between rounds replaces results that were already published for this round.
-            if (Model.Phase == RoundPhase.Results && (lastResultsRound != Model.RoundNumber || (Model.WonByForfeit && !forfeitPublished)))
+            if (Model.Phase == RoundPhase.Results && lastResultsRound != Model.RoundNumber)
             {
-                lastResultsRound = Model.RoundNumber; forfeitPublished = Model.WonByForfeit;
+                lastResultsRound = Model.RoundNumber;
                 var rows = Model.Results.Select(r => new ResultRow { playerId = r.PlayerId, name = r.Name, rank = r.Rank, fullList = r.FullList,
                     value = r.TotalValue, completionTime = r.CompletionTime, lastDepositTime = r.LastDepositTime,
                     depositedCount = r.DepositedCount, cashReward = r.CashReward, cashEnd = r.CashEnd, roundWins = r.RoundWins }).ToArray();

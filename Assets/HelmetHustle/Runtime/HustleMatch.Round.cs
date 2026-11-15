@@ -68,12 +68,15 @@ namespace HelmetHustle
 
         void PlayerLeft(ulong id)
         {
-            if (Model == null) return;
+            // When the host quits, Netcode disconnects every client; that must not count as them leaving the match.
+            if (Model == null || NetworkManager.ShutdownInProgress) return;
             CancelActorActions(id);
             foreach (var thief in steals.Where(p => p.Value.victim == id).Select(p => p.Key).ToArray()) EndSteal(thief);
             Model.RemovePlayer(id); thiefReadyAt.Remove(id); victimImmuneUntil.Remove(id);
             foreach (var key in spottedUntil.Keys.Where(k => k.a == id || k.b == id).ToArray()) spottedUntil.Remove(key);
             if (Model.WonByForfeit) CancelAllTransientActions();
+            // Leaving on the results screen changes results that were already sent, so send them again.
+            if (Model.Phase == RoundPhase.Results) lastResultsRound = 0;
             PlayerCount.Value = Model.Players.Values.Count(p => p.Connected); Publish();
         }
     }

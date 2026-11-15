@@ -222,6 +222,7 @@ namespace HelmetHustle
                 $"{(r.rank > 0 ? "#" + r.rank : "—")}  {r.name}  ·  ${r.value} secured  ·  {r.depositedCount} items\n" +
                 $"Round wins {r.roundWins}  ·  reward +${r.cashReward}  ·  cash ${r.cashEnd}" +
                 (r.fullList ? $"  ·  full list at {r.completionTime:0.0}s" : "")));
+            results.Q<Label>(className: "eyebrow").text = table.wonByForfeit ? "EVERYONE ELSE LEFT" : "TIME'S UP";
             root.Q<Label>("matchWinner").text = table.matchFinished
                 ? (table.wonByForfeit ? "WINNER BY FORFEIT  /  " : "MATCH WINNER  /  ") + (table.rows.FirstOrDefault(r => r.playerId == table.matchWinnerId)?.name ?? "Crew")
                 : $"ROUND {table.round} COMPLETE  /  first player to 3 wins takes the match";

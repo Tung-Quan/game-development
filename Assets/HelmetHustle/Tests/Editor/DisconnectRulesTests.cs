@@ -12,7 +12,7 @@ namespace HelmetHustle.Tests
 
         static Gdd33RoundModel StartedRound(params ulong[] ids)
         {
-            var model = new Gdd33RoundModel(MissionProgressionTests.Bikes(), 1234);
+            var model = new Gdd33RoundModel(TestBikes.Create(), 1234);
             foreach (var id in ids) Assert.That(model.AddPlayer(id, "P" + id), Is.True);
             Assert.That(model.StartNextRound(0, RoundSeconds, 0), Is.True);
             return model;
@@ -148,13 +148,86 @@ namespace HelmetHustle.Tests
 
         [Test] public void LeavingTheLobbyIsNotAForfeit()
         {
-            var model = new Gdd33RoundModel(MissionProgressionTests.Bikes(), 1234);
+            var model = new Gdd33RoundModel(TestBikes.Create(), 1234);
             model.AddPlayer(A, "A"); model.AddPlayer(B, "B");
 
             model.RemovePlayer(B);
 
             Assert.That(model.MatchFinished, Is.False);
             Assert.That(model.Phase, Is.EqualTo(RoundPhase.Waiting));
+        }
+
+        [Test] public void LeaverToolsAreLost()
+        {
+            var model = StartedRound(A, B, C);
+            Assert.That(model.BuyTools(A, 1, 1), Is.True);
+
+            model.RemovePlayer(A);
+
+            Assert.That(model.Player(A).Lockpicks, Is.Zero);
+            Assert.That(model.Player(A).Wrenches, Is.Zero);
+        }
+
+        [Test] public void LeaverBetweenRoundsIsRemovedFromResultsAndRanksClose()
+        {
+            var model = StartedRound(A, B, C);
+            DepositHelmet(model, A, 10); DepositHelmet(model, B, 20); DepositHelmet(model, C, 30);
+            model.Advance(RoundSeconds);
+            var roundWinner = model.RoundWinner.Value;
+
+            model.RemovePlayer(roundWinner);
+
+            Assert.That(model.Results.Select(r => r.PlayerId), Has.No.Member(roundWinner));
+            Assert.That(model.Results.Select(r => r.Rank).OrderBy(r => r), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(model.RoundWinner, Is.Null);
+            Assert.That(model.MatchFinished, Is.False);
+        }
+
+        [Test] public void LeaverRoundWinsDoNotCount()
+        {
+            var model = StartedRound(A, B, C);
+            double now = 0;
+            DepositHelmet(model, A, now + 10); now += RoundSeconds; model.Advance(now);
+            model.StartNextRound(now, RoundSeconds, 0);
+            DepositHelmet(model, A, now + 10); now += RoundSeconds; model.Advance(now);
+            Assert.That(model.Player(A).RoundWins, Is.EqualTo(2));
+
+            model.RemovePlayer(A);
+
+            for (var bWins = 1; bWins <= 3; bWins++)
+            {
+                Assert.That(model.MatchFinished, Is.False, $"before B's win {bWins}");
+                model.StartNextRound(now, RoundSeconds, 0);
+                DepositHelmet(model, B, now + 10); now += RoundSeconds; model.Advance(now);
+            }
+            Assert.That(model.MatchWinner, Is.EqualTo(B));
+        }
+
+        [Test] public void PlayersLeavingOneByOneEndInAForfeit()
+        {
+            var model = StartedRound(A, B, C);
+
+            model.RemovePlayer(C);
+            Assert.That(model.MatchFinished, Is.False);
+
+            model.RemovePlayer(B);
+            Assert.That(model.MatchFinished, Is.True);
+            Assert.That(model.MatchWinner, Is.EqualTo(A));
+        }
+
+        [Test] public void ForfeitBetweenRoundsKeepsTheRewardAlreadyEarned()
+        {
+            var model = StartedRound(A, B);
+            DepositHelmet(model, A, 10);
+            model.Advance(RoundSeconds);
+            var reward = model.Results.Single(r => r.PlayerId == A).CashReward;
+            Assert.That(reward, Is.GreaterThan(0));
+
+            model.RemovePlayer(B);
+
+            Assert.That(model.Results.Single().CashReward, Is.EqualTo(reward));
+            Assert.That(model.Results.Single().Rank, Is.EqualTo(1));
+            Assert.That(model.RoundWinner, Is.EqualTo(A));
         }
 
         [Test] public void LastPlayerWinsByForfeitDuringARound()
