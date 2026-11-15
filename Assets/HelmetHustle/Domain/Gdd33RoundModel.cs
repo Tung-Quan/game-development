@@ -380,6 +380,8 @@ namespace HelmetHustle.Domain
         // GDD 1.7: a leaver is removed from the results, so the players ranked below them move up.
         void RemoveFromResults(ulong id)
         {
+            // A finished match's results are final: players leaving the victory screen stay on it.
+            if (MatchFinished) return;
             var row = results.FirstOrDefault(r => r.PlayerId == id);
             if (row == null) return;
             results.Remove(row);

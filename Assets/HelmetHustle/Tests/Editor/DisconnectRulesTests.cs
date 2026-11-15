@@ -230,6 +230,25 @@ namespace HelmetHustle.Tests
             Assert.That(model.RoundWinner, Is.EqualTo(A));
         }
 
+        [Test] public void LeavingAfterAFinishedMatchKeepsTheFinalResults()
+        {
+            var model = StartedRound(A, B, C);
+            double now = 0;
+            for (var round = 1; round <= 3; round++)
+            {
+                if (round > 1) Assert.That(model.StartNextRound(now, RoundSeconds, 0), Is.True);
+                DepositHelmet(model, B, now + 10); now += RoundSeconds; model.Advance(now);
+            }
+            Assert.That(model.MatchWinner, Is.EqualTo(B));
+
+            model.RemovePlayer(B);
+            model.RemovePlayer(C);
+
+            Assert.That(model.MatchWinner, Is.EqualTo(B));
+            Assert.That(model.WonByForfeit, Is.False);
+            Assert.That(model.Results.Select(r => r.PlayerId), Is.EquivalentTo(new[] { A, B, C }));
+        }
+
         [Test] public void LastPlayerWinsByForfeitDuringARound()
         {
             var model = StartedRound(A, B);
