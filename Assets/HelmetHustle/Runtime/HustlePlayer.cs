@@ -123,7 +123,7 @@ namespace HelmetHustle
             var canMove = match.Phase.Value == RoundPhase.Playing && match.Now >= StunnedUntil.Value &&
                 !(ui != null && ui.ModalOpen) && !actionBusy;
             core.SetMovementInputEnabled(canMove);
-            core.CoreCamera.SetLookSensitivity(canMove ? .08f : 0);
+            core.CoreCamera.SetLookSensitivity(canMove ? HustleSettings.LookSensitivity : 0);
 
             var count = match.LocalState.items != null ? match.LocalState.items.Length : CarryCount.Value;
             var loadMultiplier = Mathf.Max(.7f, 1f - .02f * count);
