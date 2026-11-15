@@ -1,0 +1,6 @@
+{
+  "name": "HelmetHustle.LevelTests",
+  "references": ["HelmetHustle.Runtime", "Unity.Netcode.Runtime", "Unity.AI.Navigation"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
