@@ -1,5 +1,7 @@
 # Helmet Hustle — GDD v3.3
 
+> **Lưu ý (15/11/2026):** mã v1.1 đã bị xóa khỏi dự án: `MatchModel.cs`, `MatchModelTests.cs`, `LockerDoor.cs` và `CampusBuilder.cs`. Các đoạn bên dưới nhắc tới những file này chỉ còn giá trị tham khảo lịch sử. Luật hiện tại nằm trong `Gdd33RoundModel.cs`; lệnh build Windows nằm trong `Editor/WindowsBuild.cs`.
+
 Tài liệu này mô tả bản game hiện tại theo GDD đính kèm `Game Programming _ Assignment.pdf`. Các ghi chú MVP v1.1 bên dưới là lịch sử của phiên bản cũ, không còn là luật hiện hành.
 
 ## Mở game

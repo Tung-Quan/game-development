@@ -32,14 +32,24 @@ namespace HelmetHustle
             Player(actor)?.SetCharacter(character); SendPrivate(actor);
         }
 
+        [Rpc(SendTo.Server)] public void SetReadyRpc(bool ready, RpcParams rpc = default)
+        {
+            var actor = rpc.Receive.SenderClientId;
+            if (Model == null || !Throttle(actor) || !Model.SetReady(actor, ready)) return;
+            Publish();
+        }
+
         [Rpc(SendTo.Server)] public void StartRoundRpc(RpcParams rpc = default)
         {
             var host = rpc.Receive.SenderClientId;
             if (host != NetworkManager.ServerClientId || Model == null || MatchFinished.Value) return;
             if (NetworkManager.ConnectedClientsIds.Any(id => !Model.Players.ContainsKey(id)))
             { Feedback(host, "Wait for every player to finish joining."); return; }
+            var minReady = RequireReady ? config.minReadyPlayers : 0;
+            if (!Model.CanStartRound(minReady))
+            { Feedback(host, $"At least {config.minReadyPlayers} players must be ready."); return; }
             CancelAllTransientActions();
-            if (!Model.StartNextRound(Now, config.roundSeconds, config.rainChance)) return;
+            if (!Model.StartNextRound(Now, config.roundSeconds, config.rainChance, minReady)) return;
             Phase.Value = Model.Phase; Deadline.Value = Model.Deadline; Weather.Value = Model.Weather;
             RoundNumber.Value = Model.RoundNumber; Difficulty.Value = (int)Model.Difficulty;
             RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats; RequiredMirrors.Value = Model.RequiredMirrors;
@@ -68,11 +78,14 @@ namespace HelmetHustle
 
         void PlayerLeft(ulong id)
         {
-            if (Model == null) return;
+            // When the host quits, Netcode disconnects every client; that must not count as them leaving the match.
+            var manager = NetworkManager;
+            if (Model == null || manager == null || manager.ShutdownInProgress) return;
             CancelActorActions(id);
             foreach (var thief in steals.Where(p => p.Value.victim == id).Select(p => p.Key).ToArray()) EndSteal(thief);
             Model.RemovePlayer(id); thiefReadyAt.Remove(id); victimImmuneUntil.Remove(id);
             foreach (var key in spottedUntil.Keys.Where(k => k.a == id || k.b == id).ToArray()) spottedUntil.Remove(key);
+            if (Model.WonByForfeit) CancelAllTransientActions();
             PlayerCount.Value = Model.Players.Values.Count(p => p.Connected); Publish();
         }
     }

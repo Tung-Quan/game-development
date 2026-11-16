@@ -1,5 +1,7 @@
 # Đọc code Helmet Hustle từ đâu?
 
+> **Lưu ý (15/11/2026):** mã v1.1 đã bị xóa khỏi dự án: `MatchModel.cs`, `MatchModelTests.cs`, `LockerDoor.cs` và `CampusBuilder.cs`. Các đoạn bên dưới nhắc tới những file này chỉ còn giá trị tham khảo lịch sử. Luật hiện tại nằm trong `Gdd33RoundModel.cs`; lệnh build Windows nằm trong `Editor/WindowsBuild.cs`.
+
 Tài liệu được đối chiếu trực tiếp với source ngày **19/10/2026** tại `C:\Users\tungq\HelmetHustle`. Đây là project Multiplayer Third-person Gameplay đã triển khai MVP; project FPS cũ `C:\Users\tungq\My project` không phải nơi sửa gameplay hiện tại.
 
 Mục tiêu của bộ docs: biết **phần nào đã viết, file nào chịu trách nhiệm, dữ liệu đi qua đâu và cần sửa chỗ nào để đổi hành vi**. Những khối C#/UXML/USS ghi “trích source” là mã lấy từ file hiện tại, chỉ bỏ khoảng thụt đầu dòng chung; ví dụ tính toán và phương án mở rộng được ghi riêng. Một số khối chỉ trích một phần hàm để đọc, không phải file hoàn chỉnh để copy đè lên source.
