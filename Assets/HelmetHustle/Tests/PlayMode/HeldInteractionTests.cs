@@ -53,6 +53,8 @@ namespace HelmetHustle.Tests
                 match.SelectCharacterRpc((int)PlayerCharacter.Technician);
                 yield return new WaitForSeconds(.12f);
             }
+            // These tests host alone, so the lobby ready rule (GDD 1.7) is switched off.
+            match.RequireReady = false;
             match.StartRoundRpc();
             Assert.That(match.Phase.Value, Is.EqualTo(RoundPhase.Playing));
             foreach (var guard in Object.FindObjectsByType<CampusGuard>())
