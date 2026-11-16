@@ -1,0 +1,1627 @@
+{
+  "baseCommit": "d845996e1c40d579816fefbdf1897f8dc1cfff4f",
+  "branch": "feature/nam-phase1-gameplay-physics",
+  "unityVersion": "6000.6.6f1",
+  "initialPlayModeFailures": {
+    "status": "completed",
+    "duration": 10.81,
+    "summary": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "results": [
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat",
+        "Status": "Failed",
+        "Duration": 2.2143089,
+        "Message": "  Host ACK must lock movement without cancelling the hold.\r\n  Expected: True\r\n  But was:  False\r\n",
+        "StackTrace": "at HelmetHustle.Tests.HeldInteractionTests+<OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat>d__6.MoveNext () [0x0007a] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:60\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@80f691d4262b\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool",
+        "Status": "Failed",
+        "Duration": 8.5619973,
+        "Message": "  Expected: True\r\n  But was:  False\r\n",
+        "StackTrace": "at HelmetHustle.Tests.HeldInteractionTests+<UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool>d__7.MoveNext () [0x00138] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:75\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@80f691d4262b\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+      }
+    ]
+  },
+  "editMode": {
+    "status": "completed",
+    "duration": 0.58,
+    "summary": {
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "results": [
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.AlarmAssignmentHasExactlyThreeBikesPerClusterAndEmitsOnce",
+        "Status": "Passed",
+        "Duration": 0.0727053,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CancelBeforeImpactMilestoneDoesNotConsumeAssignedImpact",
+        "Status": "Passed",
+        "Duration": 0.0014795,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CompetingTheftsTransferOnlyOnceWithoutDuplicatingLoot",
+        "Status": "Passed",
+        "Duration": 0.0042957,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.DuplicateAreaIdsAndRepeatedRequestsProduceOneEntry",
+        "Status": "Passed",
+        "Duration": 0.0079878,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.EventConsumedFlagsResetForTheNextRound",
+        "Status": "Passed",
+        "Duration": 0.0074722,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.FullThiefInventoryRejectsTransferAndCapturePreservesOwnership",
+        "Status": "Passed",
+        "Duration": 0.0027301,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.InterruptedObservationRestartsTheTimer",
+        "Status": "Passed",
+        "Duration": 0.0004168,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.MirrorClangDoesNotReplayOnCancelResumeOrItemReturn",
+        "Status": "Passed",
+        "Duration": 0.0008779,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.NewRoundAllowsFreshEntryAndPlayersHaveIndependentTrackers",
+        "Status": "Passed",
+        "Duration": 0.0030956,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.QueueProtectionAndDepositedItemsRejectTheft",
+        "Status": "Passed",
+        "Duration": 0.0051702,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.TurningVictimMustObserveContinuouslyForPointFourSeconds",
+        "Status": "Passed",
+        "Duration": 0.0002643,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.WalkingOrSunnyEntryCannotBeRetriedBySprintingInside",
+        "Status": "Passed",
+        "Duration": 0.0006419,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.AllObjectivesEarlyDoesNotFinish",
+        "Status": "Passed",
+        "Duration": 0.0139075,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.CaptureResetsItemsAndPreventsActionsDuringPenalty",
+        "Status": "Passed",
+        "Duration": 0.0010753,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.ConcurrentPickupHasExactlyOneWinner",
+        "Status": "Passed",
+        "Duration": 0.0004949,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureBeforeDeadlineExcludesPlayerFromResults",
+        "Status": "Passed",
+        "Duration": 0.0028328,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureOnlyReturnsCurrentlyHeldItems",
+        "Status": "Passed",
+        "Duration": 0.001568,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.DuplicatesGiveNoAdditionalObjectivePoints",
+        "Status": "Passed",
+        "Duration": 0.0002477,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.ExactDeadlineRejectsTransferAndFreezesSnapshot",
+        "Status": "Passed",
+        "Duration": 0.0009195,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.LockerNeedsCorrectCodeAndHasExactlyOneSolution",
+        "Status": "Passed",
+        "Duration": 0.0006,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.NoLateJoinAndNoResultForAbortedRound",
+        "Status": "Passed",
+        "Duration": 0.0004918,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.StaleRevisionAndFullInventoryRejectWithoutMutation",
+        "Status": "Passed",
+        "Duration": 0.0004075,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.TiesHaveEqualRankAndPartialObjectivesStillReward",
+        "Status": "Passed",
+        "Duration": 0.0003555,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MatchModelTests.TransfersReverseProgressAndCannotFarmRewards",
+        "Status": "Passed",
+        "Duration": 0.0006013,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.MissionProgressionTests.ItemListFollowsRoundNumber",
+        "Status": "Passed",
+        "Duration": 0.0027246,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.RewardLedgerTests.InvalidLedgerIsPreservedInsteadOfResettingBalance",
+        "Status": "Passed",
+        "Duration": 0.022397,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.RewardLedgerTests.RestartAndReplayCannotCreditTwice",
+        "Status": "Passed",
+        "Duration": 0.0505787,
+        "Message": null,
+        "StackTrace": null
+      }
+    ]
+  },
+  "playModeSuite": {
+    "status": "completed",
+    "duration": 238.75,
+    "summary": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "results": [
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.AlarmOnFirstTamperInvestigatesAndDoesNotReplayOnResume",
+        "Status": "Passed",
+        "Duration": 1.7803418,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.EarlyReleaseCancelsWithoutConsumingLockpick",
+        "Status": "Passed",
+        "Duration": 2.1143457,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.NaturalRoundShopDepositCaptureAndReset",
+        "Status": "Passed",
+        "Duration": 200.5697175,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat",
+        "Status": "Passed",
+        "Duration": 9.8032378,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipRejectsWalkingAndSunnyAndEvaluatesRainEntryOnlyOnce",
+        "Status": "Passed",
+        "Duration": 2.0662573,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.TechnicianHelmetUsesPointEightMultiplier",
+        "Status": "Passed",
+        "Duration": 9.921184,
+        "Message": null,
+        "StackTrace": null
+      },
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool",
+        "Status": "Passed",
+        "Duration": 12.4562783,
+        "Message": null,
+        "StackTrace": null
+      }
+    ]
+  },
+  "mirrorClangRun": {
+    "status": "completed",
+    "duration": 13.09,
+    "summary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "results": [
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.MirrorClangEmitsOnceAcrossCancelResumeAndCompletion",
+        "Status": "Passed",
+        "Duration": 13.0648161,
+        "Message": null,
+        "StackTrace": null
+      }
+    ]
+  },
+  "trunkImpactRun": {
+    "status": "completed",
+    "duration": 9.48,
+    "summary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "results": [
+      {
+        "FullName": "HelmetHustle.Tests.HeldInteractionTests.TrunkImpactWaitsForUnlockAndSurvivesEarlyCancellation",
+        "Status": "Passed",
+        "Duration": 9.44331,
+        "Message": null,
+        "StackTrace": null
+      }
+    ]
+  },
+  "compilation": {
+    "status": "completed",
+    "failed": false,
+    "errors": [],
+    "compilationFailed": false
+  },
+  "limits": [
+    "Single Unity Editor host. No remote client, LAN or Relay acceptance performed.",
+    "Input fixture seeds the selected interaction and maintains a virtual keyboard.",
+    "Guards are paused except for explicit sound-to-Investigate assertions. Capture integration invokes the capture adapter.",
+    "Slip motion is supplied by the test fixture; real movement sampling under network latency remains manual.",
+    "Natural timeout integration uses 200 real seconds; it verifies one round and start/reset of round 2."
+  ],
+  "finalExecution20261110": {
+    "date": "2026-11-10",
+    "unityVersion": "6000.6.6f1",
+    "branch": "feature/nam-phase1-gameplay-physics",
+    "compilation": {
+      "status": "PASS",
+      "compilationFailed": false,
+      "errors": [],
+      "finalRequest": "up_to_date; new Editor/PlayMode test assemblies had compiled successfully before execution"
+    },
+    "editMode": {
+      "status": "completed",
+      "duration": 0.19,
+      "summary": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.AlarmAssignmentHasExactlyThreeBikesPerClusterAndEmitsOnce",
+          "Status": "Passed",
+          "Duration": 0.0282569,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CancelBeforeImpactMilestoneDoesNotConsumeAssignedImpact",
+          "Status": "Passed",
+          "Duration": 0.0008124,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CompetingTheftsTransferOnlyOnceWithoutDuplicatingLoot",
+          "Status": "Passed",
+          "Duration": 0.0024363,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.DuplicateAreaIdsAndRepeatedRequestsProduceOneEntry",
+          "Status": "Passed",
+          "Duration": 0.0033692,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.EventConsumedFlagsResetForTheNextRound",
+          "Status": "Passed",
+          "Duration": 0.0033765,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.FullThiefInventoryRejectsTransferAndCapturePreservesOwnership",
+          "Status": "Passed",
+          "Duration": 0.0020138,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.InterruptedObservationRestartsTheTimer",
+          "Status": "Passed",
+          "Duration": 0.0002317,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.MirrorClangDoesNotReplayOnCancelResumeOrItemReturn",
+          "Status": "Passed",
+          "Duration": 0.0005347,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.NewRoundAllowsFreshEntryAndPlayersHaveIndependentTrackers",
+          "Status": "Passed",
+          "Duration": 0.001608,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.QueueProtectionAndDepositedItemsRejectTheft",
+          "Status": "Passed",
+          "Duration": 0.0030112,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.TurningVictimMustObserveContinuouslyForPointFourSeconds",
+          "Status": "Passed",
+          "Duration": 0.0001793,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.WalkingOrSunnyEntryCannotBeRetriedBySprintingInside",
+          "Status": "Passed",
+          "Duration": 0.0002837,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Runner,10)",
+          "Status": "Passed",
+          "Duration": 0.0046031,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Technician,10)",
+          "Status": "Passed",
+          "Duration": 0.0011776,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Carrier,13)",
+          "Status": "Passed",
+          "Duration": 0.0012071,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CaptureReturnsCarriedLootToExactOriginAndPreservesSecuredLoot",
+          "Status": "Passed",
+          "Duration": 0.0029496,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.DisconnectReturnsOnlyCurrentCarriedLootAndInvalidatesOldVictim",
+          "Status": "Passed",
+          "Duration": 0.0014451,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.FailedFullBagTheftAndProtectedTransactionsLeaveBothBagsUnchanged",
+          "Status": "Passed",
+          "Duration": 0.001421,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.RegistryHasUniqueIdsAndRepeatedVehiclePickupHasOneWinner",
+          "Status": "Passed",
+          "Duration": 0.0019177,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.ReplacementDestroysOldDepositAndFreesOnlyAcceptedSlots",
+          "Status": "Passed",
+          "Duration": 0.0026693,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.RoundResetRegeneratesRegistryAndResetsInventoryToolsWeatherAndLocks",
+          "Status": "Passed",
+          "Duration": 0.0034451,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.TheftRequiresCurrentVictimOwnershipAndTransfersOnlySelectedItem",
+          "Status": "Passed",
+          "Duration": 0.0045569,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.ToolsFreeSlotsButOnlyLootReducesSpeed",
+          "Status": "Passed",
+          "Duration": 0.0009394,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.AllObjectivesEarlyDoesNotFinish",
+          "Status": "Passed",
+          "Duration": 0.0089957,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.CaptureResetsItemsAndPreventsActionsDuringPenalty",
+          "Status": "Passed",
+          "Duration": 0.0007061,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ConcurrentPickupHasExactlyOneWinner",
+          "Status": "Passed",
+          "Duration": 0.0003601,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureBeforeDeadlineExcludesPlayerFromResults",
+          "Status": "Passed",
+          "Duration": 0.0016607,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureOnlyReturnsCurrentlyHeldItems",
+          "Status": "Passed",
+          "Duration": 0.0005485,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DuplicatesGiveNoAdditionalObjectivePoints",
+          "Status": "Passed",
+          "Duration": 0.0002542,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ExactDeadlineRejectsTransferAndFreezesSnapshot",
+          "Status": "Passed",
+          "Duration": 0.0006435,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.LockerNeedsCorrectCodeAndHasExactlyOneSolution",
+          "Status": "Passed",
+          "Duration": 0.0003398,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.NoLateJoinAndNoResultForAbortedRound",
+          "Status": "Passed",
+          "Duration": 0.0003954,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.StaleRevisionAndFullInventoryRejectWithoutMutation",
+          "Status": "Passed",
+          "Duration": 0.0002657,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TiesHaveEqualRankAndPartialObjectivesStillReward",
+          "Status": "Passed",
+          "Duration": 0.0004555,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TransfersReverseProgressAndCannotFarmRewards",
+          "Status": "Passed",
+          "Duration": 0.0005254,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MissionProgressionTests.ItemListFollowsRoundNumber",
+          "Status": "Passed",
+          "Duration": 0.001509,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.InvalidLedgerIsPreservedInsteadOfResettingBalance",
+          "Status": "Passed",
+          "Duration": 0.0158123,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.RestartAndReplayCannotCreditTwice",
+          "Status": "Passed",
+          "Duration": 0.0391072,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "playMode": {
+      "status": "completed",
+      "duration": 264.45,
+      "summary": {
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.AlarmOnFirstTamperInvestigatesAndDoesNotReplayOnResume",
+          "Status": "Passed",
+          "Duration": 1.9879828,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+          "Status": "Passed",
+          "Duration": 0.4875821,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.EarlyReleaseCancelsWithoutConsumingLockpick",
+          "Status": "Passed",
+          "Duration": 1.0187779,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.EmptyAndRaincoatTrunksRespectUnlockAndTotalDurations",
+          "Status": "Passed",
+          "Duration": 0.49381,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCapturedVictimInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.4792336,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCompletionTransfersOneItemAndStartsSuccessTimers",
+          "Status": "Passed",
+          "Duration": 0.4964241,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCooldownBoundariesAreIndependent",
+          "Status": "Passed",
+          "Duration": 0.4810923,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftDisconnectInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.4826249,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftGeometryProtectionAndCapacityUseProductionChecks",
+          "Status": "Passed",
+          "Duration": 0.4961695,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRandomSelectionReleaseAndFullHoldGate",
+          "Status": "Passed",
+          "Duration": 0.4788213,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRoundRestartInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.4745104,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired",
+          "Status": "Passed",
+          "Duration": 1.0043363,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.MirrorClangEmitsOnceAcrossCancelResumeAndCompletion",
+          "Status": "Passed",
+          "Duration": 12.3250834,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.NaturalRoundShopDepositCaptureAndReset",
+          "Status": "Passed",
+          "Duration": 200.478629,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat",
+          "Status": "Passed",
+          "Duration": 9.7444355,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipRejectsWalkingAndSunnyAndEvaluatesRainEntryOnlyOnce",
+          "Status": "Passed",
+          "Duration": 2.0353042,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipSamplingRejectsWalkingSpeedDespiteSprintFlagAndAllowsReentry",
+          "Status": "Passed",
+          "Duration": 0.5232167,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.TechnicianHelmetUsesPointEightMultiplier",
+          "Status": "Passed",
+          "Duration": 9.8816757,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.TrunkImpactWaitsForUnlockAndSurvivesEarlyCancellation",
+          "Status": "Passed",
+          "Duration": 8.6233568,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool",
+          "Status": "Passed",
+          "Duration": 12.4203765,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "focusedRuns": {
+      "lootInventory": {
+        "status": "completed",
+        "duration": 0.09,
+        "summary": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Runner,10)",
+            "Status": "Passed",
+            "Duration": 0.0324895,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Technician,10)",
+            "Status": "Passed",
+            "Duration": 0.0012206,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Carrier,13)",
+            "Status": "Passed",
+            "Duration": 0.0011666,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.CaptureReturnsCarriedLootToExactOriginAndPreservesSecuredLoot",
+            "Status": "Passed",
+            "Duration": 0.0097639,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.DisconnectReturnsOnlyCurrentCarriedLootAndInvalidatesOldVictim",
+            "Status": "Passed",
+            "Duration": 0.0016481,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.FailedFullBagTheftAndProtectedTransactionsLeaveBothBagsUnchanged",
+            "Status": "Passed",
+            "Duration": 0.0096514,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.RegistryHasUniqueIdsAndRepeatedVehiclePickupHasOneWinner",
+            "Status": "Passed",
+            "Duration": 0.0021234,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.ReplacementDestroysOldDepositAndFreesOnlyAcceptedSlots",
+            "Status": "Passed",
+            "Duration": 0.0027426,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.RoundResetRegeneratesRegistryAndResetsInventoryToolsWeatherAndLocks",
+            "Status": "Passed",
+            "Duration": 0.0051927,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.TheftRequiresCurrentVictimOwnershipAndTransfersOnlySelectedItem",
+            "Status": "Passed",
+            "Duration": 0.0013738,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.LootInventoryTests.ToolsFreeSlotsButOnlyLootReducesSpeed",
+            "Status": "Passed",
+            "Duration": 0.0008572,
+            "Message": null,
+            "StackTrace": null
+          }
+        ]
+      },
+      "hostInitialFailure": {
+        "status": "completed",
+        "duration": 5.09,
+        "summary": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCapturedVictimInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 2.2768472,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCooldownBoundariesAreIndependent",
+            "Status": "Passed",
+            "Duration": 0.4880658,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftDisconnectInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 0.4498095,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftGeometryProtectionAndCapacityUseProductionChecks",
+            "Status": "Passed",
+            "Duration": 0.4782238,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRandomSelectionReleaseAndFullHoldGate",
+            "Status": "Passed",
+            "Duration": 0.4545093,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRoundRestartInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 0.4625389,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired",
+            "Status": "Failed",
+            "Duration": 0.4495468,
+            "Message": "  Expected: False\r\n  But was:  True\r\n",
+            "StackTrace": "at HelmetHustle.Tests.HeldInteractionTests.<HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired>b__26_0 (HelmetHustle.HustlePlayer victim) [0x0013a] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:440\r\nat HelmetHustle.Tests.HeldInteractionTests.WithTheftPlayers (System.Action`1[T] check) [0x00124] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:325\r\nat HelmetHustle.Tests.HeldInteractionTests+<HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired>d__26.MoveNext () [0x0001a] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:427\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@80f691d4262b\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+          }
+        ]
+      },
+      "hostAfterFixtureFix": {
+        "status": "completed",
+        "duration": 5.45,
+        "summary": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCapturedVictimInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 1.4406768,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCompletionTransfersOneItemAndStartsSuccessTimers",
+            "Status": "Passed",
+            "Duration": 0.5546173,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCooldownBoundariesAreIndependent",
+            "Status": "Passed",
+            "Duration": 0.4837225,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftDisconnectInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 0.4838365,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftGeometryProtectionAndCapacityUseProductionChecks",
+            "Status": "Passed",
+            "Duration": 0.4721693,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRandomSelectionReleaseAndFullHoldGate",
+            "Status": "Passed",
+            "Duration": 0.482213,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRoundRestartInvalidatesStaleAttempt",
+            "Status": "Passed",
+            "Duration": 0.4870866,
+            "Message": null,
+            "StackTrace": null
+          },
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired",
+            "Status": "Passed",
+            "Duration": 1.0139089,
+            "Message": null,
+            "StackTrace": null
+          }
+        ]
+      },
+      "trunks": {
+        "status": "completed",
+        "duration": 1.49,
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.EmptyAndRaincoatTrunksRespectUnlockAndTotalDurations",
+            "Status": "Passed",
+            "Duration": 1.4691477,
+            "Message": null,
+            "StackTrace": null
+          }
+        ]
+      },
+      "slipSampling": {
+        "status": "completed",
+        "duration": 1.53,
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipSamplingRejectsWalkingSpeedDespiteSprintFlagAndAllowsReentry",
+            "Status": "Passed",
+            "Duration": 1.4989183,
+            "Message": null,
+            "StackTrace": null
+          }
+        ]
+      },
+      "staminaDiagnostic": {
+        "status": "completed",
+        "duration": 1.47,
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "inconclusive": 0
+        },
+        "results": [
+          {
+            "FullName": "HelmetHustle.Tests.HeldInteractionTests.CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+            "Status": "Passed",
+            "Duration": 1.4392421,
+            "Message": null,
+            "StackTrace": null
+          }
+        ]
+      }
+    },
+    "resolvedFixtureCompilationFailure": "CS1503: Does.Not.Contain(int) selected string overload; corrected to Has.No.Member(int). A requested PlayMode run could not enter play and was cancelled, not counted as executed tests.",
+    "diagnosticFinding": {
+      "test": "CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+      "reproduced": true,
+      "resolved": false,
+      "owner": "Trúc",
+      "meaning": "Test pass demonstrates Core rejects sprint with its stamina=0 while HelmetHustle stamina=100/unlocked; not sprint acceptance PASS."
+    },
+    "multiplayer": {
+      "newRuns": 0,
+      "priorAssertionsPassed": 14,
+      "source": "NAM-PHASE1-MULTIPLAYER-RESULTS.json",
+      "scope": "Prior Editor + Windows Player localhost scripted run; no new multiplayer assertion or build. Synthetic host-rule tests do not count as client connections."
+    },
+    "productionChangedThisExecution": false,
+    "teamAssetsChanged": false,
+    "testConfig": "Host theft fixtures instantiate a config clone in RAM: 1.2m/2.5s. Shipped asset remains 1.5m/1.2s.",
+    "rawLogDirectory": "C:\\Users\\Admin\\AppData\\Local\\Temp\\HelmetHustle-Nam-Final",
+    "sourceSha256": {
+      "Assets/HelmetHustle/Domain/Gdd33RoundModel.cs": "c6c82368b774b2c41e56acd3350b57de51ee04271515f87da69f174260a50a30",
+      "Assets/HelmetHustle/Domain/GameplayAttempts.cs": "72fc2010698ca08f227b96159d1741785d11437eeeb362589f13cb68a0b33389",
+      "Assets/HelmetHustle/Runtime/HustlePlayer.cs": "414782e1b11a4e87002752de1c9530575116b8abf1078e954a6645e1be8386bd",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Interaction.cs": "50d5cc4570c44ca3408326fe53a1cc063ab2b2d49f7208c923c5c451f7ee5aaa",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Movement.cs": "f4e87cdd8b3f46784ff37668b7139881740a5fe70b335ec333ada0ff8f631e2e",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Theft.cs": "822169337f19bfb0e3f5f953ff6080c9178c80182f17b7a427343c3134b0533d",
+      "Assets/HelmetHustle/Tests/Editor/GameplayAttemptsTests.cs": "a83743e8dfbdec74e6aaeee7791b88078419befe632e8c87d87b9461f9d98764",
+      "Assets/HelmetHustle/Tests/Editor/LootInventoryTests.cs": "4d714bab4a3dd398ec3eabb9396d46f289844ea1c4e503afc1c599d64fbbd891",
+      "Assets/HelmetHustle/Tests/PlayMode/HeldInteractionTests.cs": "bcd7d42b123678bfb96d2c49922eea90d5174e8a842a59ee7a5fff5390bb1afc"
+    }
+  },
+  "deliveryAudit20261110": {
+    "verifiedMain": "d845996e1c40d579816fefbdf1897f8dc1cfff4f",
+    "unityVersion": "6000.6.6f1",
+    "branch": "feature/nam-phase1-gameplay-physics",
+    "compilation": {
+      "status": "completed",
+      "failed": false,
+      "errors": [],
+      "compilationFailed": false
+    },
+    "packages": {
+      "com.unity.netcode.gameobjects": "2.13.3",
+      "com.unity.inputsystem": "1.20.0",
+      "com.unity.render-pipelines.universal": "17.6.0",
+      "com.unity.services.multiplayer": "2.3.3",
+      "com.unity.test-framework": "1.8.0"
+    },
+    "editMode": {
+      "status": "completed",
+      "duration": 0.2,
+      "summary": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.AlarmAssignmentHasExactlyThreeBikesPerClusterAndEmitsOnce",
+          "Status": "Passed",
+          "Duration": 0.046093,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CancelBeforeImpactMilestoneDoesNotConsumeAssignedImpact",
+          "Status": "Passed",
+          "Duration": 0.0008299,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.CompetingTheftsTransferOnlyOnceWithoutDuplicatingLoot",
+          "Status": "Passed",
+          "Duration": 0.0026067,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.DuplicateAreaIdsAndRepeatedRequestsProduceOneEntry",
+          "Status": "Passed",
+          "Duration": 0.0037524,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.EventConsumedFlagsResetForTheNextRound",
+          "Status": "Passed",
+          "Duration": 0.0035497,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.FullThiefInventoryRejectsTransferAndCapturePreservesOwnership",
+          "Status": "Passed",
+          "Duration": 0.0020695,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.InterruptedObservationRestartsTheTimer",
+          "Status": "Passed",
+          "Duration": 0.0002644,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.MirrorClangDoesNotReplayOnCancelResumeOrItemReturn",
+          "Status": "Passed",
+          "Duration": 0.0005888,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.NewRoundAllowsFreshEntryAndPlayersHaveIndependentTrackers",
+          "Status": "Passed",
+          "Duration": 0.0018497,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.QueueProtectionAndDepositedItemsRejectTheft",
+          "Status": "Passed",
+          "Duration": 0.0030945,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.TurningVictimMustObserveContinuouslyForPointFourSeconds",
+          "Status": "Passed",
+          "Duration": 0.0001877,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.GameplayAttemptsTests.WalkingOrSunnyEntryCannotBeRetriedBySprintingInside",
+          "Status": "Passed",
+          "Duration": 0.0002968,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Runner,10)",
+          "Status": "Passed",
+          "Duration": 0.0050733,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Technician,10)",
+          "Status": "Passed",
+          "Duration": 0.0013462,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CapacityIncludesToolsAndRejectsPickupAndPurchaseAtomically(Carrier,13)",
+          "Status": "Passed",
+          "Duration": 0.0012974,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.CaptureReturnsCarriedLootToExactOriginAndPreservesSecuredLoot",
+          "Status": "Passed",
+          "Duration": 0.0032729,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.DisconnectReturnsOnlyCurrentCarriedLootAndInvalidatesOldVictim",
+          "Status": "Passed",
+          "Duration": 0.0016107,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.FailedFullBagTheftAndProtectedTransactionsLeaveBothBagsUnchanged",
+          "Status": "Passed",
+          "Duration": 0.0016017,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.RegistryHasUniqueIdsAndRepeatedVehiclePickupHasOneWinner",
+          "Status": "Passed",
+          "Duration": 0.0021304,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.ReplacementDestroysOldDepositAndFreesOnlyAcceptedSlots",
+          "Status": "Passed",
+          "Duration": 0.0028334,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.RoundResetRegeneratesRegistryAndResetsInventoryToolsWeatherAndLocks",
+          "Status": "Passed",
+          "Duration": 0.0043641,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.TheftRequiresCurrentVictimOwnershipAndTransfersOnlySelectedItem",
+          "Status": "Passed",
+          "Duration": 0.0017548,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.LootInventoryTests.ToolsFreeSlotsButOnlyLootReducesSpeed",
+          "Status": "Passed",
+          "Duration": 0.001002,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.AllObjectivesEarlyDoesNotFinish",
+          "Status": "Passed",
+          "Duration": 0.0079045,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.CaptureResetsItemsAndPreventsActionsDuringPenalty",
+          "Status": "Passed",
+          "Duration": 0.0005804,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ConcurrentPickupHasExactlyOneWinner",
+          "Status": "Passed",
+          "Duration": 0.0002057,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureBeforeDeadlineExcludesPlayerFromResults",
+          "Status": "Passed",
+          "Duration": 0.0032791,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DepartureOnlyReturnsCurrentlyHeldItems",
+          "Status": "Passed",
+          "Duration": 0.0004485,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.DuplicatesGiveNoAdditionalObjectivePoints",
+          "Status": "Passed",
+          "Duration": 0.0002562,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.ExactDeadlineRejectsTransferAndFreezesSnapshot",
+          "Status": "Passed",
+          "Duration": 0.0006136,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.LockerNeedsCorrectCodeAndHasExactlyOneSolution",
+          "Status": "Passed",
+          "Duration": 0.0002969,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.NoLateJoinAndNoResultForAbortedRound",
+          "Status": "Passed",
+          "Duration": 0.0004205,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.StaleRevisionAndFullInventoryRejectWithoutMutation",
+          "Status": "Passed",
+          "Duration": 0.0002316,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TiesHaveEqualRankAndPartialObjectivesStillReward",
+          "Status": "Passed",
+          "Duration": 0.0002571,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MatchModelTests.TransfersReverseProgressAndCannotFarmRewards",
+          "Status": "Passed",
+          "Duration": 0.0003784,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.MissionProgressionTests.ItemListFollowsRoundNumber",
+          "Status": "Passed",
+          "Duration": 0.0015552,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.InvalidLedgerIsPreservedInsteadOfResettingBalance",
+          "Status": "Passed",
+          "Duration": 0.0161068,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.RewardLedgerTests.RestartAndReplayCannotCreditTwice",
+          "Status": "Passed",
+          "Duration": 0.0393252,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "playMode": {
+      "status": "completed",
+      "duration": 266.03,
+      "summary": {
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.AlarmOnFirstTamperInvestigatesAndDoesNotReplayOnResume",
+          "Status": "Passed",
+          "Duration": 1.9871214,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+          "Status": "Passed",
+          "Duration": 0.565888,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.EarlyReleaseCancelsWithoutConsumingLockpick",
+          "Status": "Passed",
+          "Duration": 1.0883462,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.EmptyAndRaincoatTrunksRespectUnlockAndTotalDurations",
+          "Status": "Passed",
+          "Duration": 0.5733262,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCapturedVictimInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.5651965,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCompletionTransfersOneItemAndStartsSuccessTimers",
+          "Status": "Passed",
+          "Duration": 0.5767562,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftCooldownBoundariesAreIndependent",
+          "Status": "Passed",
+          "Duration": 0.5602979,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftDisconnectInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.5549067,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftGeometryProtectionAndCapacityUseProductionChecks",
+          "Status": "Passed",
+          "Duration": 0.5616332,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRandomSelectionReleaseAndFullHoldGate",
+          "Status": "Passed",
+          "Duration": 0.5604063,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftRoundRestartInvalidatesStaleAttempt",
+          "Status": "Passed",
+          "Duration": 0.5682162,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.HostTheftTurningVictimUsesContinuousObservationAndRangeRemainsRequired",
+          "Status": "Passed",
+          "Duration": 1.1043399,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.MirrorClangEmitsOnceAcrossCancelResumeAndCompletion",
+          "Status": "Passed",
+          "Duration": 12.4455231,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.NaturalRoundShopDepositCaptureAndReset",
+          "Status": "Passed",
+          "Duration": 200.5359822,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat",
+          "Status": "Passed",
+          "Duration": 9.8142301,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipRejectsWalkingAndSunnyAndEvaluatesRainEntryOnlyOnce",
+          "Status": "Passed",
+          "Duration": 2.1005323,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.SlipSamplingRejectsWalkingSpeedDespiteSprintFlagAndAllowsReentry",
+          "Status": "Passed",
+          "Duration": 0.5737884,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.TechnicianHelmetUsesPointEightMultiplier",
+          "Status": "Passed",
+          "Duration": 9.9903327,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.TrunkImpactWaitsForUnlockAndSurvivesEarlyCancellation",
+          "Status": "Passed",
+          "Duration": 8.7038694,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool",
+          "Status": "Passed",
+          "Duration": 12.5170938,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "staminaBeforeFix": {
+      "status": "completed",
+      "duration": 1.73,
+      "summary": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+          "Status": "Failed",
+          "Duration": 1.7053807,
+          "Message": "  HH must not override Core's rejected sprint on its next Update\r\n  Expected: False\r\n  But was:  True\r\n",
+          "StackTrace": "at HelmetHustle.Tests.HeldInteractionTests+<CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic>d__35.MoveNext () [0x00193] in F:\\game-development\\Assets\\HelmetHustle\\Tests\\PlayMode\\HeldInteractionTests.cs:634\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@80f691d4262b\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+        }
+      ]
+    },
+    "staminaAfterFix": {
+      "status": "completed",
+      "duration": 1.47,
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "results": [
+        {
+          "FullName": "HelmetHustle.Tests.HeldInteractionTests.CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic",
+          "Status": "Passed",
+          "Duration": 1.4488466,
+          "Message": null,
+          "StackTrace": null
+        }
+      ]
+    },
+    "baselineReview": {
+      "verifiedMain": "d845996e1c40d579816fefbdf1897f8dc1cfff4f",
+      "coreSameAsMain": true,
+      "helmetStaminaMethodSameAsMain": true,
+      "coreAndHelmetIntroducedAt": "0a03d8c",
+      "mainUpdateSetsMotorSprintDirectly": false,
+      "featureOriginallySetsMotorSprintDirectly": true,
+      "confirmedFeatureDefect": "HustlePlayer.Update overwrote Core rejection when Core stamina=0, HH=100 and Shift+W held; focused assertion failed before fix.",
+      "minimalFix": "Require CoreStats stamina >=1 before HH requests/sets sprint; existing HH lock and MoveInput checks retained. No Core/shared files modified.",
+      "remainingIssue": "Two separate budgets remain; Core/HH policy, host sampling under latency and human-input safety need review. Baseline comparison uses Git source objects, not a separate clean-main Unity execution."
+    },
+    "actualMultiplayer": {
+      "passed": 7,
+      "failed": 0,
+      "source": "NAM-PHASE1-MULTIPLAYER-RESULTS.json: deliveryFocused20261110",
+      "previous14Rerun": false
+    },
+    "diagnosticMeaning": "20 PlayMode includes an extended diagnostic: original two-budget bug still reproduced; new HH override of Core rejection was fixed and regression assertions now pass. Not a unified stamina acceptance PASS.",
+    "rawLogDirectory": "C:\\Users\\Admin\\AppData\\Local\\Temp\\HelmetHustle-Nam-Delivery",
+    "protectedEntryAssetsPreserved": true,
+    "temporaryProbesRemovedBeforeFullRegression": true,
+    "assetCleanup": "Unity build/test cleanup reset unrelated URP to HEAD; restored exact pre-existing entry bytes. All protected entry hashes verified after Editor exit.",
+    "sourceSha256": {
+      "Assets/HelmetHustle/Domain/Gdd33RoundModel.cs": "c6c82368b774b2c41e56acd3350b57de51ee04271515f87da69f174260a50a30",
+      "Assets/HelmetHustle/Domain/GameplayAttempts.cs": "72fc2010698ca08f227b96159d1741785d11437eeeb362589f13cb68a0b33389",
+      "Assets/HelmetHustle/Runtime/HustlePlayer.cs": "10e68e0a78e14ae782dcddb9804036ff394a340a09af8a2c73049eb47fbbaaa0",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Interaction.cs": "50d5cc4570c44ca3408326fe53a1cc063ab2b2d49f7208c923c5c451f7ee5aaa",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Movement.cs": "f4e87cdd8b3f46784ff37668b7139881740a5fe70b335ec333ada0ff8f631e2e",
+      "Assets/HelmetHustle/Runtime/HustleMatch.Theft.cs": "822169337f19bfb0e3f5f953ff6080c9178c80182f17b7a427343c3134b0533d",
+      "Assets/HelmetHustle/Tests/Editor/GameplayAttemptsTests.cs": "a83743e8dfbdec74e6aaeee7791b88078419befe632e8c87d87b9461f9d98764",
+      "Assets/HelmetHustle/Tests/Editor/LootInventoryTests.cs": "4d714bab4a3dd398ec3eabb9396d46f289844ea1c4e503afc1c599d64fbbd891",
+      "Assets/HelmetHustle/Tests/PlayMode/HeldInteractionTests.cs": "a00ac1335bc842f5e57c4b28a0ef75da2a116c02d774b0e35e91236c2ebf37dc"
+    }
+  }
+}

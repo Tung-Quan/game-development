@@ -28,7 +28,7 @@ namespace HelmetHustle
         [Rpc(SendTo.Server)] public void BeginInteractionRpc(int stationId, int expectedRevision, RpcParams rpc = default)
         {
             var actor = rpc.Receive.SenderClientId;
-            if (Model == null || !Throttle(actor) || !Model.CanAct(actor, Now) || interactions.ContainsKey(actor) || steals.ContainsKey(actor) ||
+            if (Model == null || !Throttle(actor) || !Model.CanAct(actor, Now) || interactions.ContainsKey(actor) || steals.ContainsKey(actor) || purchases.ContainsKey(actor) ||
                 !stations.TryGetValue(stationId, out var target) || target.Revision != expectedRevision || !InReach(actor, target)) return;
             if (Model.IsQueueProtected(actor)) { Feedback(actor, "Finish your Deposit before taking another action."); return; }
             if (target.interaction != InteractionKind.Trunk && target.interaction != InteractionKind.Raincoat && target.interaction != InteractionKind.Mirror) return;
@@ -56,7 +56,6 @@ namespace HelmetHustle
                     action.alarmOnStart = TriggerBikeAlarm(bike, target.transform.position);
                     if (!action.alarmOnStart && bike.ImpactAssigned && !bike.ImpactTriggered)
                     {
-                        bike.ImpactTriggered = true;
                         action.impactAt = action.unlockAt;
                     }
                 }
@@ -81,7 +80,7 @@ namespace HelmetHustle
                     if (player.Wrenches <= 0) { Feedback(actor, "Buy a Wrench at the Shop first."); return; }
                     var bike = Model.BikeForStation(stationId);
                     action.alarmOnStart = bike != null && TriggerBikeAlarm(bike, target.transform.position);
-                    if (bike != null && !action.alarmOnStart && item.MetalClangAssigned) EmitSound(target.transform.position, config.normalHearingRange, false);
+                    if (!action.alarmOnStart && Model.TryTriggerMetalClang(item.Id)) EmitSound(target.transform.position, config.normalHearingRange, false);
                     action.end = Now + config.mirrorSeconds * multiplier;
                 }
             }
@@ -98,8 +97,8 @@ namespace HelmetHustle
 
         bool TriggerBikeAlarm(HeistBikeState bike, Vector3 position)
         {
-            if (bike == null || !bike.AlarmAssigned || bike.AlarmTriggered) return false;
-            bike.AlarmTriggered = true; EmitSound(position, config.loudHearingRange, true); return true;
+            if (bike == null || !Model.TryTriggerBikeAlarm(bike.BikeId)) return false;
+            EmitSound(position, config.loudHearingRange, true); return true;
         }
 
         void TickInteractions()
@@ -107,14 +106,14 @@ namespace HelmetHustle
             foreach (var pair in interactions.ToArray())
             {
                 var actor = pair.Key; var action = pair.Value;
-                if (Now - action.heartbeat > .45 || !Model.CanAct(actor, Now) || !stations.TryGetValue(action.stationId, out var station) || !InReach(actor, station))
+                if (Now - action.heartbeat > .45 || !Model.CanAct(actor, Now) || Model.IsQueueProtected(actor) || !stations.TryGetValue(action.stationId, out var station) || !InReach(actor, station))
                 { EndInteraction(actor, "Interaction cancelled.", false); continue; }
                 if (action.needsUnlock && !action.lockpickPaid && Now >= action.unlockAt)
                 {
                     var bike = Model.BikeForStation(action.stationId);
                     if (bike == null || !Model.ConsumeLockpick(actor)) { EndInteraction(actor, "You no longer have a Lockpick.", false); continue; }
                     action.lockpickPaid = true; bike.TrunkOpen = true;
-                    if (!action.alarmOnStart && action.impactAt > 0 && !action.impactTriggered)
+                    if (!action.alarmOnStart && action.impactAt > 0 && !action.impactTriggered && Model.TryTriggerTrunkImpact(bike.BikeId))
                     { action.impactTriggered = true; EmitSound(station.transform.position, config.normalHearingRange, false); }
                     var item = bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;
                     if (item == null || item.Location != LootLocation.World)
@@ -124,6 +123,8 @@ namespace HelmetHustle
                     PublishWorld();
                 }
                 if (Now < action.end) continue;
+                if (action.itemId >= 0 && (Model.Item(action.itemId)?.Location != LootLocation.World || !Model.CanCarry(actor)))
+                { EndInteraction(actor, "Your backpack is full or this item was taken.", false); continue; }
                 var toolCost = 0;
                 if (action.kind == InteractionKind.Trunk) toolCost = action.lockpickPaid ? config.lockpickPrice : 0;
                 if (action.kind == InteractionKind.Mirror)
@@ -133,8 +134,6 @@ namespace HelmetHustle
                 }
                 if (action.itemId >= 0 && !Model.TakeWorldItem(actor, action.itemId, toolCost))
                 { EndInteraction(actor, "Your backpack is full or this item was taken.", false); continue; }
-                if (action.kind == InteractionKind.Mirror && !action.alarmOnStart && Model.Item(action.itemId)?.MetalClangAssigned == true)
-                    EmitSound(station.transform.position, config.normalHearingRange, false);
                 Feedback(actor, "Collected " + Model.Item(action.itemId)?.Kind + ". The tier and value are now in your bag.");
                 EndInteraction(actor, "", true); Publish();
             }

@@ -65,6 +65,7 @@ namespace HelmetHustle.Domain
         public ulong? DepositedOwner { get; internal set; }
         public LootLocation Location { get; internal set; } = LootLocation.World;
         public bool MetalClangAssigned { get; }
+        public bool MetalClangTriggered { get; internal set; }
 
         internal HeistItemState(int id, int bikeId, int homeStationId, ItemKind kind, LootTier tier, int value, bool metalClangAssigned)
         {
@@ -494,6 +495,28 @@ namespace HelmetHustle.Domain
         }
 
         public bool TryBeginNextRound(double now, double seconds, float rainChance) => StartNextRound(now, seconds, rainChance);
+
+        public bool TryTriggerBikeAlarm(int bikeId)
+        {
+            if (Phase != RoundPhase.Playing || !bikes.TryGetValue(bikeId, out var bike) || !bike.AlarmAssigned || bike.AlarmTriggered) return false;
+            bike.AlarmTriggered = true;
+            return true;
+        }
+
+        public bool TryTriggerTrunkImpact(int bikeId)
+        {
+            if (Phase != RoundPhase.Playing || !bikes.TryGetValue(bikeId, out var bike) || !bike.ImpactAssigned || bike.ImpactTriggered) return false;
+            bike.ImpactTriggered = true;
+            return true;
+        }
+
+        public bool TryTriggerMetalClang(int itemId)
+        {
+            if (Phase != RoundPhase.Playing || !items.TryGetValue(itemId, out var item) || item.Kind != ItemKind.Mirror ||
+                !item.MetalClangAssigned || item.MetalClangTriggered || item.Location != LootLocation.World) return false;
+            item.MetalClangTriggered = true;
+            return true;
+        }
 
         void GenerateLoot()
         {
