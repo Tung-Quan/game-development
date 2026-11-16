@@ -14,7 +14,7 @@ namespace HelmetHustle
     {
         readonly Dictionary<int, WorldSlot> lastWorld = new Dictionary<int, WorldSlot>();
         readonly Dictionary<int, int> worldIndices = new Dictionary<int, int>();
-        int lastResultsRound;
+        int publishedResultsVersion;
 
         void WorldChanged(NetworkListEvent<WorldSlot> _) => ApplyWorld();
 
@@ -29,6 +29,11 @@ namespace HelmetHustle
             Phase.Value = Model.Phase; Deadline.Value = Model.Deadline; Weather.Value = Model.Weather; RoundNumber.Value = Model.RoundNumber;
             Difficulty.Value = (int)Model.Difficulty; RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats;
             RequiredMirrors.Value = Model.RequiredMirrors; MatchFinished.Value = Model.MatchFinished;
+            ReadyCount.Value = Model.ReadyCount;
+            // Only the lobby shows the roster, so don't rebuild it during rounds.
+            if (Model.Phase == RoundPhase.Waiting)
+                LobbyRoster.Value = new FixedString512Bytes(string.Join("\n", Model.Players.Values.Where(p => p.Connected)
+                    .Select(p => p.Name + (p.Ready ? "  -  READY" : "  -  not ready"))));
             PublishWorld();
             foreach (var state in Model.Players.Values.Where(p => p.Connected))
             {
@@ -41,14 +46,14 @@ namespace HelmetHustle
                 }
                 SendPrivate(state.Id);
             }
-            if (Model.Phase == RoundPhase.Results && lastResultsRound != Model.RoundNumber)
+            if (Model.Phase == RoundPhase.Results && publishedResultsVersion != Model.ResultsVersion)
             {
-                lastResultsRound = Model.RoundNumber;
+                publishedResultsVersion = Model.ResultsVersion;
                 var rows = Model.Results.Select(r => new ResultRow { playerId = r.PlayerId, name = r.Name, rank = r.Rank, fullList = r.FullList,
                     value = r.TotalValue, completionTime = r.CompletionTime, lastDepositTime = r.LastDepositTime,
                     depositedCount = r.DepositedCount, cashReward = r.CashReward, cashEnd = r.CashEnd, roundWins = r.RoundWins }).ToArray();
                 ResultsJson.Value = new FixedString4096Bytes(JsonUtility.ToJson(new ResultTable { matchId = Model.MatchId, round = Model.RoundNumber,
-                    matchFinished = Model.MatchFinished, matchWinnerId = Model.MatchWinner ?? 0, rows = rows }));
+                    matchFinished = Model.MatchFinished, matchWinnerId = Model.MatchWinner ?? 0, wonByForfeit = Model.WonByForfeit, rows = rows }));
             }
         }
 
@@ -95,7 +100,7 @@ namespace HelmetHustle
                 character = (int)player.Character, score = Model.Score(id), roundWins = player.RoundWins,
                 queuePosition = Model.QueuePosition(id), protectedAtDeposit = Model.IsQueueProtected(id),
                 stamina = networkPlayer != null ? networkPlayer.Stamina.Value : 100, sprintLocked = networkPlayer != null && networkPlayer.SprintLocked.Value,
-                completionTime = player.CompletionTime
+                completionTime = player.CompletionTime, ready = player.Ready
             };
             PrivateRpc(JsonUtility.ToJson(state), RpcTarget.Single(id, RpcTargetUse.Temp));
         }

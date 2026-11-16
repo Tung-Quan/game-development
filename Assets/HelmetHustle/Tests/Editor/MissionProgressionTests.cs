@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using HelmetHustle.Domain;
 using NUnit.Framework;
 
@@ -20,7 +18,7 @@ namespace HelmetHustle.Tests
                 (Difficulty: MissionDifficulty.Hard, Helmets: 3, Raincoats: 3, Mirrors: 3),
                 (Difficulty: MissionDifficulty.Hard, Helmets: 3, Raincoats: 3, Mirrors: 3),
             };
-            var model = new Gdd33RoundModel(Bikes(), 1234);
+            var model = new Gdd33RoundModel(TestBikes.Create(), 1234);
             Assert.That(model.AddPlayer(1, "Runner"), Is.True);
 
             double now = 0;
@@ -38,20 +36,6 @@ namespace HelmetHustle.Tests
                 now += RoundSeconds;
                 Assert.That(model.Advance(now), Is.True, $"round {round} should end");
             }
-        }
-
-        // The smallest bike list the model accepts: 4 clusters of 24, mirrors 29/48/19, 35 outside raincoats.
-        static IEnumerable<HeistBikeDefinition> Bikes()
-        {
-            var nextStation = 0;
-            return Enumerable.Range(0, 96).Select(id =>
-            {
-                var mirrorCount = id < 29 ? 0 : id < 77 ? 1 : 2;
-                var trunk = nextStation++;
-                var mirrors = Enumerable.Range(0, mirrorCount).Select(_ => nextStation++).ToArray();
-                var raincoat = id < 35 ? nextStation++ : -1;
-                return new HeistBikeDefinition(id, id % 4, trunk, mirrors, raincoat);
-            }).ToArray();
         }
     }
 }

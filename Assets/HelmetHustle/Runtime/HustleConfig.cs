@@ -13,6 +13,7 @@ namespace HelmetHustle
         [Min(0)] public int startingCash = 160;
         [Min(0)] public int roundCashGrant = 30;
         [Min(1)] public int disconnectTimeoutSeconds = 10;
+        [Min(1)] public int minReadyPlayers = 2;
 
         [Header("Loot and inventory")]
         [Min(1)] public int standardCapacity = 10;

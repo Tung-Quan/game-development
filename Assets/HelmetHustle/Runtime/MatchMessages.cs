@@ -48,6 +48,7 @@ namespace HelmetHustle
         public bool protectedAtDeposit;
         public float stamina;
         public bool sprintLocked;
+        public bool ready;
         public double completionTime;
     }
 
@@ -72,6 +73,7 @@ namespace HelmetHustle
         public int round;
         public bool matchFinished;
         public ulong matchWinnerId;
+        public bool wonByForfeit;
         public ResultRow[] rows = Array.Empty<ResultRow>();
     }
 }

@@ -65,6 +65,8 @@ namespace HelmetHustle
             if (Busy || manager.IsListening) return;
             manager.GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", 7777, "0.0.0.0");
             autoStart = solo;
+            // Solo Practice has nobody to wait for, so it skips the ready rule.
+            if (HustleMatch.Instance != null) HustleMatch.Instance.RequireReady = !solo;
             Status = manager.StartHost() ? solo ? "Starting solo practice..." : "Local room ready on port 7777. Wait for players, then start." : "Could not start host. Port 7777 may be in use.";
         }
         public void JoinLocal(string address)
@@ -77,7 +79,8 @@ namespace HelmetHustle
         async Task InitializeServices()
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
-                await UnityServices.InitializeAsync(new InitializationOptions().SetProfile("hh" + LocalPlayerId));
+                // Unity allows at most 30 characters in a profile name; the id alone is 32.
+                await UnityServices.InitializeAsync(new InitializationOptions().SetProfile("hh" + LocalPlayerId.Substring(0, 28)));
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
         public async void CreateOnline()

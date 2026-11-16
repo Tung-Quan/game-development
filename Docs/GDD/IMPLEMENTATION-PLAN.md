@@ -28,7 +28,7 @@ The v3.3 rules are mostly in code already. The gaps are guard AI, round/lobby fl
 | UI | Single UXML with menu/lobby/HUD/shop/results | Main Menu (Host/Join/Settings/Quit), Lobby, Character Select, Briefing, full HUD (§1.6 9 elements), Results with Đại Ca line, Match Victory podium, Settings, round-1 first-time prompts |
 | Art | Low-poly campus, bikes | 12 tier loot meshes, readable mirror tiers at 10 m, 3 character models + guard, ~10 animations, sunny/rainy grade, VFX |
 | Code layout | Logic concentrated in `HustleMatch.cs` (705 lines) | GDD names RoundManager, ShopManager, DepositManager, LootRegistry, InteractionSystem, PlayerController, GuardAI, AudioManager |
-| Legacy | `MatchModel.cs`, `LockerDoor.cs`, `CampusBuilder.cs`, `MatchModelTests.cs` (v1.1) | Delete or archive |
+| Legacy | Removed: `MatchModel.cs`, `LockerDoor.cs`, `CampusBuilder.cs`, `MatchModelTests.cs` (v1.1). The enums live in `RoundEnums.cs` and the Windows build command in `WindowsBuild.cs` | — |
 | Docs | `GDD33-IMPLEMENTATION.md`, v1.1 validation reports | README credits + AI declaration, `docs/adr/0001`, update status doc |
 
 ## 2. Two phases
