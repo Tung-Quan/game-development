@@ -134,10 +134,9 @@ namespace HelmetHustle
             core.CoreMovement.moveSpeed = match.config.walkingSpeed * loadMultiplier;
             core.CoreMovement.sprintSpeed = (Character.Value == (int)PlayerCharacter.Runner ? match.config.runnerSprintSpeed : match.config.sprintSpeed) * loadMultiplier;
 
+            KeepTemplateStaminaTopped();
             var wantsSprint = canMove && core.CoreMovement.MoveInput.sqrMagnitude > .01f &&
-                keyboard.leftShiftKey.isPressed && !SprintLocked.Value && Stamina.Value > 0 &&
-                // Respect Core's existing stamina gate while both budgets remain active.
-                core.CoreStats != null && core.CoreStats.GetCurrentValue(StatKeys.Stamina) >= 1f;
+                keyboard.leftShiftKey.isPressed && !SprintLocked.Value && Stamina.Value > 0;
             core.CoreMovement.SetSprintState(wantsSprint);
             if (wantsSprint != sprintRequested)
             {
@@ -192,6 +191,18 @@ namespace HelmetHustle
                     { nextHeartbeat = Time.unscaledTime + .1f; match.HoldStealRpc(); }
                 }
             }
+        }
+
+        // GDD 1.3 E: only Helmet Hustle's Stamina limits sprint. The template keeps its own stamina bar and
+        // stops sprint when it runs out, so keep that bar topped up rather than editing template code.
+        void KeepTemplateStaminaTopped()
+        {
+            var stats = core.CoreStats;
+            if (stats == null) return;
+            var max = stats.GetMaxValue(StatKeys.Stamina);
+            var current = stats.GetCurrentValue(StatKeys.Stamina);
+            // Each change is sent over the network, so refill only once it falls below half.
+            if (max > 0 && current < max * .5f) stats.ModifyStat(StatKeys.Stamina, max - current);
         }
 
         void TickStamina(HustleMatch match)

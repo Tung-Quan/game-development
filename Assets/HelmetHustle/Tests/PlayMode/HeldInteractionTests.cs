@@ -615,7 +615,7 @@ namespace HelmetHustle.Tests
             yield break;
         }
 
-        [UnityTest] public IEnumerator CoreStaminaCanRejectSprintWhileHelmetStaminaIsFullDiagnostic()
+        [UnityTest] public IEnumerator OnlyHelmetHustleStaminaLimitsSprint()
         {
             player.enabled = false;
             var core = player.GetComponent<CorePlayerManager>();
@@ -623,25 +623,18 @@ namespace HelmetHustle.Tests
             Assert.That(core.enabled && stats.enabled, Is.True);
             player.Stamina.Value = 100; player.SprintLocked.Value = false;
             stats.ModifyStat(StatKeys.Stamina, -stats.GetCurrentValue(StatKeys.Stamina));
+            Assert.That(stats.GetCurrentValue(StatKeys.Stamina), Is.Zero);
             core.SetMovementInputEnabled(true);
-            typeof(CorePlayerManager).GetMethod("HandleSprint", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(core, new object[] { true });
-            Assert.That(player.Stamina.Value, Is.EqualTo(100));
-            Assert.That(core.CoreMovement.IsSprinting, Is.False, "Diagnostic: Core independently blocks sprint despite the HH budget");
             holdSprint = true;
             FeedKeyboard(); InputSystem.Update();
             core.CoreMovement.SetMoveInput(Vector2.up);
             Assert.That(keyboard.leftShiftKey.isPressed, Is.True);
-            Assert.That(core.CoreMovement.MoveInput.sqrMagnitude, Is.GreaterThan(.01f));
             typeof(HustlePlayer).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
-            Assert.That(core.CoreMovement.IsSprinting, Is.False, "HH must not override Core's rejected sprint on its next Update");
-            Assert.That(player.Stamina.Value, Is.EqualTo(100), "The diagnostic still demonstrates the separate HH budget");
-            Assert.That(player.ServerSprinting.Value, Is.False, "Do not report sprint to the host when Core rejects it");
-            stats.ModifyStat(StatKeys.Stamina, 100);
-            typeof(HustlePlayer).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
-            Assert.That(core.CoreMovement.IsSprinting, Is.True, "Held Shift may sprint when both budgets permit it");
+            Assert.That(stats.GetCurrentValue(StatKeys.Stamina), Is.EqualTo(stats.GetMaxValue(StatKeys.Stamina)), "The template's own stamina is refilled");
+            Assert.That(core.CoreMovement.IsSprinting, Is.True, "An empty template stamina bar must not block sprint");
             player.Stamina.Value = 0; player.SprintLocked.Value = true;
             typeof(HustlePlayer).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(player, null);
-            Assert.That(core.CoreMovement.IsSprinting, Is.False, "Core's available budget must not override HH's lock");
+            Assert.That(core.CoreMovement.IsSprinting, Is.False, "Helmet Hustle's sprint lock still stops sprint");
             yield break;
         }
 
