@@ -148,7 +148,6 @@ namespace HelmetHustle
             }
 
             var needed = match.config.minReadyPlayers;
-            var solo = connection != null && connection.SoloPractice;
             room.text = (connection != null ? connection.Status : "") + "\nPlayers: " + match.PlayerCount.Value + "/4  -  ready: " + match.ReadyCount.Value +
                 " (need " + needed + " to start)\n" + match.LobbyRoster.Value + "\n" + match.Notice;
             if (readyButton != null)
@@ -156,7 +155,7 @@ namespace HelmetHustle
                 readyButton.text = match.LocalState.ready ? "READY  -  click to cancel" : "CLICK WHEN READY";
                 readyButton.SetEnabled(match.Registered);
             }
-            root.Q<Button>("startButton").SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (solo || match.ReadyCount.Value >= needed));
+            root.Q<Button>("startButton").SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (!match.RequireReady || match.ReadyCount.Value >= needed));
             root.Q<Button>("nextRoundButton").SetEnabled(manager.IsHost && !match.MatchFinished.Value);
 
             var seconds = Mathf.CeilToInt((float)match.Remaining);

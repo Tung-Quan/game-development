@@ -30,6 +30,8 @@ namespace HelmetHustle
         readonly NetworkList<WorldSlot> world = new NetworkList<WorldSlot>();
         public PrivateState LocalState { get; private set; } = new PrivateState();
         public bool Registered { get; private set; }
+        // Host only. Whether the lobby ready rule (GDD 1.7) applies; Solo Practice and tests that host alone turn it off.
+        public bool RequireReady { get; set; } = true;
         public bool LocalStealing { get; private set; }
         public double LocalStealStart { get; private set; }
         public bool LocalInteracting { get; private set; }
