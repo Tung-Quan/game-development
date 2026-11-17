@@ -1,0 +1,6 @@
+{
+  "name": "HelmetHustle.UITests",
+  "references": ["HelmetHustle.Runtime", "HelmetHustle.Domain"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
