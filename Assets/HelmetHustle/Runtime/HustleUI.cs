@@ -588,7 +588,7 @@ namespace HelmetHustle
         void RefreshLobby(HustleMatch match, HustleConnection connection, NetworkManager manager)
         {
             var config = match.config;
-            var solo = connection != null && connection.SoloPractice;
+            var solo = roomKind == RoomKind.Solo;
             SetText(lobbyRoomCode, RoomLabel(connection, out var hint));
             SetText(lobbyRoomHint, hint);
             SetText(lobbyPlayerCount, $"Players {match.PlayerCount.Value} / {MaxPlayers}");
@@ -607,7 +607,7 @@ namespace HelmetHustle
                 readyButton.EnableInClassList(Classes.IsReady, ready);
                 readyButton.SetEnabled(match.Registered);
             }
-            startButton?.SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (solo || match.ReadyCount.Value >= config.minReadyPlayers));
+            startButton?.SetEnabled(manager.IsHost && match.Registered && !match.MatchFinished.Value && (!match.RequireReady || match.ReadyCount.Value >= config.minReadyPlayers));
             SetText(lobbyCaption, solo ? "Solo practice starts on its own."
                 : $"Host can start when at least {config.minReadyPlayers} players are ready  ·  {match.ReadyCount.Value} ready now");
             SetText(roomStatus, (connection != null ? connection.Status : "") + "\n" + match.Notice);

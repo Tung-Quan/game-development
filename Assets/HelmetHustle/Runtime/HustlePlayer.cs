@@ -28,7 +28,6 @@ namespace HelmetHustle
         CorePlayerManager core;
         CampusInteractable target;
         HustlePlayer victim;
-        readonly HashSet<int> slipperyAreas = new HashSet<int>();
         float nextRegister, nextHeartbeat, lastStaminaSync;
         double lastSprintStopped;
         bool stealing, interactionHeld, sprintRequested;
@@ -105,7 +104,11 @@ namespace HelmetHustle
         {
             if (!IsSpawned) return;
             var match = HustleMatch.Instance;
-            if (IsServer) TickStamina(match);
+            if (IsServer)
+            {
+                TickStamina(match);
+                if (match != null && match.IsSpawned) match.TickSlipAreas(this);
+            }
             if (!IsOwner || core == null || match == null || !match.IsSpawned) return;
 
             if (!match.Registered && Time.unscaledTime >= nextRegister)
@@ -120,8 +123,9 @@ namespace HelmetHustle
             if (keyboard.escapeKey.wasPressedThisFrame) ui?.TogglePause();
 
             var actionBusy = match.LocalInteracting || match.LocalStealing;
-            var canMove = match.Phase.Value == RoundPhase.Playing && match.Now >= StunnedUntil.Value &&
-                !(ui != null && ui.ModalOpen) && !actionBusy;
+            var canAct = match.Phase.Value == RoundPhase.Playing && match.Now >= StunnedUntil.Value &&
+                !(ui != null && ui.ModalOpen);
+            var canMove = canAct && !actionBusy;
             core.SetMovementInputEnabled(canMove);
             core.CoreCamera.SetLookSensitivity(canMove ? HustleSettings.LookSensitivity : 0);
 
@@ -130,22 +134,26 @@ namespace HelmetHustle
             core.CoreMovement.moveSpeed = match.config.walkingSpeed * loadMultiplier;
             core.CoreMovement.sprintSpeed = (Character.Value == (int)PlayerCharacter.Runner ? match.config.runnerSprintSpeed : match.config.sprintSpeed) * loadMultiplier;
 
-            var wantsSprint = canMove && keyboard.leftShiftKey.isPressed && !SprintLocked.Value && Stamina.Value > 0;
+            KeepTemplateStaminaTopped();
+            var wantsSprint = canMove && core.CoreMovement.MoveInput.sqrMagnitude > .01f &&
+                keyboard.leftShiftKey.isPressed && !SprintLocked.Value && Stamina.Value > 0;
+            core.CoreMovement.SetSprintState(wantsSprint);
             if (wantsSprint != sprintRequested)
             {
                 sprintRequested = wantsSprint;
                 match.SprintStateRpc(sprintRequested);
             }
 
-            if (!canMove)
+            if (!canAct)
             {
                 if (sprintRequested) { sprintRequested = false; match.SprintStateRpc(false); }
-                CancelSteal(match); CancelInteraction(match); Prompt = ""; UpdateSlipperyAreas(match, keyboard); return;
+                CancelSteal(match); CancelInteraction(match); Prompt = ""; return;
             }
 
-            FindTarget();
+            // Keep the victim selected while a theft is held, even when they turn.
+            if (!interactionHeld && !stealing) FindTarget();
             Prompt = MakePrompt(target, victim, match);
-            if (keyboard.eKey.wasPressedThisFrame)
+            if (!actionBusy && keyboard.eKey.wasPressedThisFrame)
             {
                 if (target != null)
                 {
@@ -156,7 +164,7 @@ namespace HelmetHustle
                         case InteractionKind.Trunk:
                         case InteractionKind.Raincoat:
                         case InteractionKind.Mirror:
-                            interactionHeld = true;
+                            interactionHeld = true; nextHeartbeat = 0;
                             match.BeginInteractionRpc(target.id, target.Revision);
                             break;
                     }
@@ -183,7 +191,18 @@ namespace HelmetHustle
                     { nextHeartbeat = Time.unscaledTime + .1f; match.HoldStealRpc(); }
                 }
             }
-            UpdateSlipperyAreas(match, keyboard);
+        }
+
+        // GDD 1.3 E: only Helmet Hustle's Stamina limits sprint. The template keeps its own stamina bar and
+        // stops sprint when it runs out, so keep that bar topped up rather than editing template code.
+        void KeepTemplateStaminaTopped()
+        {
+            var stats = core.CoreStats;
+            if (stats == null) return;
+            var max = stats.GetMaxValue(StatKeys.Stamina);
+            var current = stats.GetCurrentValue(StatKeys.Stamina);
+            // Each change is sent over the network, so refill only once it falls below half.
+            if (max > 0 && current < max * .5f) stats.ModifyStat(StatKeys.Stamina, max - current);
         }
 
         void TickStamina(HustleMatch match)
@@ -239,19 +258,6 @@ namespace HelmetHustle
                 if (required > 0 && current.Length >= required && current.Min(x => x.value) < item.value) return true;
             }
             return false;
-        }
-
-        void UpdateSlipperyAreas(HustleMatch match, Keyboard keyboard)
-        {
-            var nowInside = new HashSet<int>();
-            foreach (var area in FindObjectsByType<CampusSlipperyArea>())
-            {
-                if (!area.Contains(transform.position)) continue;
-                nowInside.Add(area.areaId);
-                if (!slipperyAreas.Contains(area.areaId) && match.Weather.Value == 1 && keyboard.leftShiftKey.isPressed)
-                    match.SlipRpc(area.areaId);
-            }
-            slipperyAreas.Clear(); foreach (var id in nowInside) slipperyAreas.Add(id);
         }
 
         void CancelSteal(HustleMatch match)

@@ -45,9 +45,7 @@ namespace HelmetHustle
             if (host != NetworkManager.ServerClientId || Model == null || MatchFinished.Value) return;
             if (NetworkManager.ConnectedClientsIds.Any(id => !Model.Players.ContainsKey(id)))
             { Feedback(host, "Wait for every player to finish joining."); return; }
-            // Solo Practice has nobody to wait for, so it skips the ready rule.
-            var solo = HustleConnection.Instance != null && HustleConnection.Instance.SoloPractice;
-            var minReady = solo ? 0 : config.minReadyPlayers;
+            var minReady = RequireReady ? config.minReadyPlayers : 0;
             if (!Model.CanStartRound(minReady))
             { Feedback(host, $"At least {config.minReadyPlayers} players must be ready."); return; }
             CancelAllTransientActions();

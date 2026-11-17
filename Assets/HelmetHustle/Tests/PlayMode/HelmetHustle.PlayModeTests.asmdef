@@ -1,0 +1,14 @@
+{
+  "name": "HelmetHustle.PlayModeTests",
+  "references": [
+    "HelmetHustle.Runtime",
+    "HelmetHustle.Domain",
+    "Blocks.Gameplay.Core",
+    "Unity.Netcode.Runtime",
+    "Unity.InputSystem",
+    "Unity.Collections"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
