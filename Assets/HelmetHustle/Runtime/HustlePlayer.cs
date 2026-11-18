@@ -32,7 +32,7 @@ namespace HelmetHustle
         double lastSprintStopped;
         bool stealing, interactionHeld, sprintRequested;
 
-        public static Vector3 SpawnPoint(ulong id) => new Vector3(-2.5f + (id % 4) * 2.0f, .15f, -36.5f);
+        public static Vector3 SpawnPoint(ulong id) => PlayerSpawnArea.TryGetSlot(id, out var slot) ? slot : new Vector3(-9f + (id % 4) * 2f, .15f, -52.5f);
         public void Initialize(CorePlayerManager playerManager) => core = playerManager;
         public void OnPlayerSpawn() { }
         public void OnPlayerDespawn() { }
