@@ -58,10 +58,7 @@ namespace HelmetHustle
         public void Hear(Vector3 position, float range, bool loud)
         {
             var match = HustleMatch.Instance;
-            if (!IsServer || match == null || match.Phase.Value != RoundPhase.Playing ||
-                agent == null || !agent.enabled || !agent.isOnNavMesh) return;
-            PrepareRound(match);
-            if (!CanInvestigate) return;
+            if (!IsServer || match == null || match.Phase.Value != RoundPhase.Playing || !CanInvestigate) return;
             var limit = loud ? match.config.loudHearingRange : match.config.normalHearingRange;
             var radius = Mathf.Min(range, limit);
             if (GroundDistanceSquared(position, transform.position) <= radius * radius)
@@ -95,14 +92,17 @@ namespace HelmetHustle
 
         bool CanInvestigate => Mode.Value is GuardMode.Patrol or GuardMode.Return or GuardMode.Search;
 
-        void PrepareRound(HustleMatch match)
+        internal void PrepareRound(HustleMatch match)
         {
-            if (round == match.RoundNumber.Value) return;
+            if (!IsSpawned || !IsServer || round == match.RoundNumber.Value) return;
             round = match.RoundNumber.Value;
-            agent.Warp(home);
-            transform.rotation = homeRotation;
-            agent.ResetPath();
-            agent.isStopped = false;
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.Warp(home);
+                transform.rotation = homeRotation;
+                agent.ResetPath();
+                agent.isStopped = false;
+            }
             previous = -1;
             fallbackWaypoint = 0;
             HasRadioReport = false;

@@ -54,6 +54,7 @@ namespace HelmetHustle
             RoundNumber.Value = Model.RoundNumber; Difficulty.Value = (int)Model.Difficulty;
             RequiredHelmets.Value = Model.RequiredHelmets; RequiredRaincoats.Value = Model.RequiredRaincoats; RequiredMirrors.Value = Model.RequiredMirrors;
             MatchFinished.Value = Model.MatchFinished; ResultsJson.Value = default;
+            PrepareGuardsForRound();
             foreach (var player in Model.Players.Values.Where(p => p.Connected))
             {
                 var actor = Player(player.Id);

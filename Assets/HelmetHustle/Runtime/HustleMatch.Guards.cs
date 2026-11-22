@@ -56,6 +56,12 @@ namespace HelmetHustle
             return GuardsForPatrol;
         }
 
+        void PrepareGuardsForRound()
+        {
+            foreach (var guard in GetGuards())
+                if (guard != null) guard.PrepareRound(this);
+        }
+
         public void EmitSound(Vector3 position, float range, bool loud)
         {
             if (!IsServer) return;
