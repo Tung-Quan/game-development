@@ -67,6 +67,7 @@ namespace HelmetHustle
                         stations.Values.FirstOrDefault(c => c.interaction == InteractionKind.Raincoat && c.bikeId == s.bikeId)?.id ?? -1))
                     .ToArray();
                 Model = new Gdd33RoundModel(definitions, Guid.NewGuid().GetHashCode());
+                GetPatrolNetwork();
                 NetworkManager.OnClientDisconnectCallback += PlayerLeft;
                 Publish();
             }
@@ -78,6 +79,7 @@ namespace HelmetHustle
             world.OnListChanged -= WorldChanged;
             if (IsServer && NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= PlayerLeft;
             Registered = false;
+            ResetPatrolPresentation();
         }
 
         public override void OnDestroy() { if (Instance == this) Instance = null; base.OnDestroy(); }

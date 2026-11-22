@@ -1005,7 +1005,7 @@ namespace HelmetHustle
         public static GuardAlert NearestGuardAlert(IEnumerable<(float distance, GuardMode mode)> guards, float range = GuardAlertRange)
         {
             var nearby = (guards ?? Enumerable.Empty<(float distance, GuardMode mode)>()).Where(g => g.distance <= range).ToArray();
-            if (nearby.Any(g => g.mode == GuardMode.Chase)) return GuardAlert.Chase;
+            if (nearby.Any(g => g.mode == GuardMode.Chase || g.mode == GuardMode.Warning)) return GuardAlert.Chase;
             return nearby.Length > 0 && nearby.OrderBy(g => g.distance).First().mode == GuardMode.Investigate ? GuardAlert.Investigate : GuardAlert.None;
         }
 

@@ -12,17 +12,21 @@ namespace HelmetHustle
     // Part of the HustleMatch partial class; see Docs/GDD/IMPLEMENTATION-PLAN.md (Step 0).
     public sealed partial class HustleMatch
     {
-        public void Capture(ulong actor)
+        public void Capture(ulong actor) => TryGuardCapture(actor, null);
+
+        internal bool TryGuardCapture(ulong actor, CampusGuard captor)
         {
             var player = Player(actor);
-            if (player == null || Model == null || Model.IsQueueProtected(actor) || !Model.Capture(actor, Now, config.captureHoldSeconds)) return;
+            if (player == null || Model == null || Model.IsQueueProtected(actor) || !Model.Capture(actor, Now, config.captureHoldSeconds)) return false;
             CancelActorActions(actor);
             foreach (var pair in steals.Where(p => p.Value.victim == actor).Select(p => p.Key).ToArray()) EndSteal(pair);
             player.Stamina.Value = 0; player.SprintLocked.Value = true; player.SetServerSprint(false);
             player.MoveToGuardRoom(guardRoomPoint != null ? guardRoomPoint.position : HustlePlayer.SpawnPoint(actor), Now + config.captureHoldSeconds);
             Feedback(actor, "Caught! Chú giữ đồ trong túi rồi. Chờ bốn giây sẽ được thả ra.");
-            foreach (var guard in FindObjectsByType<CampusGuard>()) guard.CaptureFinished(actor);
+            foreach (var guard in GetGuards())
+                if (guard != null && guard != captor) guard.CaptureFinished(actor);
             Publish();
+            return true;
         }
 
         public bool IsSuspiciousAction(ulong actor) => interactions.ContainsKey(actor) || steals.ContainsKey(actor);
@@ -46,9 +50,17 @@ namespace HelmetHustle
                    HasLine(eye, target, observer, targetTransform);
         }
 
+        CampusGuard[] GetGuards()
+        {
+            GetPatrolNetwork();
+            return GuardsForPatrol;
+        }
+
         public void EmitSound(Vector3 position, float range, bool loud)
         {
-            foreach (var guard in FindObjectsByType<CampusGuard>()) guard.Hear(position, range, loud);
+            if (!IsServer) return;
+            foreach (var guard in GetGuards())
+                if (guard != null) guard.Hear(position, range, loud);
         }
     }
 }

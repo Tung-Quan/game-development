@@ -5,7 +5,6 @@ using HelmetHustle.Domain;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 namespace HelmetHustle
 {
@@ -25,6 +24,10 @@ namespace HelmetHustle
         public Vector3 Eye => transform.position + Vector3.up * 1.45f;
         public string Prompt { get; private set; } = "";
         public float StealProgress { get; private set; }
+        readonly NetworkVariable<CrewAnimationState> animationState = new NetworkVariable<CrewAnimationState>();
+        CrewRig rig;
+        CrewAnimationState reaction;
+        double reactionUntil;
         CorePlayerManager core;
         CampusInteractable target;
         HustlePlayer victim;
@@ -42,13 +45,64 @@ namespace HelmetHustle
         {
             core = GetComponent<CorePlayerManager>();
             if (IsServer) lastSprintStopped = HustleMatch.Instance != null ? HustleMatch.Instance.Now : 0;
+            if (IsClient)
+            {
+                Character.OnValueChanged += ChangeCrewRole;
+                ChangeCrewRole(0, Character.Value);
+            }
             if (!IsOwner) return;
             Local = this;
             core.CoreMovement.SetPosition(SpawnPoint(OwnerClientId));
-            foreach (var renderer in GetComponentsInChildren<SkinnedMeshRenderer>()) renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
         }
 
-        public override void OnNetworkDespawn() { if (Local == this) Local = null; }
+        public override void OnNetworkDespawn()
+        {
+            if (Local == this) Local = null;
+            Character.OnValueChanged -= ChangeCrewRole;
+            rig?.Dispose();
+            rig = null;
+            reactionUntil = 0;
+        }
+
+        void ChangeCrewRole(int previous, int current)
+        {
+            rig?.Dispose();
+            rig = CrewRig.Replace(transform, (CrewRole)Mathf.Clamp(current, 0, 2), IsOwner);
+        }
+
+        internal void PlayCrewReaction(CrewPose pose, double now, double duration)
+        {
+            if (!IsServer) return;
+            reaction = new CrewAnimationState { Pose = pose, Started = now };
+            reactionUntil = now + duration;
+        }
+
+        void LateUpdate()
+        {
+            var match = HustleMatch.Instance;
+            if (!IsSpawned || match == null || !match.IsSpawned) return;
+            var now = match.Now;
+            if (IsServer)
+            {
+                var next = CrewPose.Idle;
+                var useReaction = false;
+                if (match.Phase.Value == RoundPhase.Playing)
+                {
+                    if (RespawnAt.Value > now) next = CrewPose.Caught;
+                    else if (StunnedUntil.Value > now) next = CrewPose.Slip;
+                    else if (reactionUntil > now) { next = reaction.Pose; useReaction = true; }
+                    else next = match.GetCrewAction(OwnerClientId);
+                }
+                else reactionUntil = 0;
+
+                var current = animationState.Value;
+                if (current.Pose != next || (useReaction && current.Started != reaction.Started))
+                    animationState.Value = new CrewAnimationState { Pose = next, Started = useReaction ? reaction.Started : now };
+            }
+
+            var state = animationState.Value;
+            if (rig != null) rig.Tick(state.Pose, now, state.Started, ServerSprinting.Value);
+        }
 
         public void SetCharacter(int value)
         {

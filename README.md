@@ -18,6 +18,7 @@ Helmet Hustle is a 3D campus heist game built with Unity 6.6.6f1. Players search
 - E at Deposit: join the protected deposit queue
 - Tab: show the mission list
 - Esc: open the local pause menu
+- F8 as host in the Editor or a Development build: show the guards’ patrol scores in the game view
 
 ## Project notes
 
@@ -25,6 +26,8 @@ Helmet Hustle is a 3D campus heist game built with Unity 6.6.6f1. Players search
 - Editable gameplay loop: `Docs/MVP/Core-Game-Loop-GDD-v3.3.drawio`
 - Game code: `Assets/HelmetHustle/Domain/` and `Assets/HelmetHustle/Runtime/`
 - Runtime UI: `Assets/HelmetHustle/UI/`
+- Guard voices: Vietnamese synthesis rendered with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) from the final GDD's dialogue. The game ships the generated WAV clips.
+- Player and guard visuals: original low-poly rigs and procedural motion built with Unity primitives.
 
 Generated Unity caches, editor data, and local builds are excluded from Git. Unity recreates the cache when the project is opened.
 

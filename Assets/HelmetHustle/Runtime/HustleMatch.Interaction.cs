@@ -113,6 +113,7 @@ namespace HelmetHustle
                     var bike = Model.BikeForStation(action.stationId);
                     if (bike == null || !Model.ConsumeLockpick(actor)) { EndInteraction(actor, "You no longer have a Lockpick.", false); continue; }
                     action.lockpickPaid = true; bike.TrunkOpen = true;
+                    Player(actor)?.PlayCrewReaction(CrewPose.TrunkOpen, Now, .55);
                     if (!action.alarmOnStart && action.impactAt > 0 && !action.impactTriggered && Model.TryTriggerTrunkImpact(bike.BikeId))
                     { action.impactTriggered = true; EmitSound(station.transform.position, config.normalHearingRange, false); }
                     var item = bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;

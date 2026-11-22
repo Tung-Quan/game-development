@@ -84,6 +84,8 @@ namespace HelmetHustle
             CancelActorActions(id);
             foreach (var thief in steals.Where(p => p.Value.victim == id).Select(p => p.Key).ToArray()) EndSteal(thief);
             Model.RemovePlayer(id); thiefReadyAt.Remove(id); victimImmuneUntil.Remove(id);
+            foreach (var guard in GetGuards())
+                if (guard != null) guard.PlayerDisconnected(id, this);
             foreach (var key in spottedUntil.Keys.Where(k => k.a == id || k.b == id).ToArray()) spottedUntil.Remove(key);
             if (Model.WonByForfeit) CancelAllTransientActions();
             PlayerCount.Value = Model.Players.Values.Count(p => p.Connected); Publish();
