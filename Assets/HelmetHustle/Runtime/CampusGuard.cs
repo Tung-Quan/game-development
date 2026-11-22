@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HelmetHustle.Domain;
 using Unity.Netcode;
 using UnityEngine;
@@ -354,30 +355,26 @@ namespace HelmetHustle
         void PlayBarkRpc(GuardMode trigger, Vector3 position, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId != NetworkManager.ServerClientId) return;
-            var sound = trigger switch
-            {
-                GuardMode.Investigate => SoundIds.BarkInvestigate,
-                GuardMode.Warning => SoundIds.BarkChase,
-                _ => SoundIds.BarkCapture
-            };
-            AudioManager.Play(sound, position);
+            AudioManager.PlayGuardBark(trigger, position);
         }
 
-        internal void DrawPatrolScores(PatrolNetwork network, Camera view)
+        internal void CollectPatrolLabels(PatrolNetwork network, Camera view, List<PatrolScoreLabel> labels)
         {
             if (!IsSpawned || Mode.Value != GuardMode.Patrol || selector.LastOrigin < 0) return;
             var candidates = network.Edges(selector.LastOrigin);
-            var guardScreen = view.WorldToScreenPoint(transform.position + Vector3.up * 2f);
-            if (guardScreen.z > 0) GUI.Label(new Rect(guardScreen.x, Screen.height - guardScreen.y, 180f, 25f), name);
+            var guardLabel = name.Replace("Campus Guard ", "");
+            if (guardLabel == "Campus Guard") guardLabel = "Center";
+
             for (var i = 0; i < candidates.Length; i++)
             {
                 var node = candidates[i].Destination;
                 var screen = view.WorldToScreenPoint(network.Position(node) + Vector3.up * 2f);
-                if (screen.z <= 0) continue;
-                var selected = node == selector.LastChoice ? "âœ“ " : "";
-                var row = System.Array.IndexOf(HustleMatch.Instance.GuardsForPatrol, this);
-                GUI.Label(new Rect(screen.x, Screen.height - screen.y + row * 17f, 230f, 24f),
-                    $"{selected}{name}: {selector.LastScores[i]:+0.00;-0.00;0.00}");
+                if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height)
+                    continue;
+
+                var selected = node == selector.LastChoice;
+                var text = $"{(selected ? "> " : "")}{guardLabel}  {selector.LastScores[i]:+0.00;-0.00;0.00}";
+                labels.Add(new PatrolScoreLabel(screen, text, selected));
             }
         }
 

@@ -94,6 +94,38 @@ namespace HelmetHustle.Tests
             yield return new WaitForSeconds(match.config.commonRaincoatSeconds + .5f);
             Assert.That(match.Model.Player(player.OwnerClientId).Inventory.Count, Is.EqualTo(1));
             Assert.That(match.LocalInteracting, Is.False);
+            Assert.That(match.Notice, Does.StartWith("Collected Raincoat."));
+
+            holdE = false;
+            FeedKeyboard();
+            yield return new WaitForSeconds(.2f);
+            Assert.That(match.Notice, Does.StartWith("Collected Raincoat."),
+                "Releasing E after pickup must keep the collection notice.");
+            Assert.That(match.Model.Player(player.OwnerClientId).Inventory.Count, Is.EqualTo(1));
+        }
+
+        [UnityTest] public IEnumerator GuardBarksShareOneSourceAndRespectPriority()
+        {
+            var audio = AudioManager.Instance;
+            var dialogue = audio.GetComponentsInChildren<AudioSource>().Single(s => s.name == "Guard dialogue");
+            var listener = Object.FindAnyObjectByType<AudioListener>();
+            Assert.That(listener, Is.Not.Null);
+            var position = listener.transform.position + Vector3.forward;
+
+            AudioManager.PlayGuardBark(GuardMode.Investigate, position);
+            Assert.That(dialogue.clip.name, Is.EqualTo("Investigate"));
+            AudioManager.PlayGuardBark(GuardMode.Capture, position + Vector3.forward * 100);
+            Assert.That(dialogue.clip.name, Is.EqualTo("Investigate"), "An inaudible guard must not interrupt a nearby one.");
+
+            AudioManager.PlayGuardBark(GuardMode.Warning, position);
+            Assert.That(dialogue.clip.name, Is.EqualTo("Chase"));
+            AudioManager.PlayGuardBark(GuardMode.Capture, position);
+            AudioManager.PlayGuardBark(GuardMode.Investigate, position);
+            yield return null;
+            Assert.That(dialogue.clip.name, Is.EqualTo("Capture"));
+            var playingBarks = audio.GetComponentsInChildren<AudioSource>().Where(s =>
+                s.isPlaying && s.clip != null && s.clip.name is "Investigate" or "Chase" or "Capture");
+            Assert.That(playingBarks.ToArray(), Is.EqualTo(new[] { dialogue }));
         }
 
         [UnityTest] public IEnumerator UnlockThenReleaseKeepsLockAndResumeDoesNotConsumeAnotherTool()
@@ -125,6 +157,7 @@ namespace HelmetHustle.Tests
             holdE = false;
             yield return new WaitForSeconds(.25f);
             Assert.That(match.LocalInteracting, Is.False);
+            Assert.That(match.Notice, Is.EqualTo("Interaction cancelled."));
             Assert.That(bike.TrunkOpen, Is.False);
             Assert.That(match.Model.Player(player.OwnerClientId).Lockpicks, Is.EqualTo(1));
         }

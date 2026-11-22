@@ -142,12 +142,13 @@ namespace HelmetHustle
 
         void EndInteraction(ulong actor, string notice, bool completed)
         {
-            if (interactions.TryGetValue(actor, out var action)) occupiedStations.Remove(action.stationId);
-            interactions.Remove(actor);
+            // An E release can reach the host after the attempt already finished.
+            if (!interactions.Remove(actor, out var action)) return;
+            occupiedStations.Remove(action.stationId);
             if (NetworkManager != null && NetworkManager.ConnectedClients.ContainsKey(actor))
                 ActionStateRpc(false, 0, 0, RpcTarget.Single(actor, RpcTargetUse.Temp));
             if (!string.IsNullOrEmpty(notice)) Feedback(actor, notice);
-            if (action != null && action.kind == InteractionKind.Trunk)
+            if (action.kind == InteractionKind.Trunk)
             {
                 var bike = Model != null ? Model.BikeForStation(action.stationId) : null;
                 if (bike != null && bike.TrunkOpen) PublishWorld();
