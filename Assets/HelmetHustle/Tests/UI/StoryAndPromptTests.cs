@@ -92,6 +92,27 @@ namespace HelmetHustle.UITests
                 Assert.That(FirstTimePrompts.Text(tip), Is.Not.Empty, tip.ToString());
         }
 
+        [Test] public void TheftTipUsesTheConfiguredHoldTime()
+        {
+            var config = ScriptableObject.CreateInstance<HustleConfig>();
+            try
+            {
+                config.stealSeconds = 1.2f;
+                Assert.That(FirstTimePrompts.Text(Tip.Theft, config), Does.Contain("1.2 s"));
+                config.stealSeconds = 2.5f;
+                Assert.That(FirstTimePrompts.Text(Tip.Theft, config), Does.Contain("2.5 s"));
+            }
+            finally { Object.DestroyImmediate(config); }
+        }
+
+        [Test] public void TitleCardUsesTheConfiguredRoundLength()
+        {
+            var card = StoryScenes.Intro.Last();
+            Assert.That(StoryScenes.WithRoundSeconds(card.Caption, 180), Does.Contain("180-second"));
+            Assert.That(StoryScenes.WithRoundSeconds(card.Line, 200), Does.StartWith("200 giây"));
+            Assert.That(StoryScenes.Intro.All(f => !StoryScenes.WithRoundSeconds(f.Caption + f.Line + f.Gloss, 200).Contains("{0}")), Is.True);
+        }
+
         [Test] public void FullSlotIsDetectedPerKind()
         {
             var deposited = new[] { new LootEntry { kind = (int)Domain.ItemKind.Raincoat, value = 200 }, new LootEntry { kind = (int)Domain.ItemKind.Raincoat, value = 210 } };

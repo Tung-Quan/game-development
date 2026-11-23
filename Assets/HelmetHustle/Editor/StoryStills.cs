@@ -41,17 +41,23 @@ namespace HelmetHustle.Editor
         public static void RenderCampus()
         {
             var folder = CommandLineValue("-storyShots");
+            // Opening the scene replaces whatever is open, so let the user save first (or cancel).
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             if (!string.IsNullOrEmpty(folder))
             {
                 Directory.CreateDirectory(folder);
                 foreach (var shot in Candidates) Render(shot, Path.Combine(folder, shot.Name + ".png"));
                 Debug.Log($"StoryStills: wrote {Candidates.Length} candidates to {folder}");
-                return;
             }
-            Render(Chosen, Output);
-            AssetDatabase.ImportAsset(Output);
-            Debug.Log("StoryStills: wrote " + Output);
+            else
+            {
+                Render(Chosen, Output);
+                AssetDatabase.ImportAsset(Output);
+                Debug.Log("StoryStills: wrote " + Output);
+            }
+            // Hiding the station labels marks the scene modified although nothing changed; reload the saved copy.
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
 
         static void Render(Shot shot, string path)

@@ -593,10 +593,11 @@ namespace HelmetHustle
             if (index < 0 || index >= frames.Length) { EndStory(); return; }
             storyFrame = index;
             var frame = frames[index];
-            SetText(storyCaption, frame.Caption);
+            var roundSeconds = HustleMatch.Instance != null && HustleMatch.Instance.config != null ? HustleMatch.Instance.config.roundSeconds : 200f;
+            SetText(storyCaption, StoryScenes.WithRoundSeconds(frame.Caption, roundSeconds));
             SetText(storySpeaker, frame.Speaker.ToUpperInvariant());
-            SetText(storyLine, "“" + frame.Line + "”");
-            SetText(storyGloss, frame.Gloss);
+            SetText(storyLine, "“" + StoryScenes.WithRoundSeconds(frame.Line, roundSeconds) + "”");
+            SetText(storyGloss, StoryScenes.WithRoundSeconds(frame.Gloss, roundSeconds));
             SetText(storyProgress, StoryScenes.ProgressText(index, frames.Length));
             if (storyNext != null) storyNext.text = StoryScenes.NextButtonText(index, frames.Length);
             Show(storyImage, !frame.IsTitleCard);
@@ -640,7 +641,7 @@ namespace HelmetHustle
                 if (tip.HasValue)
                 {
                     shownTips.Add(tip.Value);
-                    SetText(tipText, FirstTimePrompts.Text(tip.Value));
+                    SetText(tipText, FirstTimePrompts.Text(tip.Value, match.config));
                     tipUntil = now + FirstTimePrompts.ShowSeconds;
                 }
             }

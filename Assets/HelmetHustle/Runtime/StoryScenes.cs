@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace HelmetHustle
 {
     // Owner: Trúc. Đại Ca's story scenes (GDD 1.5 "Intro Sequence" and "In-Game Storytelling Approach"), as text
@@ -41,11 +43,15 @@ namespace HelmetHustle
                 "Chú Bảo Vệ",
                 "Hai mươi năm giữ xe, chưa đứa nào trộm được của chú!",
                 "Twenty years guarding this lot, and nobody has ever stolen from me!"),
-            new Frame("", "Ready up in the lobby. The 200-second clock starts when the round does.",
+            new Frame("", "Ready up in the lobby. The {0}-second clock starts when the round does.",
                 "Đại Ca",
-                "Hai trăm giây thôi đó. Đồ còn trong balo là không tính!",
-                "Two hundred seconds. Anything still in your backpack doesn't count!"),
+                "{0} giây thôi đó. Đồ còn trong balo là không tính!",
+                "{0} seconds. Anything still in your backpack doesn't count!"),
         };
+
+        // Fills {0} in a frame's text with the round length from HustleConfig.
+        public static string WithRoundSeconds(string text, float roundSeconds) =>
+            string.IsNullOrEmpty(text) ? "" : text.Replace("{0}", roundSeconds.ToString("0", CultureInfo.InvariantCulture));
 
         public static string ProgressText(int frame, int count) => count <= 0 ? "" : $"{frame + 1} / {count}";
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace HelmetHustle
 {
@@ -30,6 +31,7 @@ namespace HelmetHustle
         }
 
         public const float ShowSeconds = 7f;
+        const float DefaultStealSeconds = 2.5f;
 
         // The round a tip becomes available. A tip the player has not needed yet stays available in later rounds.
         public static int FirstRound(Tip tip)
@@ -81,8 +83,10 @@ namespace HelmetHustle
             }
         }
 
-        public static string Text(Tip tip)
+        // Numbers come from the config (GDD numbers live in HustleConfig); without one the HustleConfig defaults apply.
+        public static string Text(Tip tip, HustleConfig config = null)
         {
+            var stealSeconds = (config != null ? config.stealSeconds : DefaultStealSeconds).ToString("0.#", CultureInfo.InvariantCulture);
             switch (tip)
             {
                 case Tip.Movement: return "WASD to move, Shift to sprint. Sprinting uses Stamina. Tab shows Đại Ca's Item List.";
@@ -96,7 +100,7 @@ namespace HelmetHustle
                 case Tip.GuardChase: return "Chase! Sprint away and break his line of sight. If he catches you, you lose your whole bag.";
                 case Tip.Tiers: return "Loot comes in four tiers: Common, Uncommon, Rare and Epic. Higher tiers are worth more.";
                 case Tip.Replacement: return "A slot on your list is full. Depositing a better item replaces your lowest-value one and recalculates your completion time.";
-                case Tip.Theft: return "Sneak up behind a rival and hold E for 2.5 s to pickpocket them. Short cooldowns follow every theft.";
+                case Tip.Theft: return $"Sneak up behind a rival and hold E for {stealSeconds} s to pickpocket them. Short cooldowns follow every theft.";
                 case Tip.QueueContention: return "Someone is ahead of you in the queue. Wait your turn: the last deposit must finish before time runs out.";
                 default: return "";
             }
