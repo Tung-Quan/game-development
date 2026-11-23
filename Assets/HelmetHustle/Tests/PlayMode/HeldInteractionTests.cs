@@ -11,6 +11,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace HelmetHustle.Tests
 {
@@ -85,12 +86,48 @@ namespace HelmetHustle.Tests
             Assert.That(match.LocalInteracting, Is.True, "Begin rejected: " + match.Notice + " position=" + player.transform.position + " station=" + station.transform.position);
         }
 
+        ProgressBar Bar(string name) => HustleUI.Instance.GetComponent<UIDocument>().rootVisualElement.Q<ProgressBar>(name);
+
+        void AssertBarsHidden()
+        {
+            foreach (var name in new[] { HustleUI.Names.CollectionProgress, HustleUI.Names.TheftProgress })
+            {
+                Assert.That(Bar(name).ClassListContains("hidden"), Is.True, name);
+                Assert.That(Bar(name).value, Is.Zero, name);
+            }
+        }
+
+        [UnityTest] public IEnumerator TheftBarTracksReplicatedTimingBetweenHudRefreshes()
+        {
+            // Send the production targeted ACK, without depending on a second avatar or local predicted input.
+            var ui = HustleUI.Instance;
+            typeof(HustleUI).GetField("nextRefresh", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(ui, float.PositiveInfinity);
+            var start = match.Now - .2;
+            InvokeMatch("ActionStateRpc", true, start, (double)match.config.stealSeconds,
+                (RpcParams)match.RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
+            yield return null;
+            var theft = Bar(HustleUI.Names.TheftProgress);
+            Assert.That(theft.ClassListContains("hidden"), Is.False);
+            Assert.That(Bar(HustleUI.Names.CollectionProgress).ClassListContains("hidden"), Is.True);
+            var initial = theft.value;
+            Assert.That(initial, Is.GreaterThan(0));
+            yield return null;
+            Assert.That(theft.value, Is.GreaterThan(initial));
+            InvokeMatch("ActionStateRpc", false, 0d, 0d,
+                (RpcParams)match.RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
+            yield return null;
+            AssertBarsHidden();
+        }
+
         [UnityTest] public IEnumerator OutsideRaincoatSurvivesAckAndCompletesThroughPlayerHeartbeat()
         {
             var station = Object.FindObjectsByType<CampusInteractable>().First(s => s.interaction == InteractionKind.Raincoat);
             Hold(station);
             yield return new WaitForSeconds(.7f);
             Assert.That(match.LocalInteracting, Is.True, "Host ACK must lock movement without cancelling the hold. Notice=" + match.Notice + " position=" + player.transform.position + " E=" + keyboard.eKey.isPressed);
+            Assert.That(Bar(HustleUI.Names.CollectionProgress).value, Is.InRange(.01f, 99.99f));
+            Assert.That(Bar(HustleUI.Names.TheftProgress).ClassListContains("hidden"), Is.True);
             yield return new WaitForSeconds(match.config.commonRaincoatSeconds + .5f);
             Assert.That(match.Model.Player(player.OwnerClientId).Inventory.Count, Is.EqualTo(1));
             Assert.That(match.LocalInteracting, Is.False);
@@ -127,6 +164,7 @@ namespace HelmetHustle.Tests
             Assert.That(match.LocalInteracting, Is.False);
             Assert.That(bike.TrunkOpen, Is.False);
             Assert.That(match.Model.Player(player.OwnerClientId).Lockpicks, Is.EqualTo(1));
+            AssertBarsHidden();
         }
 
         [UnityTest] public IEnumerator TechnicianHelmetUsesPointEightMultiplier()
@@ -338,6 +376,20 @@ namespace HelmetHustle.Tests
             yield break;
         }
 
+        [UnityTest] public IEnumerator CollectionBarStaysHiddenAfterSuccessAndRelease()
+        {
+            var station = Object.FindObjectsByType<CampusInteractable>().First(s => s.interaction == InteractionKind.Raincoat);
+            Hold(station);
+            yield return null;
+            var attempt = ((IDictionary)MatchField("interactions"))[player.OwnerClientId];
+            AdvanceInteractionClock(attempt, match.config.commonRaincoatSeconds + .1);
+            Assert.That(match.Notice, Does.StartWith("Collected"));
+            holdE = false;
+            yield return new WaitForSeconds(.12f);
+            AssertBarsHidden();
+            Assert.That(match.Model.Player(player.OwnerClientId).Inventory.Count, Is.EqualTo(1));
+        }
+
         void AdvanceInteractionClock(object action, double elapsed)
         {
             var type = action.GetType();
@@ -499,7 +551,8 @@ namespace HelmetHustle.Tests
                 Assert.That(match.IsStealingFrom(0, 1), Is.False, "Leaving range cancels a running attempt");
                 Assert.That(match.Model.Player(0).Inventory, Is.Empty);
             });
-            yield break;
+            yield return null;
+            AssertBarsHidden();
         }
 
         [UnityTest] public IEnumerator HostTheftCompletionTransfersOneItemAndStartsSuccessTimers()
@@ -512,6 +565,10 @@ namespace HelmetHustle.Tests
                 int selected = (int)attempt.GetType().GetField("itemId").GetValue(attempt);
                 attempt.GetType().GetField("start").SetValue(attempt, match.Now - 2.5);
                 InvokeMatch("TickSteals");
+                var successNotice = match.Notice;
+                Assert.That(successNotice, Does.Contain("stole"));
+                match.CancelStealRpc(); // Release arriving after the success ACK.
+                Assert.That(match.Notice, Is.EqualTo(successNotice));
                 Assert.That(match.Model.Player(0).Inventory, Is.EqualTo(new[] { selected }));
                 Assert.That(match.Model.Player(1).Inventory, Has.Count.EqualTo(2));
                 Assert.That(match.Model.Player(1).Inventory, Has.No.Member(selected));
@@ -567,7 +624,8 @@ namespace HelmetHustle.Tests
                 Assert.That(match.Model.RoundNumber, Is.EqualTo(2));
                 Assert.That(match.Model.Player(1).Inventory, Is.Empty);
             });
-            yield break;
+            yield return null;
+            AssertBarsHidden();
         }
 
         [UnityTest] public IEnumerator SlipSamplingRejectsWalkingSpeedDespiteSprintFlagAndAllowsReentry()
