@@ -25,6 +25,15 @@ namespace HelmetHustle
         public Vector3 Eye => transform.position + Vector3.up * 1.45f;
         public string Prompt { get; private set; } = "";
         public float StealProgress { get; private set; }
+        // What the crosshair is on, for the first-time prompts (HustleUI). Read-only view of the targeting below.
+        public FirstTimePrompts.Target LookingAt => victim != null ? FirstTimePrompts.Target.Rival
+            : target == null ? FirstTimePrompts.Target.None
+            : target.interaction == InteractionKind.Trunk ? FirstTimePrompts.Target.Trunk
+            : target.interaction == InteractionKind.Raincoat ? FirstTimePrompts.Target.Raincoat
+            : target.interaction == InteractionKind.Mirror ? FirstTimePrompts.Target.Mirror
+            : target.interaction == InteractionKind.Shop ? FirstTimePrompts.Target.Shop
+            : target.interaction == InteractionKind.Deposit ? FirstTimePrompts.Target.Deposit
+            : FirstTimePrompts.Target.None;
         CorePlayerManager core;
         CampusInteractable target;
         HustlePlayer victim;

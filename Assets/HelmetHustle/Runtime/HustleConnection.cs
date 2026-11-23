@@ -123,7 +123,8 @@ namespace HelmetHustle
         }
         void Update()
         {
-            if (autoStart && HustleMatch.Instance != null && HustleMatch.Instance.Registered)
+            // Solo Practice waits until the player has seen or skipped Đại Ca's intro, so the round clock does not run under it.
+            if (autoStart && HustleMatch.Instance != null && HustleMatch.Instance.Registered && (HustleUI.Instance == null || !HustleUI.Instance.HoldsAutoStart))
             { autoStart = false; HustleMatch.Instance.StartRoundRpc(); }
             // Done here, not in Disconnected, so the NetworkManager isn't shut down from inside its own callback.
             if (returnToMenu) { returnToMenu = false; Leave(); }

@@ -37,6 +37,12 @@
                 <ui:Label name="eventText" class="event-text" />
             </ui:VisualElement>
 
+            <!-- Round-1 first-time prompts (GDD 1.4 G): one short tip at a time under the timer -->
+            <ui:VisualElement name="tipPanel" class="hud-panel tip-panel hidden" picking-mode="Ignore">
+                <ui:Label text="TIP" class="tip-panel__eyebrow" />
+                <ui:Label name="tipText" class="tip-panel__text" />
+            </ui:VisualElement>
+
             <!-- 7 Guard eye -->
             <ui:VisualElement name="guardEye" class="guard-eye hidden" picking-mode="Ignore">
                 <ui:VisualElement class="guard-eye__ball" picking-mode="Ignore">
@@ -84,7 +90,10 @@
             <ui:VisualElement name="briefingPanel" class="briefing hidden" picking-mode="Ignore">
                 <ui:Label name="briefingTitle" text="ĐẠI CA'S BRIEFING · ROUND 1 · EASY" class="window-header briefing__header" />
                 <ui:VisualElement class="briefing__body" picking-mode="Ignore">
-                    <ui:Label name="briefingLine" class="dai-ca-line" />
+                    <ui:VisualElement class="row" picking-mode="Ignore">
+                        <ui:VisualElement class="dai-ca-portrait dai-ca-portrait--small" picking-mode="Ignore" />
+                        <ui:Label name="briefingLine" class="dai-ca-line" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="briefing__facts" picking-mode="Ignore">
                         <ui:VisualElement class="briefing__fact-column" picking-mode="Ignore">
                             <ui:Label name="briefingItems" class="briefing__fact" />
@@ -131,6 +140,29 @@
                 <ui:VisualElement class="window-footer">
                     <ui:Label name="versionLabel" text="v0.1" class="footer-text" />
                     <ui:Label text="Esc · Settings" class="footer-text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Đại Ca's intro story scene (GDD 1.5): text and still images, played in the lobby before round 1 -->
+        <ui:VisualElement name="storyPanel" class="overlay story-overlay hidden">
+            <ui:VisualElement class="window story-window">
+                <ui:Label name="storyCaption" class="window-header story-caption" />
+                <ui:VisualElement name="storyImage" class="story-image" />
+                <ui:VisualElement name="storyTitleCard" class="story-title-card hidden">
+                    <ui:Label text="HELMET HUSTLE" class="game-title story-title" />
+                    <ui:Label text="Campus Chaos" class="game-subtitle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="window-body story-body">
+                    <ui:Label name="storySpeaker" class="story-speaker" />
+                    <ui:Label name="storyLine" class="dai-ca-line story-line" />
+                    <ui:Label name="storyGloss" class="caption story-gloss" />
+                    <ui:VisualElement class="row button-row">
+                        <ui:Label name="storyProgress" class="caption" />
+                        <ui:VisualElement class="spacer" />
+                        <ui:Button name="storySkipButton" text="Skip  (Esc)" />
+                        <ui:Button name="storyNextButton" text="Next  (Space)" class="primary" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -253,6 +285,7 @@
                     <ui:VisualElement name="resultsRows" class="results-rows" />
                     <ui:Label name="matchScore" class="body-text" />
                     <ui:VisualElement class="row results-bottom">
+                        <ui:VisualElement class="dai-ca-portrait" />
                         <ui:Label name="resultsDaiCa" class="dai-ca-box" />
                         <ui:Button name="nextRoundButton" text="Next round (+30 Cash)" class="primary next-round" />
                     </ui:VisualElement>
@@ -275,7 +308,10 @@
                     <ui:Label name="victoryWinner" class="victory-winner" />
                     <ui:Label name="victorySubtitle" text="First to 3 round wins" class="caption" />
                     <ui:VisualElement name="podium" class="podium" />
-                    <ui:Label name="victoryDaiCa" class="dai-ca-box" />
+                    <ui:VisualElement class="row victory-dai-ca">
+                        <ui:VisualElement class="dai-ca-portrait" />
+                        <ui:Label name="victoryDaiCa" class="dai-ca-box" />
+                    </ui:VisualElement>
                     <ui:Button text="Back to main menu" class="leave-button primary victory-leave" />
                 </ui:VisualElement>
             </ui:VisualElement>
