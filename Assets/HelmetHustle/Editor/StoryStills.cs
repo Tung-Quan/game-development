@@ -37,12 +37,18 @@ namespace HelmetHustle.Editor
             new Shot("map-centre", new Vector3(0, 26, -34), new Vector3(0, 0, 2), 60),
         };
 
+        // Scenes cannot be opened in Play Mode.
+        [MenuItem("Helmet Hustle/Render Story Stills", true)]
+        static bool CanRender() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
         [MenuItem("Helmet Hustle/Render Story Stills")]
         public static void RenderCampus()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("StoryStills: stop Play Mode before rendering."); return; }
             var folder = CommandLineValue("-storyShots");
-            // Opening the scene replaces whatever is open, so let the user save first (or cancel).
+            // Opening the scene replaces whatever is open, so let the user save first (or cancel), and put it back afterwards.
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var previous = EditorSceneManager.GetSceneManagerSetup();
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             if (!string.IsNullOrEmpty(folder))
             {
@@ -56,8 +62,10 @@ namespace HelmetHustle.Editor
                 AssetDatabase.ImportAsset(Output);
                 Debug.Log("StoryStills: wrote " + Output);
             }
-            // Hiding the station labels marks the scene modified although nothing changed; reload the saved copy.
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            // Hiding the station labels marks the scene modified although nothing changed, so reload the saved scenes
+            // the user had open (or the saved CampusLevel1 when nothing was open, as in batch mode).
+            if (previous.Length > 0 && previous.Any(s => !string.IsNullOrEmpty(s.path))) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
 
         static void Render(Shot shot, string path)
