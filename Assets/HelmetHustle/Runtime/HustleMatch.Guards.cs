@@ -46,9 +46,10 @@ namespace HelmetHustle
                    HasLine(eye, target, observer, targetTransform);
         }
 
-        public void EmitSound(Vector3 position, float range, bool loud)
+        public void EmitSound(Vector3 position, float range, bool loud, WorldSound sound)
         {
             foreach (var guard in FindObjectsByType<CampusGuard>()) guard.Hear(position, range, loud);
+            WorldSoundRpc(sound, position);
         }
     }
 }

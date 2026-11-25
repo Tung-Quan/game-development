@@ -80,7 +80,7 @@ namespace HelmetHustle
                     if (player.Wrenches <= 0) { Feedback(actor, "Buy a Wrench at the Shop first."); return; }
                     var bike = Model.BikeForStation(stationId);
                     action.alarmOnStart = bike != null && TriggerBikeAlarm(bike, target.transform.position);
-                    if (!action.alarmOnStart && Model.TryTriggerMetalClang(item.Id)) EmitSound(target.transform.position, config.normalHearingRange, false);
+                    if (!action.alarmOnStart && Model.TryTriggerMetalClang(item.Id)) EmitSound(target.transform.position, config.normalHearingRange, false, WorldSound.Impact);
                     action.end = Now + config.mirrorSeconds * multiplier;
                 }
             }
@@ -98,7 +98,7 @@ namespace HelmetHustle
         bool TriggerBikeAlarm(HeistBikeState bike, Vector3 position)
         {
             if (bike == null || !Model.TryTriggerBikeAlarm(bike.BikeId)) return false;
-            EmitSound(position, config.loudHearingRange, true); return true;
+            EmitSound(position, config.loudHearingRange, true, WorldSound.BikeAlarm); return true;
         }
 
         void TickInteractions()
@@ -114,7 +114,7 @@ namespace HelmetHustle
                     if (bike == null || !Model.ConsumeLockpick(actor)) { EndInteraction(actor, "You no longer have a Lockpick.", false); continue; }
                     action.lockpickPaid = true; bike.TrunkOpen = true;
                     if (!action.alarmOnStart && action.impactAt > 0 && !action.impactTriggered && Model.TryTriggerTrunkImpact(bike.BikeId))
-                    { action.impactTriggered = true; EmitSound(station.transform.position, config.normalHearingRange, false); }
+                    { action.impactTriggered = true; EmitSound(station.transform.position, config.normalHearingRange, false, WorldSound.Impact); }
                     var item = bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;
                     if (item == null || item.Location != LootLocation.World)
                     {
