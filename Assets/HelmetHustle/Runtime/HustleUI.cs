@@ -115,7 +115,7 @@ namespace HelmetHustle
         public const string DaiCaFirstBriefing = "Nghe đây mấy đứa! Dạo này làm ăn ế ẩm, tiền nhà chưa đóng, mà khách lại đặt mũ bảo hiểm. Danh sách đây, tiền đây. Đừng có đem đi uống cà phê sữa đá hết đó!";
         public const string DaiCaLaterBriefing = "Hai trăm giây thôi đó. Vào lấy hàng, mang về điểm giao; đồ còn trong balo là không tính! Đứa nào giao đủ danh sách mà nhiều tiền nhất thì được thưởng. Mấy đứa còn lại… về đây anh nói chuyện.";
 
-        const float RefreshSeconds = .1f, BriefingSeconds = 5f, BriefingFadeSeconds = .8f, GuardScanSeconds = 2f;
+        const float RefreshSeconds = .1f, BriefingSeconds = 5f, BriefingFadeSeconds = .8f, GuardScanSeconds = 2f, ChaseMusicHoldSeconds = 4f;
         const string RosterSeparator = "  -  ";
         static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
         static readonly ItemKind[] Kinds = { ItemKind.Helmet, ItemKind.Raincoat, ItemKind.Mirror };
@@ -144,7 +144,7 @@ namespace HelmetHustle
         int pendingCharacter = -1, selectedCharacter;
         RoomKind roomKind;
         string joinedCode = "", joinedAddress = "", localAddress = "";
-        float nextRefresh, nextGuardScan, briefingStart, eventUntil;
+        float nextRefresh, nextGuardScan, briefingStart, eventUntil, chaseMusicUntil;
         int briefedRound;
         string countdownText, lastNotice, depositWarningText = "", music;
         string itemRowsKey, missionRowsKey, slotsKey, rosterOwner, stingKey;
@@ -484,7 +484,13 @@ namespace HelmetHustle
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             var connection = HustleConnection.Instance;
             RefreshMenu(connection, connected);
-            UpdateMusic(connected, phase, spawned ? match.Weather.Value : 0, finished);
+            var chase = false;
+            if (spawned && HustlePlayer.Local != null)
+            {
+                if (ReadGuardAlert(HustlePlayer.Local) == GuardAlert.Chase) chaseMusicUntil = Time.unscaledTime + ChaseMusicHoldSeconds;
+                chase = phase == RoundPhase.Playing && Time.unscaledTime < chaseMusicUntil;
+            }
+            UpdateMusic(connected, phase, spawned ? match.Weather.Value : 0, finished, chase);
             if (settingsOpen) RefreshSettings();
             if (!spawned) return;
             TrackNotice(match, phase == RoundPhase.Playing);
@@ -555,11 +561,16 @@ namespace HelmetHustle
             Show(settingsLeave, connected);
         }
 
-        void UpdateMusic(bool connected, RoundPhase phase, int weather, bool finished)
+        public static string MusicTrack(bool connected, RoundPhase phase, int weather, bool finished, bool chase)
         {
-            var track = !connected || phase == RoundPhase.Waiting ? SoundIds.MusicMenu
-                : phase == RoundPhase.Playing ? weather == 1 ? SoundIds.MusicRoundRainy : SoundIds.MusicRoundSunny
+            return !connected || phase == RoundPhase.Waiting ? SoundIds.MusicMenu
+                : phase == RoundPhase.Playing ? chase ? SoundIds.MusicChase : weather == 1 ? SoundIds.MusicRoundRainy : SoundIds.MusicRoundSunny
                 : finished ? SoundIds.MusicMatchVictory : SoundIds.MusicBriefing;
+        }
+
+        void UpdateMusic(bool connected, RoundPhase phase, int weather, bool finished, bool chase)
+        {
+            var track = MusicTrack(connected, phase, weather, finished, chase);
             // Retried until an AudioManager exists, so the first track is not lost.
             if (track == music || AudioManager.Instance == null) return;
             music = track;
