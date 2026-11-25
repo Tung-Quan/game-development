@@ -1,6 +1,6 @@
 # Helmet Hustle: playtest report
 
-> **Status: template, no results yet.** No external playtest has been recorded. Fill in this file after each session and keep the raw notes in `Docs/Playtest/sessions/`. Record what happened, including failures.
+> **Status: template, no results yet.** No external playtest has been recorded. Run the session with [RUN-SHEET.md](RUN-SHEET.md), then fill in this file and keep the raw notes in `Docs/Playtest/sessions/`. Record what happened, including failures.
 
 Rubric row 2.8 asks for a playtest, a report and the changes made because of it. Each change listed under "Changes made" needs a PR link.
 
@@ -32,7 +32,7 @@ Use one row per player per round.
 |---|---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | | |
 
-Per machine: average FPS during a round (Development build stats or the Profiler), and any crash, freeze or disconnect with the time it happened.
+Per machine: average FPS during a round (Windows Game Bar performance widget, Win+G; the game has no FPS counter), and any crash, freeze or disconnect with the time it happened.
 
 ## 4. Questionnaire (1–5 scale and one free-text answer)
 

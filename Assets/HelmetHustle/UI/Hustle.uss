@@ -274,7 +274,7 @@
 .story-gloss { margin-top: 4px; }
 
 /* ---------- First-time prompts (FirstTimePrompts.cs) ---------- */
-.tip-panel { left: 50%; top: 96px; width: 560px; margin-left: -280px; background-color: rgba(255, 246, 214, 0.96); border-color: var(--yellow); }
+.tip-panel { left: 50%; top: 116px; width: 560px; margin-left: -280px; background-color: rgba(255, 246, 214, 0.96); border-color: var(--yellow); }
 .tip-panel__eyebrow { font-size: 12px; -unity-font-style: bold; color: var(--orange-dark); letter-spacing: 1px; }
 .tip-panel__text { font-size: 16px; white-space: normal; }
 .briefing__body > .row > .dai-ca-line { flex-grow: 1; flex-shrink: 1; }
