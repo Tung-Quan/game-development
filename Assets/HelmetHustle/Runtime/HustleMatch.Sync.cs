@@ -21,7 +21,7 @@ namespace HelmetHustle
         void ApplyWorld()
         {
             foreach (var slot in world)
-                if (stations.TryGetValue(slot.id, out var station)) station.Apply(slot.available, slot.revision, slot.opened, slot.revealedKind);
+                if (stations.TryGetValue(slot.id, out var station)) station.Apply(slot.available, slot.revision, slot.opened, slot.revealedKind, slot.tier);
         }
 
         void Publish()
@@ -62,22 +62,23 @@ namespace HelmetHustle
             if (Model == null) return;
             foreach (var station in stations.Values.OrderBy(s => s.id))
             {
-                bool available = true, opened = false; int revealedKind = -1;
+                bool available = true, opened = false; int revealedKind = -1; int tier = -1;
                 if (station.interaction == InteractionKind.Trunk)
                 {
                     var bike = Model.BikeForStation(station.id);
                     var item = bike != null && bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;
                     opened = bike != null && bike.TrunkOpen;
                     available = bike != null && (!opened || (item != null && item.Location == LootLocation.World));
-                    if (opened && item != null && item.Location == LootLocation.World) revealedKind = (int)item.Kind;
+                    if (opened && item != null && item.Location == LootLocation.World) { revealedKind = (int)item.Kind; tier = (int)item.Tier; }
                 }
                 else if (station.interaction == InteractionKind.Raincoat || station.interaction == InteractionKind.Mirror || station.interaction == InteractionKind.Item)
                 {
                     var item = Model.Items.Values.FirstOrDefault(i => i.HomeStationId == station.id);
                     available = item == null || item.Location == LootLocation.World;
+                    if (station.interaction == InteractionKind.Mirror) tier = item != null ? (int)item.Tier : -1;
                 }
                 var old = lastWorld.TryGetValue(station.id, out var prior) ? prior : new WorldSlot { id = station.id, revision = station.Revision };
-                var next = new WorldSlot { id = station.id, revision = old.revision, revealedKind = revealedKind, available = available, opened = opened };
+                var next = new WorldSlot { id = station.id, revision = old.revision, revealedKind = revealedKind, tier = tier, available = available, opened = opened };
                 if (!old.Equals(next)) next.revision++;
                 lastWorld[station.id] = next;
                 if (worldIndices.TryGetValue(station.id, out var index))
