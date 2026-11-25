@@ -28,6 +28,8 @@ namespace HelmetHustle
             public HustleUI.GuardAlert Alert;
             // At least one Item List slot is already full, so the next deposit of that kind replaces an item.
             public bool AnySlotFull;
+            // Another player is in the match; Theft and queue contention need one (not in Solo Practice).
+            public bool HasRivals;
         }
 
         public const float ShowSeconds = 7f;
@@ -77,8 +79,8 @@ namespace HelmetHustle
                 case Tip.GuardChase: return s.Alert == HustleUI.GuardAlert.Chase;
                 case Tip.Tiers: return true;
                 case Tip.Replacement: return s.AnySlotFull;
-                case Tip.Theft: return true;
-                case Tip.QueueContention: return s.QueuePosition > 1;
+                case Tip.Theft: return s.HasRivals;
+                case Tip.QueueContention: return s.HasRivals && s.QueuePosition > 1;
                 default: return false;
             }
         }

@@ -20,6 +20,8 @@ namespace HelmetHustle
         public string RoomCode { get; private set; } = "";
         public bool Busy { get; private set; }
         public bool ConnectionLost { get; private set; }
+        // This session is Solo Practice: one local player and an automatic round start.
+        public bool Solo { get; private set; }
         const string HostLeftMessage = "The host left, the match ended";
         // Leave() reloads the scene and creates a new HustleConnection, so the message has to outlive this one.
         static string messageAfterReload;
@@ -67,7 +69,9 @@ namespace HelmetHustle
             autoStart = solo;
             // Solo Practice has nobody to wait for, so it skips the ready rule.
             if (HustleMatch.Instance != null) HustleMatch.Instance.RequireReady = !solo;
-            Status = manager.StartHost() ? solo ? "Starting solo practice..." : "Local room ready on port 7777. Wait for players, then start." : "Could not start host. Port 7777 may be in use.";
+            var started = manager.StartHost();
+            Solo = solo && started;
+            Status = started ? solo ? "Starting solo practice..." : "Local room ready on port 7777. Wait for players, then start." : "Could not start host. Port 7777 may be in use.";
         }
         public void JoinLocal(string address)
         {

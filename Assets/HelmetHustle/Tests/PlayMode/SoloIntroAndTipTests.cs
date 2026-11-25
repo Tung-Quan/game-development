@@ -84,6 +84,8 @@ namespace HelmetHustle.Tests
             var roundSeconds = match.config.roundSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             Assert.That(Text(HustleUI.Names.StoryLine), Does.Contain(roundSeconds + " giây"));
             Assert.That(Text(HustleUI.Names.StoryLine), Does.Not.Contain("{0}"));
+            Assert.That(Text(HustleUI.Names.StoryCaption), Does.Not.Contain("lobby"), "Solo Practice has no lobby");
+            Assert.That(Root.Q<Button>(HustleUI.Names.StoryNext).text, Is.EqualTo("Start the round"));
 
             yield return PressSpace();
             Assert.That(ui.StoryOpen, Is.False, "Space on the title card closes the intro");

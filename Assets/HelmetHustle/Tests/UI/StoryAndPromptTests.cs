@@ -11,11 +11,11 @@ namespace HelmetHustle.UITests
     public class StoryAndPromptTests
     {
         static FirstTimePrompts.Situation Round(int round, Target target = Target.None, int carried = 0, int queue = 0,
-            HustleUI.GuardAlert alert = HustleUI.GuardAlert.None, bool slotFull = false, bool briefingDone = true) =>
+            HustleUI.GuardAlert alert = HustleUI.GuardAlert.None, bool slotFull = false, bool briefingDone = true, bool rivals = true) =>
             new FirstTimePrompts.Situation
             {
                 Round = round, BriefingDone = briefingDone, LookingAt = target, CarriedItems = carried,
-                QueuePosition = queue, Alert = alert, AnySlotFull = slotFull,
+                QueuePosition = queue, Alert = alert, AnySlotFull = slotFull, HasRivals = rivals,
             };
 
         [Test] public void NothingShowsBeforeTheRoundOrDuringTheBriefing()
@@ -78,6 +78,14 @@ namespace HelmetHustle.UITests
             roundOne.Add(Tip.QueueContention);
             Assert.That(FirstTimePrompts.Next(Round(4, Target.Rival, queue: 3, slotFull: true, alert: HustleUI.GuardAlert.Chase), roundOne), Is.Null,
                 "round 4 adds nothing new");
+        }
+
+        [Test] public void SoloPracticeNeverMentionsRivals()
+        {
+            var shown = new HashSet<Tip> { Tip.Movement, Tip.Shop, Tip.Tiers, Tip.Replacement };
+            Assert.That(FirstTimePrompts.Next(Round(3, queue: 2, rivals: false), shown), Is.EqualTo(Tip.Queue));
+            shown.Add(Tip.Queue);
+            Assert.That(FirstTimePrompts.Next(Round(3, queue: 2, rivals: false), shown), Is.Null, "no theft or queue contention alone");
         }
 
         [Test] public void AMissedRoundOneTipStillShowsLater()
@@ -148,6 +156,17 @@ namespace HelmetHustle.UITests
             Assert.That(StoryScenes.ProgressText(0, 4), Is.EqualTo("1 / 4"));
             Assert.That(StoryScenes.NextButtonText(0, 4), Does.StartWith("Next"));
             Assert.That(StoryScenes.NextButtonText(3, 4), Is.EqualTo("To the lobby"));
+            Assert.That(StoryScenes.NextButtonText(3, 4, solo: true), Is.EqualTo("Start the round"));
+            Assert.That(StoryScenes.NextButtonText(0, 4, solo: true), Does.StartWith("Next"));
+        }
+
+        [Test] public void SoloTitleCardDoesNotMentionTheLobby()
+        {
+            var card = StoryScenes.Intro.Last();
+            Assert.That(card.CaptionFor(false), Does.Contain("lobby"));
+            Assert.That(card.CaptionFor(true), Does.Not.Contain("lobby"));
+            Assert.That(StoryScenes.WithRoundSeconds(card.CaptionFor(true), 200), Does.Contain("200-second"));
+            Assert.That(StoryScenes.Intro.Take(3).All(f => f.CaptionFor(true) == f.Caption), Is.True, "story frames read the same in solo");
         }
     }
 }

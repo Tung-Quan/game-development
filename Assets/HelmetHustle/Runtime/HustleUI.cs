@@ -175,7 +175,8 @@ namespace HelmetHustle
         public bool StoryOpen => storyFrame >= 0;
 
         // Solo Practice starts its round on its own; HustleConnection waits for this until the intro has been seen.
-        public bool HoldsAutoStart => StoryOpen || !introPlayed;
+        // Without a UI root the intro can never play, so it must not hold the round.
+        public bool HoldsAutoStart => root != null && (StoryOpen || !introPlayed);
 
         void OnEnable()
         {
@@ -594,12 +595,13 @@ namespace HelmetHustle
             storyFrame = index;
             var frame = frames[index];
             var roundSeconds = HustleMatch.Instance != null && HustleMatch.Instance.config != null ? HustleMatch.Instance.config.roundSeconds : 200f;
-            SetText(storyCaption, StoryScenes.WithRoundSeconds(frame.Caption, roundSeconds));
+            var solo = HustleConnection.Instance != null && HustleConnection.Instance.Solo;
+            SetText(storyCaption, StoryScenes.WithRoundSeconds(frame.CaptionFor(solo), roundSeconds));
             SetText(storySpeaker, frame.Speaker.ToUpperInvariant());
             SetText(storyLine, "“" + StoryScenes.WithRoundSeconds(frame.Line, roundSeconds) + "”");
             SetText(storyGloss, StoryScenes.WithRoundSeconds(frame.Gloss, roundSeconds));
             SetText(storyProgress, StoryScenes.ProgressText(index, frames.Length));
-            if (storyNext != null) storyNext.text = StoryScenes.NextButtonText(index, frames.Length);
+            if (storyNext != null) storyNext.text = StoryScenes.NextButtonText(index, frames.Length, solo);
             Show(storyImage, !frame.IsTitleCard);
             Show(storyTitleCard, frame.IsTitleCard);
             if (storyImage != null && !frame.IsTitleCard)
@@ -625,17 +627,21 @@ namespace HelmetHustle
         void UpdateTip(HustleMatch match, HustlePlayer player, GuardAlert alert, int[] required, PrivateState state)
         {
             var now = Time.unscaledTime;
+            var briefingDone = briefedRound == match.RoundNumber.Value && now - briefingStart >= BriefingSeconds;
+            // A tip still running when the last round ended must not cover the new round's briefing.
+            if (!briefingDone) tipUntil = 0;
             if (now >= tipUntil)
             {
                 var situation = new FirstTimePrompts.Situation
                 {
                     Round = match.RoundNumber.Value,
-                    BriefingDone = briefedRound == match.RoundNumber.Value && now - briefingStart >= BriefingSeconds,
+                    BriefingDone = briefingDone,
                     LookingAt = player != null ? player.LookingAt : FirstTimePrompts.Target.None,
                     CarriedItems = state.items.Length,
                     QueuePosition = state.queuePosition,
                     Alert = alert,
                     AnySlotFull = AnySlotFull(required, state.deposited),
+                    HasRivals = match.PlayerCount.Value > 1,
                 };
                 var tip = FirstTimePrompts.Next(situation, shownTips);
                 if (tip.HasValue)

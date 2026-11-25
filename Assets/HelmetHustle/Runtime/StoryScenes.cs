@@ -12,15 +12,22 @@ namespace HelmetHustle
             // Resources/Story/<Image>.png; empty for the title card, which is text only.
             public readonly string Image;
             public readonly string Caption;
+            // Replaces Caption in Solo Practice, which has no lobby; null when the caption is the same.
+            public readonly string SoloCaption;
             public readonly string Speaker;
             // The spoken line in Vietnamese, with an English gloss under it.
             public readonly string Line;
             public readonly string Gloss;
 
             public Frame(string image, string caption, string speaker, string line, string gloss)
+                : this(image, caption, null, speaker, line, gloss) { }
+
+            public Frame(string image, string caption, string soloCaption, string speaker, string line, string gloss)
             {
-                Image = image; Caption = caption; Speaker = speaker; Line = line; Gloss = gloss;
+                Image = image; Caption = caption; SoloCaption = soloCaption; Speaker = speaker; Line = line; Gloss = gloss;
             }
+
+            public string CaptionFor(bool solo) => solo && SoloCaption != null ? SoloCaption : Caption;
 
             public bool IsTitleCard => string.IsNullOrEmpty(Image);
         }
@@ -44,6 +51,7 @@ namespace HelmetHustle
                 "Hai mươi năm giữ xe, chưa đứa nào trộm được của chú!",
                 "Twenty years guarding this lot, and nobody has ever stolen from me!"),
             new Frame("", "Ready up in the lobby. The {0}-second clock starts when the round does.",
+                "Solo Practice. The {0}-second clock starts as soon as you close this.",
                 "Đại Ca",
                 "{0} giây thôi đó. Đồ còn trong balo là không tính!",
                 "{0} seconds. Anything still in your backpack doesn't count!"),
@@ -55,6 +63,8 @@ namespace HelmetHustle
 
         public static string ProgressText(int frame, int count) => count <= 0 ? "" : $"{frame + 1} / {count}";
 
-        public static string NextButtonText(int frame, int count) => frame >= count - 1 ? "To the lobby" : "Next  (Space)";
+        // Solo Practice has no lobby: closing the intro starts the round.
+        public static string NextButtonText(int frame, int count, bool solo = false) =>
+            frame < count - 1 ? "Next  (Space)" : solo ? "Start the round" : "To the lobby";
     }
 }

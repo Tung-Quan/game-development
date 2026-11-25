@@ -64,8 +64,23 @@ namespace HelmetHustle.Editor
             }
             // Hiding the station labels marks the scene modified although nothing changed, so reload the saved scenes
             // the user had open (or the saved CampusLevel1 when nothing was open, as in batch mode).
-            if (previous.Length > 0 && previous.Any(s => !string.IsNullOrEmpty(s.path))) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            var saved = SavedScenes(previous);
+            if (saved.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(saved);
             else EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+
+        // The previous setup without untitled scenes, which cannot be reopened, and with a loaded scene active
+        // (RestoreSceneManagerSetup needs one). Empty when nothing saved and loaded was open.
+        static SceneSetup[] SavedScenes(SceneSetup[] setup)
+        {
+            var saved = setup.Where(s => !string.IsNullOrEmpty(s.path)).ToArray();
+            if (!saved.Any(s => s.isLoaded)) return Array.Empty<SceneSetup>();
+            if (!saved.Any(s => s.isActive && s.isLoaded))
+            {
+                foreach (var s in saved) s.isActive = false;
+                saved.First(s => s.isLoaded).isActive = true;
+            }
+            return saved;
         }
 
         static void Render(Shot shot, string path)
