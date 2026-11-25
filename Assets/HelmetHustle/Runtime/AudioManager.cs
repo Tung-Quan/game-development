@@ -118,19 +118,20 @@ namespace HelmetHustle
         {
             if (id == currentMusic) return;
             AudioClip clip = null;
-            if (id != null && !TryResolve(id, out _, out clip)) return;
+            SoundLibrary.Sound sound = null;
+            if (id != null && !TryResolve(id, out sound, out clip)) return;
             currentMusic = id;
             if (fade != null) StopCoroutine(fade);
-            fade = StartCoroutine(CrossFade(clip, MusicVolume(id)));
+            fade = StartCoroutine(CrossFade(clip, MusicVolume(id), sound?.loop ?? true));
         }
 
-        IEnumerator CrossFade(AudioClip clip, float target)
+        IEnumerator CrossFade(AudioClip clip, float target, bool loop)
         {
             var from = music[activeMusic];
             activeMusic = 1 - activeMusic;
             var to = music[activeMusic];
             var start = from.volume;
-            to.clip = clip; to.volume = 0f;
+            to.clip = clip; to.volume = 0f; to.loop = loop;
             if (clip != null) to.Play();
             for (float t = 0; t < musicFadeSeconds; t += Time.unscaledDeltaTime)
             {
