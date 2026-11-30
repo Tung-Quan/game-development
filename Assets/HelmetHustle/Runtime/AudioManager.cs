@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -56,6 +57,8 @@ namespace HelmetHustle
             return source;
         }
 
+        public static event Action<string> Played;
+
         // 2D sound: UI, notifications, stingers, sounds of the local player.
         public static void Play(string id) { if (TryInstance(out var audio)) audio.PlayAt(id, null); }
 
@@ -103,13 +106,14 @@ namespace HelmetHustle
         {
             if (!TryResolve(id, out var sound, out var clip)) return;
             var gain = sound.volume * volume[(int)Channel.Sfx];
-            if (position == null) { ui.PlayOneShot(clip, gain); return; }
+            if (position == null) { ui.PlayOneShot(clip, gain); Played?.Invoke(id); return; }
             var source = voices[nextVoice]; nextVoice = (nextVoice + 1) % voices.Length;
             source.transform.position = position.Value;
             source.maxDistance = sound.maxDistance;
-            source.pitch = 1f + Random.Range(-sound.pitchJitter, sound.pitchJitter);
+            source.pitch = 1f + UnityEngine.Random.Range(-sound.pitchJitter, sound.pitchJitter);
             source.clip = clip; source.volume = gain;
             source.Play();
+            Played?.Invoke(id);
         }
 
         float MusicVolume(string id) => id != null && library != null && library.TryGet(id, out var sound) ? sound.volume * volume[(int)Channel.Music] : 0f;
