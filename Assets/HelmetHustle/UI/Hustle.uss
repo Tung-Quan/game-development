@@ -27,7 +27,7 @@
 
 /* The runtime theme gives every element 18 px text and 2 px letter spacing; reset both here. */
 .screen, .screen * { font-size: 16px; letter-spacing: 0; }
-.screen { flex-grow: 1; color: var(--ink); }
+.screen { flex-grow: 1; color: var(--ink); -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/BeVietnamPro-Regular-UI.asset"); }
 .hidden { display: none; }
 .spacer { flex-grow: 1; }
 .row { flex-direction: row; align-items: center; }
@@ -35,7 +35,7 @@
 /* ---------- Windows (menus, popups, results) ---------- */
 .overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(30, 34, 41, 0.62); }
 .window { background-color: var(--page); border-width: 2px; border-color: var(--line); border-radius: 6px; overflow: hidden; max-width: 96%; max-height: 96%; }
-.window-header { background-color: var(--header); color: #FFFFFF; font-size: 18px; -unity-font-style: bold; padding: 10px 18px; margin: 0; }
+.window-header { background-color: var(--header); color: #FFFFFF; font-size: 18px; -unity-font-style: normal; padding: 10px 18px; margin: 0; -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/PaytoneOne-UI.asset"); }
 .window-body { padding: 18px 24px 20px 24px; }
 .window-footer { flex-direction: row; justify-content: space-between; padding: 0 16px 10px 16px; }
 .footer-text { font-size: 12px; color: var(--muted); }
@@ -47,9 +47,9 @@
 .victory-window { width: 860px; }
 .settings-window { width: 600px; }
 
-.game-title { font-size: 40px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--ink); }
+.game-title { font-size: 40px; -unity-font-style: normal; -unity-text-align: middle-center; color: var(--ink); -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/PaytoneOne-UI.asset"); }
 .game-subtitle { font-size: 16px; color: var(--muted); -unity-text-align: middle-center; margin-bottom: 14px; }
-.screen-heading { font-size: 28px; -unity-font-style: bold; color: var(--ink); margin-bottom: 8px; }
+.screen-heading { font-size: 28px; -unity-font-style: normal; color: var(--ink); margin-bottom: 8px; -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/PaytoneOne-UI.asset"); }
 .eyebrow { font-size: 13px; -unity-font-style: bold; color: var(--muted); letter-spacing: 1px; margin-bottom: 6px; }
 .eyebrow--alert { color: var(--red); }
 .caption { font-size: 13px; color: var(--muted); white-space: normal; }

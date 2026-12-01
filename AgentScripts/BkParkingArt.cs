@@ -103,11 +103,9 @@ public static class BkParkingArt
     }
     static void MakeFont()
     {
-        string target=ArtPath+"/Fonts/Arial.ttf";
-        if(!File.Exists(target)){File.Copy("C:/Windows/Fonts/arial.ttf",target);AssetDatabase.ImportAsset(target,ImportAssetOptions.ForceSynchronousImport);}
-        font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArtPath+"/Fonts/BK Vietnamese.asset");
-        if(font==null){font=TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>(target),64,6,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024,AtlasPopulationMode.Dynamic,true);font.name="BK Vietnamese";AssetDatabase.CreateAsset(font,ArtPath+"/Fonts/BK Vietnamese.asset");AssetDatabase.AddObjectToAsset(font.material,font);foreach(var tex in font.atlasTextures)if(tex!=null&&!AssetDatabase.Contains(tex))AssetDatabase.AddObjectToAsset(tex,font);}
-        font.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 /→←–.-:|ĐđẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặĂăÂâÊêÔôƠơƯưÀàÁáÃãÈèÉéẺẻẼẽẸẹẾếỀềỂểỄễỆệÌìÍíỈỉĨĩỊịÒòÓóỎỏÕõỌọỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợÙùÚúỦủŨũỤụỨứỪừỬửỮữỰựỲỳÝýỶỷỸỹỴỵ",out string missing);
+        font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/HelmetHustle/Fonts/BKSignage-SDF.asset");
+        if(font==null){font=TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>("Assets/HelmetHustle/Fonts/BeVietnamPro-Bold.ttf"),64,6,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024,AtlasPopulationMode.Dynamic,true);font.name="BK Signage";AssetDatabase.CreateAsset(font,"Assets/HelmetHustle/Fonts/BKSignage-SDF.asset");AssetDatabase.AddObjectToAsset(font.material,font);foreach(var tex in font.atlasTextures)if(tex!=null&&!AssetDatabase.Contains(tex))AssetDatabase.AddObjectToAsset(tex,font);}
+        font.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 /–.-:|ĐđẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặĂăÂâÊêÔôƠơƯưÀàÁáÃãÈèÉéẺẻẼẽẸẹẾếỀềỂểỄễỆệÌìÍíỈỉĨĩỊịÒòÓóỎỏÕõỌọỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợÙùÚúỦủŨũỤụỨứỪừỬửỮữỰựỲỳÝýỶỷỸỹỴỵ",out string missing);
     }
     static Transform Group(string name, Transform parent=null, Vector3 position=default(Vector3))
     {var go=new GameObject(name);go.transform.SetParent(parent==null?art:parent,false);go.transform.localPosition=position;return go.transform;}

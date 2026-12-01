@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 37353b1ab929dea489f9e40dbbaf92da
+guid: 6a48bc7fc9d76421ea4228b992f4ac48
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Arial
+  - Paytone One
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
