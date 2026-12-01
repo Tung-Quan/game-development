@@ -8,6 +8,7 @@ namespace HelmetHustle
         public int id;
         public int revision;
         public int revealedKind;
+        public int tier;
         public bool available;
         public bool opened;
 
@@ -16,11 +17,12 @@ namespace HelmetHustle
             serializer.SerializeValue(ref id);
             serializer.SerializeValue(ref revision);
             serializer.SerializeValue(ref revealedKind);
+            serializer.SerializeValue(ref tier);
             serializer.SerializeValue(ref available);
             serializer.SerializeValue(ref opened);
         }
 
-        public bool Equals(WorldSlot other) => id == other.id && revision == other.revision && revealedKind == other.revealedKind && available == other.available && opened == other.opened;
+        public bool Equals(WorldSlot other) => id == other.id && revision == other.revision && revealedKind == other.revealedKind && tier == other.tier && available == other.available && opened == other.opened;
     }
 
     [Serializable] public sealed class LootEntry
