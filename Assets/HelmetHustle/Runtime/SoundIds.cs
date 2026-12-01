@@ -27,7 +27,6 @@ namespace HelmetHustle
         public const string QueueJoined = "queue_join";
         public const string DepositSuccess = "deposit_success";
         public const string DepositReplace = "deposit_replace";
-        public const string DepositReject = "deposit_reject";
 
         // Round
         public const string CountdownTick = "countdown_tick";

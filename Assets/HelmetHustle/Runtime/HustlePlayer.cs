@@ -28,6 +28,17 @@ namespace HelmetHustle
         CrewRig rig;
         CrewAnimationState reaction;
         double reactionUntil;
+        // What the crosshair is on, for the first-time prompts (HustleUI). Read-only view of the targeting below.
+        // Empty while the player cannot act (modal, caught, between rounds), when the targeting below is not refreshed.
+        public FirstTimePrompts.Target LookingAt => string.IsNullOrEmpty(Prompt) ? FirstTimePrompts.Target.None
+            : victim != null ? FirstTimePrompts.Target.Rival
+            : target == null ? FirstTimePrompts.Target.None
+            : target.interaction == InteractionKind.Trunk ? FirstTimePrompts.Target.Trunk
+            : target.interaction == InteractionKind.Raincoat ? FirstTimePrompts.Target.Raincoat
+            : target.interaction == InteractionKind.Mirror ? FirstTimePrompts.Target.Mirror
+            : target.interaction == InteractionKind.Shop ? FirstTimePrompts.Target.Shop
+            : target.interaction == InteractionKind.Deposit ? FirstTimePrompts.Target.Deposit
+            : FirstTimePrompts.Target.None;
         CorePlayerManager core;
         CampusInteractable target;
         HustlePlayer victim;

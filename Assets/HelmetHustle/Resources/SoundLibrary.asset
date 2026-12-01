@@ -31,3 +31,263 @@ MonoBehaviour:
     volume: 0.85
     pitchJitter: 0
     maxDistance: 15
+  - id: footstep_dry
+    clips:
+    - {fileID: 8300000, guid: c593662ecd8134bb0a2fc72243930ba0, type: 3}
+    - {fileID: 8300000, guid: 42cdaf5877e654df9af134cf80f7041b, type: 3}
+    - {fileID: 8300000, guid: ce4206bb4caf94775859773025c2a438, type: 3}
+    - {fileID: 8300000, guid: 4a89a3c15d1444f15a507b97531c60e6, type: 3}
+    - {fileID: 8300000, guid: 872426e7c333d4bb2b1c2493cb028d8e, type: 3}
+    volume: 0.5
+    pitchJitter: 0.08
+    maxDistance: 18
+    loop: 1
+  - id: footstep_wet
+    clips:
+    - {fileID: 8300000, guid: c08a57abbbe904422bd9f7ff63e38076, type: 3}
+    - {fileID: 8300000, guid: 002540b7101cc49c886589467a521525, type: 3}
+    - {fileID: 8300000, guid: 024744fd80a4c414583baa21f178c9b4, type: 3}
+    - {fileID: 8300000, guid: ec462bf17f1f6468f9cb7693e1076b9d, type: 3}
+    volume: 0.5
+    pitchJitter: 0.08
+    maxDistance: 18
+    loop: 1
+  - id: slip
+    clips:
+    - {fileID: 8300000, guid: 42e45c019f5bc4d30a18731283c59e9a, type: 3}
+    - {fileID: 8300000, guid: 5dfc46302a8f644b5b1c96b203811655, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    maxDistance: 20
+    loop: 1
+  - id: breath_heavy
+    clips:
+    - {fileID: 8300000, guid: 6619b16afe15f49ff93c4bdffff499e0, type: 3}
+    volume: 0.7
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: lockpick_click
+    clips:
+    - {fileID: 8300000, guid: 0a72c59c0b99e4d48883d4b7c37faa5c, type: 3}
+    - {fileID: 8300000, guid: 05840026cc8c4486d98ee869b4c96805, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    maxDistance: 20
+    loop: 1
+  - id: trunk_open
+    clips:
+    - {fileID: 8300000, guid: f75268d237a7a4be1abda27ffdb385da, type: 3}
+    - {fileID: 8300000, guid: bd3a6176cd1d849279242f64f99bc7f7, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: trunk_close
+    clips:
+    - {fileID: 8300000, guid: 48bb5be5800e9493aa11d93f65acebb8, type: 3}
+    - {fileID: 8300000, guid: 6750a275bf00c493eaac88c6faaf3f03, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: wrench_ratchet
+    clips:
+    - {fileID: 8300000, guid: ec615a1c77989493b94f7658244e633f, type: 3}
+    - {fileID: 8300000, guid: b6ff5ae28e1f84521ab4cacd89c2f312, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    maxDistance: 20
+    loop: 1
+  - id: cloth_rustle
+    clips:
+    - {fileID: 8300000, guid: 4492d509e46c74e5f9b4586d46fd54c3, type: 3}
+    - {fileID: 8300000, guid: 0f176e94e7c0f41fd825a3fa1af36a75, type: 3}
+    - {fileID: 8300000, guid: 2b7dc9fc5f14143b09e2505638abd176, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    maxDistance: 20
+    loop: 1
+  - id: interact_cancel
+    clips:
+    - {fileID: 8300000, guid: 9b9d32c930ad148859fad43eea0b0a33, type: 3}
+    - {fileID: 8300000, guid: 2c1302be771a5453aaf596fbba8ee573, type: 3}
+    volume: 0.8
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: impact_clang
+    clips:
+    - {fileID: 8300000, guid: cf5da544742214bf9a205baf88b19b55, type: 3}
+    - {fileID: 8300000, guid: beefdd2262bac4299bc343902f0d9074, type: 3}
+    - {fileID: 8300000, guid: 0cfc2ebdbccf747659c757dc16bc0b93, type: 3}
+    volume: 1
+    pitchJitter: 0.03
+    maxDistance: 30
+    loop: 1
+  - id: bike_alarm
+    clips:
+    - {fileID: 8300000, guid: 392ee467efde5492b8a7f18aabd2ec3d, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 45
+    loop: 1
+  - id: theft_loss
+    clips:
+    - {fileID: 8300000, guid: c5f1d802f2c5a494cbcfc6de2dbea49f, type: 3}
+    - {fileID: 8300000, guid: cd27f512ed3bd4c47bc76b2bb9115879, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: ui_click
+    clips:
+    - {fileID: 8300000, guid: fd8367f6cf70b43c7a9d9b40d27584be, type: 3}
+    - {fileID: 8300000, guid: 35b17f605e3a94d3a86624526d78f158, type: 3}
+    - {fileID: 8300000, guid: 5682d221d936c4eb6b49b61c1ce2d4b4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: shop_buy
+    clips:
+    - {fileID: 8300000, guid: 24084750a330c422699ff9f7c74b24d8, type: 3}
+    - {fileID: 8300000, guid: 11684980209b34c94b250be6bca173a0, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: queue_join
+    clips:
+    - {fileID: 8300000, guid: 838d3642f35d7415abfa2ee7fca0372c, type: 3}
+    volume: 0.8
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: deposit_success
+    clips:
+    - {fileID: 8300000, guid: 818ea613d5a6448699f04a0b7063400b, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: deposit_replace
+    clips:
+    - {fileID: 8300000, guid: bb7c8b0097135442cb26bdc6a61f650d, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: countdown_tick
+    clips:
+    - {fileID: 8300000, guid: 1032e84bdacaa48ad9a7484062a26ea5, type: 3}
+    volume: 0.7
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: countdown_beep
+    clips:
+    - {fileID: 8300000, guid: 9eb386762666548c1a554ef7f2bb082e, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: round_start
+    clips:
+    - {fileID: 8300000, guid: ca0e4c77eee9c492386b00dbef27458d, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: round_end
+    clips:
+    - {fileID: 8300000, guid: 0a36e2d6009ca498487185d407bbd49c, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: capture_whistle
+    clips:
+    - {fileID: 8300000, guid: 422e09cafba164ce4b60a1a8a2892b06, type: 3}
+    volume: 1
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: guard_door
+    clips:
+    - {fileID: 8300000, guid: 53de6c08cef6c4b839d76ae5a9721dda, type: 3}
+    - {fileID: 8300000, guid: 87bad41955efa483eb971af831483c31, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+    maxDistance: 20
+    loop: 1
+  - id: ambience_sunny
+    clips:
+    - {fileID: 8300000, guid: c36118bf0ad114b97ba3d3d130a20c61, type: 3}
+    volume: 0.45
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: ambience_rainy
+    clips:
+    - {fileID: 8300000, guid: 01e01bbe59a794da8a14ba0f3ea6142d, type: 3}
+    volume: 0.45
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_menu
+    clips:
+    - {fileID: 8300000, guid: 7fbf909694c5b410d9f108b14b442fa9, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_briefing
+    clips:
+    - {fileID: 8300000, guid: 7fbf909694c5b410d9f108b14b442fa9, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_round_sunny
+    clips:
+    - {fileID: 8300000, guid: 5debf894fb50d400e86442474d6d1442, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_round_rainy
+    clips:
+    - {fileID: 8300000, guid: ef3fe661d483649e0945a8e1a704fe78, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_chase
+    clips:
+    - {fileID: 8300000, guid: dd2420f0fcbe54357a705e5b355621a8, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: sting_round_win
+    clips:
+    - {fileID: 8300000, guid: d8aabb824e28742b99f202b8d8ba732d, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: sting_round_lose
+    clips:
+    - {fileID: 8300000, guid: e5f8a5eb950954adc85457ca0dfc9f87, type: 3}
+    volume: 0.9
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 1
+  - id: music_match_victory
+    clips:
+    - {fileID: 8300000, guid: 36afaddc392a149f6892d802507a683e, type: 3}
+    volume: 0.55
+    pitchJitter: 0
+    maxDistance: 20
+    loop: 0

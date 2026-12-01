@@ -17,6 +17,7 @@ namespace HelmetHustle
             [Range(0, 1)] public float volume = 1f;
             [Range(0, .5f)] public float pitchJitter;
             [Min(1)] public float maxDistance = 20f;
+            [Tooltip("Music only: off plays the track once.")] public bool loop = true;
         }
 
         public Sound[] sounds = Array.Empty<Sound>();

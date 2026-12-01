@@ -64,7 +64,7 @@ namespace HelmetHustle
                 CancelActorActions(actor);
                 player.SetServerSprint(false);
                 player.SetCapturedUntil(Now + config.slipSeconds);
-                EmitSound(position, config.loudHearingRange, true);
+                EmitSound(position, config.loudHearingRange, true, WorldSound.Slip);
                 Feedback(actor, dropped >= 0 ? "You slipped and dropped a bag item!" : "You slipped. Keep your footing!");
                 Publish();
                 break;

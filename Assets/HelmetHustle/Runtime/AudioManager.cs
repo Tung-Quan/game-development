@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -57,6 +58,8 @@ namespace HelmetHustle
             source.playOnAwake = false; source.spatialBlend = spatialBlend; source.rolloffMode = AudioRolloffMode.Linear;
             return source;
         }
+
+        public static event Action<string> Played;
 
         // 2D sound: UI, notifications, stingers, sounds of the local player.
         public static void Play(string id) { if (TryInstance(out var audio)) audio.PlayAt(id, null); }
@@ -121,9 +124,9 @@ namespace HelmetHustle
         {
             if (!TryResolve(id, out var sound, out var clip)) return;
             var gain = sound.volume * volume[(int)Channel.Sfx];
-            if (position == null) { ui.PlayOneShot(clip, gain); return; }
+            if (position == null) { ui.PlayOneShot(clip, gain); Played?.Invoke(id); return; }
             var source = voices[nextVoice]; nextVoice = (nextVoice + 1) % voices.Length;
-            PlaySpatial(source, sound, clip, position.Value, gain);
+            PlaySpatial(id, source, sound, clip, position.Value, gain);
         }
 
         void PlayGuardVoice(string id, Vector3 position, int priority)
@@ -140,17 +143,18 @@ namespace HelmetHustle
             // One dialogue source per client. A warning or capture can interrupt a less urgent line.
             guardVoice.Stop();
             guardVoicePriority = priority;
-            PlaySpatial(guardVoice, sound, clip, position, sound.volume * volume[(int)Channel.Sfx]);
+            PlaySpatial(id, guardVoice, sound, clip, position, sound.volume * volume[(int)Channel.Sfx]);
         }
 
-        static void PlaySpatial(AudioSource source, SoundLibrary.Sound sound, AudioClip clip, Vector3 position, float gain)
+        static void PlaySpatial(string id, AudioSource source, SoundLibrary.Sound sound, AudioClip clip, Vector3 position, float gain)
         {
             source.transform.position = position;
             source.maxDistance = sound.maxDistance;
-            source.pitch = 1f + Random.Range(-sound.pitchJitter, sound.pitchJitter);
+            source.pitch = 1f + UnityEngine.Random.Range(-sound.pitchJitter, sound.pitchJitter);
             source.clip = clip;
             source.volume = gain;
             source.Play();
+            Played?.Invoke(id);
         }
 
         float MusicVolume(string id) => id != null && library != null && library.TryGet(id, out var sound) ? sound.volume * volume[(int)Channel.Music] : 0f;
@@ -159,19 +163,20 @@ namespace HelmetHustle
         {
             if (id == currentMusic) return;
             AudioClip clip = null;
-            if (id != null && !TryResolve(id, out _, out clip)) return;
+            SoundLibrary.Sound sound = null;
+            if (id != null && !TryResolve(id, out sound, out clip)) return;
             currentMusic = id;
             if (fade != null) StopCoroutine(fade);
-            fade = StartCoroutine(CrossFade(clip, MusicVolume(id)));
+            fade = StartCoroutine(CrossFade(clip, MusicVolume(id), sound?.loop ?? true));
         }
 
-        IEnumerator CrossFade(AudioClip clip, float target)
+        IEnumerator CrossFade(AudioClip clip, float target, bool loop)
         {
             var from = music[activeMusic];
             activeMusic = 1 - activeMusic;
             var to = music[activeMusic];
             var start = from.volume;
-            to.clip = clip; to.volume = 0f;
+            to.clip = clip; to.volume = 0f; to.loop = loop;
             if (clip != null) to.Play();
             for (float t = 0; t < musicFadeSeconds; t += Time.unscaledDeltaTime)
             {

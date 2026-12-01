@@ -62,11 +62,12 @@ namespace HelmetHustle
                 if (guard != null) guard.PrepareRound(this);
         }
 
-        public void EmitSound(Vector3 position, float range, bool loud)
+        public void EmitSound(Vector3 position, float range, bool loud, WorldSound sound)
         {
             if (!IsServer) return;
             foreach (var guard in GetGuards())
                 if (guard != null) guard.Hear(position, range, loud);
+            WorldSoundRpc(sound, position);
         }
     }
 }
