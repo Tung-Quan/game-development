@@ -23,7 +23,12 @@ namespace HelmetHustle
         public static class Names
         {
             public const string Hud = "hud", Menu = "menuPanel", Lobby = "lobbyPanel", Character = "characterPanel", Mission = "missionPanel",
-                Shop = "shopPanel", Settings = "settingsPanel", Results = "resultsPanel", Victory = "victoryPanel", Briefing = "briefingPanel";
+                Shop = "shopPanel", Settings = "settingsPanel", Results = "resultsPanel", Victory = "victoryPanel", Briefing = "briefingPanel",
+                Story = "storyPanel", Tip = "tipPanel";
+
+            public const string StoryImage = "storyImage", StoryTitleCard = "storyTitleCard", StoryCaption = "storyCaption", StorySpeaker = "storySpeaker",
+                StoryLine = "storyLine", StoryGloss = "storyGloss", StoryProgress = "storyProgress", StorySkip = "storySkipButton",
+                StoryNext = "storyNextButton", TipText = "tipText";
 
             public const string PlayerName = "playerName", HostPvp = "onlineHostButton", JoinPvp = "joinPvpButton", JoinRow = "joinRow",
                 RoomCode = "roomCode", JoinCode = "onlineJoinButton", Solo = "soloButton", OpenSettings = "settingsButton", Quit = "quitButton",
@@ -63,15 +68,16 @@ namespace HelmetHustle
             public static readonly IReadOnlyDictionary<string, Type> Types = Map(
                 (typeof(VisualElement), new[] { Hud, Menu, Lobby, Character, Mission, Shop, Settings, Results, Victory, Briefing, JoinRow, LobbyPlayers,
                     RunnerCard, TechnicianCard, CarrierCard, ItemListRows, EventBanner, GuardEye, ChaseVignette, DepositPanel, BackpackSlots,
-                    MissionItemRows, ResultsRows, Podium }),
+                    MissionItemRows, ResultsRows, Podium, Story, Tip, StoryImage, StoryTitleCard }),
                 (typeof(Button), new[] { HostPvp, JoinPvp, JoinCode, Solo, OpenSettings, Quit, LanHost, LanJoin, ResetConnection, ChooseCharacter, Ready,
-                    StartMatch, ConfirmCharacter, BackCharacter, CloseMission, BuyTools, CloseShop, Resume, SettingsLeave, NextRound }),
+                    StartMatch, ConfirmCharacter, BackCharacter, CloseMission, BuyTools, CloseShop, Resume, SettingsLeave, NextRound, StorySkip, StoryNext }),
                 (typeof(Label), new[] { MenuStatus, Version, LobbyRoomCode, LobbyRoomHint, LobbyPlayerCount, LobbyRole, LobbyCaption, RoomStatus,
                     RunnerStats, TechnicianStats, CarrierStats, RunnerFlavour, TechnicianFlavour, CarrierFlavour, Timer, RoundInfo, CompletionTime,
                     CashValue, ToolsValue, EventText, GuardEyeText, DepositQueue, DepositProtected, DepositWarning, Prompt, StaminaText, CarriedValue,
                     SecuredValue, BriefingTitle, BriefingLine, BriefingItems, BriefingCash, BriefingWeather, BriefingCountdown, MissionCompletion,
                     MissionBackpack, MissionValues, ShopSummary, SettingsEyebrow, ResultsHeading, MatchScore, ResultsDaiCa, RewardStatus,
-                    VictoryHeading, VictoryTitle, VictoryWinner, VictorySubtitle, VictoryDaiCa }),
+                    VictoryHeading, VictoryTitle, VictoryWinner, VictorySubtitle, VictoryDaiCa,
+                    StoryCaption, StorySpeaker, StoryLine, StoryGloss, StoryProgress, TipText }),
                 (typeof(TextField), new[] { PlayerName, RoomCode, LanAddress }),
                 (typeof(IntegerField), new[] { LockpickCount, WrenchCount }),
                 (typeof(ProgressBar), new[] { TheftProgress, CollectionProgress, Stamina }),
@@ -125,6 +131,9 @@ namespace HelmetHustle
         VisualElement hud, menu, lobby, character, mission, shop, settings, results, victory, briefing;
         VisualElement joinRow, lobbyPlayers, itemListRows, missionItemRows, backpackSlots, resultsRows, podium;
         VisualElement eventBanner, guardEye, chaseVignette, depositPanel;
+        VisualElement story, storyImage, storyTitleCard, tipPanel;
+        Label storyCaption, storySpeaker, storyLine, storyGloss, storyProgress, tipText;
+        Button storyNext;
         VisualElement[] characterCards;
         Label[] characterStats, characterFlavours;
         Label menuStatus, lobbyRoomCode, lobbyRoomHint, lobbyPlayerCount, lobbyRole, lobbyCaption, roomStatus;
@@ -154,8 +163,20 @@ namespace HelmetHustle
         ResultTable resultsTable;
         bool resultsBuilt;
         CampusGuard[] guards = Array.Empty<CampusGuard>();
+        // Đại Ca's intro: the frame on screen, or -1. Played once per match (reset when the connection ends).
+        int storyFrame = -1;
+        bool introPlayed;
+        // First-time prompts already shown in this match, and the one on screen.
+        readonly HashSet<FirstTimePrompts.Tip> shownTips = new HashSet<FirstTimePrompts.Tip>();
+        float tipUntil;
 
-        public bool ModalOpen => missionOpen || settingsOpen || shopOpen || HustleMatch.Instance == null || HustleMatch.Instance.Phase.Value != RoundPhase.Playing;
+        public bool ModalOpen => missionOpen || settingsOpen || shopOpen || StoryOpen || HustleMatch.Instance == null || HustleMatch.Instance.Phase.Value != RoundPhase.Playing;
+
+        public bool StoryOpen => storyFrame >= 0;
+
+        // Solo Practice starts its round on its own; HustleConnection waits for this until the intro has been seen.
+        // Without a UI root the intro can never play, so it must not hold the round.
+        public bool HoldsAutoStart => root != null && (StoryOpen || !introPlayed);
 
         void OnEnable()
         {
@@ -182,6 +203,10 @@ namespace HelmetHustle
             character = Find<VisualElement>(Names.Character); mission = Find<VisualElement>(Names.Mission); shop = Find<VisualElement>(Names.Shop);
             settings = Find<VisualElement>(Names.Settings); results = Find<VisualElement>(Names.Results); victory = Find<VisualElement>(Names.Victory);
             briefing = Find<VisualElement>(Names.Briefing);
+            story = Find<VisualElement>(Names.Story); storyImage = Find<VisualElement>(Names.StoryImage); storyTitleCard = Find<VisualElement>(Names.StoryTitleCard);
+            storyCaption = Find<Label>(Names.StoryCaption); storySpeaker = Find<Label>(Names.StorySpeaker); storyLine = Find<Label>(Names.StoryLine);
+            storyGloss = Find<Label>(Names.StoryGloss); storyProgress = Find<Label>(Names.StoryProgress); storyNext = Find<Button>(Names.StoryNext);
+            tipPanel = Find<VisualElement>(Names.Tip); tipText = Find<Label>(Names.TipText);
 
             nameInput = Find<TextField>(Names.PlayerName); codeInput = Find<TextField>(Names.RoomCode); addressInput = Find<TextField>(Names.LanAddress);
             joinRow = Find<VisualElement>(Names.JoinRow); menuStatus = Find<Label>(Names.MenuStatus); resetConnection = Find<Button>(Names.ResetConnection);
@@ -248,6 +273,10 @@ namespace HelmetHustle
             OnClick(Names.BuyTools, BuyTools);
             OnClick(Names.CloseShop, () => shopOpen = false);
             OnClick(Names.Resume, () => SetSettingsOpen(false));
+            OnClick(Names.StoryNext, AdvanceStory);
+            OnClick(Names.StorySkip, EndStory);
+            // Space and Enter advance the story from Update; a focused button would also take them and skip a frame.
+            foreach (var name in new[] { Names.StoryNext, Names.StorySkip }) { var button = Find<Button>(name); if (button != null) button.focusable = false; }
             for (var i = 0; i < characterCards.Length; i++)
             {
                 var index = i;
@@ -370,6 +399,7 @@ namespace HelmetHustle
         // Esc: closes a popup first, then leaves Character Selection, otherwise opens or closes Settings.
         public void TogglePause()
         {
+            if (StoryOpen && !settingsOpen) { EndStory(); return; }
             if (shopOpen || missionOpen) { shopOpen = false; missionOpen = false; return; }
             if (characterOpen && !settingsOpen) { characterOpen = false; return; }
             SetSettingsOpen(!settingsOpen);
@@ -460,13 +490,15 @@ namespace HelmetHustle
             if (HustlePlayer.Local == null && keyboard != null && keyboard.escapeKey.wasPressedThisFrame) TogglePause();
             if (phase != RoundPhase.Playing) { missionOpen = false; shopOpen = false; }
             if (!connected || phase != RoundPhase.Waiting) characterOpen = false;
+            UpdateStory(connected, spawned, phase, match, keyboard);
             // Every frame, so the Results panel never shows the previous round's table when the phase flips.
             if (spawned) TrackResults(match);
             var finished = phase == RoundPhase.Results && (resultsTable != null ? resultsTable.matchFinished : match.MatchFinished.Value);
 
             Show(menu, !connected);
-            Show(lobby, connected && phase == RoundPhase.Waiting && !characterOpen);
-            Show(character, connected && phase == RoundPhase.Waiting && characterOpen);
+            Show(story, StoryOpen);
+            Show(lobby, connected && phase == RoundPhase.Waiting && !characterOpen && !StoryOpen);
+            Show(character, connected && phase == RoundPhase.Waiting && characterOpen && !StoryOpen);
             Show(hud, connected && phase == RoundPhase.Playing);
             Show(mission, connected && phase == RoundPhase.Playing && missionOpen);
             Show(shop, connected && phase == RoundPhase.Playing && shopOpen);
@@ -539,6 +571,100 @@ namespace HelmetHustle
                 AudioManager.Play(SoundIds.CountdownBeep);
             }
             if (briefingCountdown != null) briefingCountdown.style.opacity = Mathf.Clamp01(1 - elapsed / BriefingSeconds);
+        }
+
+        // Starts Đại Ca's intro when a player first reaches the lobby of a new match, and closes it if the round starts.
+        void UpdateStory(bool connected, bool spawned, RoundPhase phase, HustleMatch match, Keyboard keyboard)
+        {
+            if (!connected)
+            {
+                // A new connection is a new match: replay the intro and the first-time prompts.
+                storyFrame = -1; introPlayed = false; shownTips.Clear(); tipUntil = 0;
+                return;
+            }
+            if (!spawned) return;
+            if (!introPlayed && storyFrame < 0)
+            {
+                // Only before round 1; a player who somehow arrives later skips it.
+                if (phase == RoundPhase.Waiting && match.RoundNumber.Value == 0) ShowStoryFrame(0);
+                else introPlayed = true;
+            }
+            if (!StoryOpen) return;
+            if (phase != RoundPhase.Waiting) { EndStory(); return; }
+            if (keyboard != null && !settingsOpen && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)) AdvanceStory();
+        }
+
+        void ShowStoryFrame(int index)
+        {
+            var frames = StoryScenes.Intro;
+            if (index < 0 || index >= frames.Length) { EndStory(); return; }
+            storyFrame = index;
+            var frame = frames[index];
+            var roundSeconds = HustleMatch.Instance != null && HustleMatch.Instance.config != null ? HustleMatch.Instance.config.roundSeconds : 200f;
+            var solo = HustleConnection.Instance != null && HustleConnection.Instance.Solo;
+            SetText(storyCaption, StoryScenes.WithRoundSeconds(frame.CaptionFor(solo), roundSeconds));
+            SetText(storySpeaker, frame.Speaker.ToUpperInvariant());
+            SetText(storyLine, "“" + StoryScenes.WithRoundSeconds(frame.Line, roundSeconds) + "”");
+            SetText(storyGloss, StoryScenes.WithRoundSeconds(frame.Gloss, roundSeconds));
+            SetText(storyProgress, StoryScenes.ProgressText(index, frames.Length));
+            if (storyNext != null) storyNext.text = StoryScenes.NextButtonText(index, frames.Length, solo);
+            Show(storyImage, !frame.IsTitleCard);
+            Show(storyTitleCard, frame.IsTitleCard);
+            if (storyImage != null && !frame.IsTitleCard)
+            {
+                var texture = Resources.Load<Texture2D>(StoryScenes.ImageFolder + frame.Image);
+                storyImage.style.backgroundImage = texture != null ? new StyleBackground(texture) : new StyleBackground(StyleKeyword.None);
+            }
+        }
+
+        void AdvanceStory()
+        {
+            if (!StoryOpen) return;
+            AudioManager.Play(SoundIds.UiClick);
+            ShowStoryFrame(storyFrame + 1);
+        }
+
+        void EndStory()
+        {
+            storyFrame = -1; introPlayed = true;
+        }
+
+        // One first-time prompt at a time (GDD 1.4 G), checked with the HUD refresh.
+        void UpdateTip(HustleMatch match, HustlePlayer player, GuardAlert alert, int[] required, PrivateState state)
+        {
+            var now = Time.unscaledTime;
+            var briefingDone = briefedRound == match.RoundNumber.Value && now - briefingStart >= BriefingSeconds;
+            // A tip still running when the last round ended must not cover the new round's briefing.
+            if (!briefingDone) tipUntil = 0;
+            if (now >= tipUntil)
+            {
+                var situation = new FirstTimePrompts.Situation
+                {
+                    Round = match.RoundNumber.Value,
+                    BriefingDone = briefingDone,
+                    LookingAt = player != null ? player.LookingAt : FirstTimePrompts.Target.None,
+                    CarriedItems = state.items.Length,
+                    QueuePosition = state.queuePosition,
+                    Alert = alert,
+                    AnySlotFull = AnySlotFull(required, state.deposited),
+                    HasRivals = match.PlayerCount.Value > 1,
+                };
+                var tip = FirstTimePrompts.Next(situation, shownTips);
+                if (tip.HasValue)
+                {
+                    shownTips.Add(tip.Value);
+                    SetText(tipText, FirstTimePrompts.Text(tip.Value, match.config));
+                    tipUntil = now + FirstTimePrompts.ShowSeconds;
+                }
+            }
+            Show(tipPanel, now < tipUntil);
+        }
+
+        public static bool AnySlotFull(int[] required, LootEntry[] deposited)
+        {
+            for (var i = 0; i < Kinds.Length && i < required.Length; i++)
+                if (required[i] > 0 && DepositedValues(deposited, Kinds[i]).Length >= required[i]) return true;
+            return false;
         }
 
         void RefreshMenu(HustleConnection connection, bool connected)
@@ -733,6 +859,7 @@ namespace HelmetHustle
 
             Show(eventBanner, Time.unscaledTime < eventUntil);
             if (Time.unscaledTime - briefingStart < BriefingSeconds) RefreshBriefing(match);
+            UpdateTip(match, player, alert, required, state);
 
             if (!missionOpen) return;
             RebuildItemRows(missionItemRows, ref missionRowsKey, required, state.deposited);

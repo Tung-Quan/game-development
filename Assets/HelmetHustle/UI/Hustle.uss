@@ -256,3 +256,25 @@
 .briefing__fact-column { flex-grow: 1; }
 .briefing__fact { font-size: 15px; -unity-font-style: bold; margin: 1px 0; }
 .briefing__countdown { width: 120px; font-size: 44px; -unity-font-style: bold; color: var(--orange); -unity-text-align: middle-center; }
+
+/* ---------- Đại Ca story scenes (StoryScenes.cs) ---------- */
+.dai-ca-portrait { width: 96px; height: 96px; flex-shrink: 0; margin-right: 12px; border-radius: 48px; border-width: 2px; border-color: var(--orange);
+    background-image: resource("Story/daica_portrait"); -unity-background-scale-mode: scale-and-crop; }
+.dai-ca-portrait--small { width: 64px; height: 64px; border-radius: 32px; }
+.victory-dai-ca { width: 100%; align-items: center; }
+.story-overlay { background-color: rgba(30, 34, 41, 0.86); }
+.story-window { width: 860px; }
+.story-caption { font-size: 15px; -unity-font-style: normal; white-space: normal; }
+.story-image { height: 430px; background-color: var(--ink); -unity-background-scale-mode: scale-and-crop; }
+.story-title-card { height: 430px; justify-content: center; background-color: var(--orange-soft); border-bottom-width: 2px; border-color: var(--line); }
+.story-title { font-size: 64px; color: var(--orange-dark); }
+.story-body { padding-top: 12px; }
+.story-speaker { font-size: 13px; -unity-font-style: bold; color: var(--orange-dark); letter-spacing: 1px; }
+.story-line { font-size: 19px; margin-top: 2px; }
+.story-gloss { margin-top: 4px; }
+
+/* ---------- First-time prompts (FirstTimePrompts.cs) ---------- */
+.tip-panel { left: 50%; top: 116px; width: 560px; margin-left: -280px; background-color: rgba(255, 246, 214, 0.96); border-color: var(--yellow); }
+.tip-panel__eyebrow { font-size: 12px; -unity-font-style: bold; color: var(--orange-dark); letter-spacing: 1px; }
+.tip-panel__text { font-size: 16px; white-space: normal; }
+.briefing__body > .row > .dai-ca-line { flex-grow: 1; flex-shrink: 1; }
