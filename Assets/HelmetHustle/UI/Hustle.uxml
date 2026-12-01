@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Hustle.uss" />
+    <Style src="HustleArt.uss" />
     <ui:VisualElement class="screen" picking-mode="Ignore">
 
         <!-- In-round HUD. Numbers match GDD Figure 1.6-4. HustleUI sets the whole subtree to picking-mode Ignore. -->
@@ -14,7 +15,10 @@
             <!-- 1 Timer -->
             <ui:VisualElement class="hud-top-center" picking-mode="Ignore">
                 <ui:VisualElement class="hud-panel timer-panel" picking-mode="Ignore">
-                    <ui:Label name="timer" text="200 s" class="timer" />
+                    <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                        <ui:VisualElement class="icon icon--timer" picking-mode="Ignore" />
+                        <ui:Label name="timer" text="200 s" class="timer" />
+                    </ui:VisualElement>
                     <ui:Label name="roundInfo" text="ROUND 1 · SUNNY" class="round-info" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -28,8 +32,15 @@
 
             <!-- 3 Cash and tools -->
             <ui:VisualElement class="hud-panel cash-panel" picking-mode="Ignore">
-                <ui:Label name="cashValue" text="Cash 0" class="cash-value" />
-                <ui:Label name="toolsValue" text="Lockpick ×0 · Wrench ×0" class="hud-text" />
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--cash" picking-mode="Ignore" />
+                    <ui:Label name="cashValue" text="Cash 0" class="cash-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--lockpick" picking-mode="Ignore" />
+                    <ui:VisualElement class="icon icon--wrench" picking-mode="Ignore" />
+                    <ui:Label name="toolsValue" text="Lockpick ×0 · Wrench ×0" class="hud-text" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <!-- 9 Event banner -->
@@ -54,7 +65,9 @@
             <!-- 8 Deposit panel -->
             <ui:VisualElement name="depositPanel" class="hud-panel deposit-panel hidden" picking-mode="Ignore">
                 <ui:VisualElement class="hud-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--deposit" picking-mode="Ignore" />
                     <ui:Label name="depositQueue" text="At the Deposit — Queue position 1" class="hud-text deposit-queue" />
+                    <ui:VisualElement class="icon icon--protected" picking-mode="Ignore" />
                     <ui:Label name="depositProtected" text="Protected" class="badge badge--protected" />
                 </ui:VisualElement>
                 <ui:Label name="depositWarning" class="deposit-warning hidden" />
@@ -73,15 +86,27 @@
 
             <!-- 5 Stamina and backpack -->
             <ui:VisualElement class="hud-panel stamina-panel" picking-mode="Ignore">
-                <ui:Label name="staminaText" text="Stamina 100/100 · Backpack 0/10" class="hud-text" />
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--stamina" picking-mode="Ignore" />
+                    <ui:Label name="staminaText" text="Stamina 100/100 · Backpack 0/10" class="hud-text" />
+                </ui:VisualElement>
                 <ui:ProgressBar name="stamina" low-value="0" high-value="100" class="stamina-bar" />
-                <ui:VisualElement name="backpackSlots" class="backpack-slots" />
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--backpack" picking-mode="Ignore" />
+                    <ui:VisualElement name="backpackSlots" class="backpack-slots" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <!-- 6 Carried and Secured Loot Value -->
             <ui:VisualElement class="hud-panel loot-panel" picking-mode="Ignore">
-                <ui:Label name="carriedValue" text="Carried Loot Value 0  (lost on Capture)" class="loot-line loot-line--carried" />
-                <ui:Label name="securedValue" text="Secured Loot Value 0  (safe at the Deposit)" class="loot-line loot-line--secured" />
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--carried" picking-mode="Ignore" />
+                    <ui:Label name="carriedValue" text="Carried Loot Value 0  (lost on Capture)" class="loot-line loot-line--carried" />
+                </ui:VisualElement>
+                <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon--secured" picking-mode="Ignore" />
+                    <ui:Label name="securedValue" text="Secured Loot Value 0  (safe at the Deposit)" class="loot-line loot-line--secured" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:Label text="WASD move · Mouse look · Shift sprint · Hold E search or steal · E Shop / Deposit · Tab Item List · Esc Settings" class="controls-hint" />
