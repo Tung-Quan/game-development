@@ -1,0 +1,60 @@
+/* Team-drawn icon pass and the stamp look for windows and HUD panels (GDD 1.6).
+   Loaded after Hustle.uss, so equal-specificity rules win here. Font rules live in
+   Hustle.uss and stay untouched. Icons: Docs/Art/Icons/draw_icons.py. */
+
+.icon { width: 22px; height: 22px; flex-shrink: 0; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.icon-row { flex-direction: row; align-items: center; }
+
+.icon--timer { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/timer.png"); }
+.icon--helmet { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/helmet.png"); }
+.icon--raincoat { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/raincoat.png"); }
+.icon--mirror { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/mirror.png"); }
+.icon--cash { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/cash.png"); }
+.icon--lockpick { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/lockpick.png"); }
+.icon--wrench { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/wrench.png"); }
+.icon--stamina { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/stamina.png"); }
+.icon--backpack { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/backpack.png"); }
+.icon--carried { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/carried.png"); }
+.icon--secured { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/secured.png"); }
+.icon--deposit { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/deposit.png"); }
+.icon--shop { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/shop.png"); }
+.icon--protected { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/protected.png"); }
+.icon--check { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/check.png"); }
+.icon--sunny { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/sunny.png"); }
+.icon--rainy { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/rainy.png"); }
+.icon--runner { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/runner.png"); }
+.icon--technician { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/technician.png"); }
+.icon--carrier { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/carrier.png"); }
+.icon--ready { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/ready.png"); }
+.icon--podium { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/podium.png"); }
+.icon--alarm { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/alarm.png"); }
+.icon--warning { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/warning.png"); }
+
+/* Icons on elements HustleUI fills at runtime — no UXML change needed. */
+#characterRunner .model-circle { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/runner.png"); }
+#characterTechnician .model-circle { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/technician.png"); }
+#characterCarrier .model-circle { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/carrier.png"); }
+.model-circle { -unity-background-scale-mode: scale-to-fit; }
+.model-circle__text { display: none; }
+
+.item-row__count.complete { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/check.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 26px; }
+.badge--ready { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/ready.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 30px; }
+.screen .unity-button.ready-button.is-ready { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/ready.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 40px; }
+
+#shopPanel .window-header { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/shop.png"); }
+#missionPanel .window-header { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/helmet.png"); }
+#victoryPanel .window-header { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/podium.png"); }
+#shopPanel .window-header, #missionPanel .window-header, #victoryPanel .window-header { -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 44px; }
+
+.deposit-warning { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/warning.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 28px; }
+.event-banner { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/alarm.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 40px; }
+
+/* ---------- Stamp look ---------- */
+.window { border-width: 3px; }
+.hud-panel { border-width: 3px; }
+.window-header { border-bottom-width: 3px; border-bottom-color: var(--line); letter-spacing: 1px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(0, 0, 0, 0.35); }
+
+/* A darker 4 px bottom border reads as a drop shadow on the flat buttons. */
+.screen .unity-button { border-bottom-width: 4px; border-bottom-color: #14161A; }
+.screen .unity-button.primary { border-bottom-color: #8A4410; }
+.screen .unity-button.ready-button.is-ready { border-bottom-color: #1F6430; }
