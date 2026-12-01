@@ -1,34 +1,52 @@
+using System.Collections.Generic;
+using HelmetHustle.Domain;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace HelmetHustle
 {
-    public enum GuardMode : byte { Patrol, Investigate, Chase, Search, Return }
+    public enum GuardMode : byte { Patrol, Investigate, Chase, Search, Return, Warning, Capture }
 
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class CampusGuard : NetworkBehaviour
     {
+        const ulong NoTarget = ulong.MaxValue;
+        // Kept for the authored level's layout data and as a fallback when the scene has no graph.
         public Transform[] patrolPoints;
         public readonly NetworkVariable<GuardMode> Mode = new NetworkVariable<GuardMode>();
+        public readonly NetworkVariable<double> ModeStarted = new NetworkVariable<double>();
+        public readonly NetworkVariable<ulong> AlertTarget = new NetworkVariable<ulong>(NoTarget);
+
+        readonly GuardPatrolSelector selector = new GuardPatrolSelector();
         NavMeshAgent agent;
-        ulong target;
-        bool hasTarget;
-        int waypoint;
-        Vector3 lastSeen;
-        double investigateStarted, investigateUntil, escapeStarted = -1, searchUntil;
-        float nextScan, nextPath;
+        CrewRig rig;
+        Vector3 home, lastSeen;
+        Quaternion homeRotation;
+        int round, previous = -1, fallbackWaypoint;
+        double stateUntil, escapeStarted = -1, nextScan, nextPath;
+        bool planMove;
 
         public Vector3 Eye => transform.position + Vector3.up * 1.62f;
+        internal int PatrolDestination { get; private set; } = -1;
+        internal bool HasRadioReport { get; private set; }
+        internal double RadioAt { get; private set; }
+        internal PatrolZone RadioZone { get; private set; }
 
         public override void OnNetworkSpawn()
         {
             agent = GetComponent<NavMeshAgent>();
             agent.enabled = IsServer;
-            if (!IsServer) return;
-            agent.speed = HustleMatch.Instance != null ? HustleMatch.Instance.config.guardPatrolSpeed : 1.5f;
-            if (patrolPoints != null && patrolPoints.Length > 0 && agent.isOnNavMesh)
-                agent.SetDestination(patrolPoints[waypoint].position);
+            home = transform.position;
+            homeRotation = transform.rotation;
+            if (IsClient) rig = CrewRig.Replace(transform, CrewRole.Guard, false);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            rig?.Dispose();
+            rig = null;
+            round = 0;
         }
 
         public bool CanSee(HustlePlayer player)
@@ -40,64 +58,106 @@ namespace HelmetHustle
 
         public void Hear(Vector3 position, float range, bool loud)
         {
-            if (!IsServer || HustleMatch.Instance == null) return;
-            var limit = loud ? HustleMatch.Instance.config.loudHearingRange : HustleMatch.Instance.config.normalHearingRange;
+            var match = HustleMatch.Instance;
+            if (!IsServer || match == null || match.Phase.Value != RoundPhase.Playing || !CanInvestigate) return;
+            var limit = loud ? match.config.loudHearingRange : match.config.normalHearingRange;
             var radius = Mathf.Min(range, limit);
-            if ((position - Eye).sqrMagnitude > radius * radius || Mode.Value == GuardMode.Chase) return;
-            hasTarget = false;
-            lastSeen = position;
-            Mode.Value = GuardMode.Investigate;
-            investigateStarted = HustleMatch.Instance.Now;
-            investigateUntil = investigateStarted + 2.5;
+            if (GroundDistanceSquared(position, transform.position) <= radius * radius)
+                BeginInvestigation(match, NoTarget, position);
         }
 
         public void Witness(ulong actor)
         {
-            if (!IsServer || HustleMatch.Instance == null) return;
-            var player = HustleMatch.Instance.Player(actor);
-            if (player == null || !CanSee(player)) return;
-            BeginInvestigation(actor, player.transform.position);
+            var match = HustleMatch.Instance;
+            if (!IsServer || match == null || !CanInvestigate) return;
+            var player = match.Player(actor);
+            if (IsSuspect(match, player)) BeginInvestigation(match, actor, player.transform.position);
         }
 
         public void DepositProtectionStarted(ulong actor)
         {
-            if (!IsServer || !hasTarget || target != actor) return;
-            hasTarget = false;
-            escapeStarted = -1;
-            Mode.Value = GuardMode.Return;
+            if (IsServer && AlertTarget.Value == actor && HustleMatch.Instance != null) BeginReturn(HustleMatch.Instance);
         }
 
         public void CaptureFinished(ulong actor)
         {
-            if (!IsServer) return;
-            if (hasTarget && target == actor) hasTarget = false;
-            escapeStarted = -1;
-            Mode.Value = GuardMode.Return;
+            if (IsServer && AlertTarget.Value == actor && HustleMatch.Instance != null) BeginReturn(HustleMatch.Instance);
+        }
+
+        internal void PlayerDisconnected(ulong actor, HustleMatch match)
+        {
+            if (AlertTarget.Value != actor) return;
+            if (Mode.Value is GuardMode.Chase or GuardMode.Warning) BeginSearch(match);
+            else if (Mode.Value == GuardMode.Investigate) AlertTarget.Value = NoTarget;
+        }
+
+        bool CanInvestigate => Mode.Value is GuardMode.Patrol or GuardMode.Return or GuardMode.Search;
+
+        internal void PrepareRound(HustleMatch match)
+        {
+            if (!IsSpawned || !IsServer || round == match.RoundNumber.Value) return;
+            round = match.RoundNumber.Value;
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.Warp(home);
+                transform.rotation = homeRotation;
+                agent.ResetPath();
+                agent.isStopped = false;
+            }
+            previous = -1;
+            fallbackWaypoint = 0;
+            HasRadioReport = false;
+            nextScan = 0;
+            BeginReturn(match);
         }
 
         void Update()
         {
             if (!IsSpawned || !IsServer || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
             var match = HustleMatch.Instance;
-            if (match == null || match.Model == null || match.Phase.Value != Domain.RoundPhase.Playing)
-            { agent.isStopped = true; return; }
-            agent.isStopped = false;
-            if (Time.time >= nextScan)
+            if (match == null || match.Model == null || match.Phase.Value != RoundPhase.Playing)
             {
-                nextScan = Time.time + .12f;
+                agent.isStopped = true;
+                return;
+            }
+
+            PrepareRound(match);
+            if ((CanInvestigate || Mode.Value == GuardMode.Investigate) && match.Now >= nextScan)
+            {
+                nextScan = match.Now + match.config.guardScanSeconds;
                 Scan(match);
             }
 
             switch (Mode.Value)
             {
-                case GuardMode.Chase: TickChase(match); break;
-                case GuardMode.Investigate: TickInvestigate(match); break;
-                case GuardMode.Search:
-                    Move(lastSeen, match.config.guardPatrolSpeed);
-                    if (match.Now >= searchUntil) Mode.Value = GuardMode.Return;
+                case GuardMode.Warning:
+                    agent.isStopped = true;
+                    if (match.Now >= stateUntil)
+                    {
+                        if (TrackTarget(match) != null)
+                        {
+                            escapeStarted = -1;
+                            Report(match, lastSeen);
+                            SetMode(GuardMode.Chase, match.Now);
+                        }
+                        else BeginSearch(match);
+                    }
                     break;
-                case GuardMode.Return:
-                    TickReturn(match);
+                case GuardMode.Chase:
+                    TickChase(match);
+                    break;
+                case GuardMode.Investigate:
+                    Move(match, lastSeen, match.config.guardPatrolSpeed, false);
+                    if ((Arrived(match) && match.Now >= ModeStarted.Value + match.config.guardScanSeconds) ||
+                        match.Now >= stateUntil) BeginSearch(match);
+                    break;
+                case GuardMode.Search:
+                    Move(match, lastSeen, match.config.guardPatrolSpeed, false);
+                    if (match.Now >= stateUntil) BeginReturn(match);
+                    break;
+                case GuardMode.Capture:
+                    agent.isStopped = true;
+                    if (match.Now >= stateUntil) BeginReturn(match);
                     break;
                 default:
                     TickPatrol(match);
@@ -105,124 +165,223 @@ namespace HelmetHustle
             }
         }
 
+        void LateUpdate()
+        {
+            if (!IsSpawned || rig == null || HustleMatch.Instance == null) return;
+            var match = HustleMatch.Instance;
+            var mode = match.Phase.Value == RoundPhase.Playing ? Mode.Value : GuardMode.Patrol;
+            var pose = mode switch
+            {
+                GuardMode.Warning => CrewPose.GuardWarning,
+                GuardMode.Capture => CrewPose.GuardCapture,
+                _ => CrewPose.Idle
+            };
+            rig.Tick(pose, match.Now, ModeStarted.Value, mode == GuardMode.Chase);
+        }
+
+        bool IsSuspect(HustleMatch match, HustlePlayer player) =>
+            player != null && match.Now >= player.ProtectedUntil.Value && match.Model.CanAct(player.OwnerClientId, match.Now) &&
+            !match.IsQueueProtected(player.OwnerClientId) && match.IsSuspiciousAction(player.OwnerClientId) && CanSee(player);
+
         void Scan(HustleMatch match)
         {
-            if (Mode.Value == GuardMode.Chase) return;
-            foreach (var state in match.Model.Players.Values)
+            HustlePlayer closest = null;
+            var closestDistance = float.PositiveInfinity;
+            var investigating = Mode.Value == GuardMode.Investigate;
+            if (investigating && AlertTarget.Value != NoTarget)
             {
-                if (!state.Connected || match.IsQueueProtected(state.Id) || !match.Model.CanAct(state.Id, match.Now)) continue;
-                var player = match.Player(state.Id);
-                if (player == null || match.Now < player.ProtectedUntil.Value || !match.IsSuspiciousAction(state.Id) || !CanSee(player)) continue;
-
-                var wasInvestigatingSamePlayer = Mode.Value == GuardMode.Investigate && hasTarget && target == state.Id;
-                if (!wasInvestigatingSamePlayer) BeginInvestigation(state.Id, player.transform.position);
-                else lastSeen = player.transform.position;
-
-                var inDanger = (player.transform.position - transform.position).sqrMagnitude <= match.config.dangerZoneRange * match.config.dangerZoneRange;
-                if (wasInvestigatingSamePlayer && inDanger && match.Now - investigateStarted >= .25)
+                // Keep the first observed actor. Confirmation never changes the destination or actor.
+                closest = match.Player(AlertTarget.Value);
+                if (!IsSuspect(match, closest)) return;
+                closestDistance = GroundDistanceSquared(closest.transform.position, transform.position);
+            }
+            else
+            {
+                foreach (var state in match.Model.Players.Values)
                 {
-                    Mode.Value = GuardMode.Chase;
-                    escapeStarted = -1;
+                    var player = match.Player(state.Id);
+                    if (!IsSuspect(match, player)) continue;
+                    if (investigating && GroundDistanceSquared(player.transform.position, lastSeen) >
+                        match.config.guardSoundConfirmRadius * match.config.guardSoundConfirmRadius) continue;
+                    var distance = GroundDistanceSquared(player.transform.position, transform.position);
+                    if (distance >= closestDistance) continue;
+                    closest = player;
+                    closestDistance = distance;
                 }
+            }
+
+            if (closest == null) return;
+            if (!investigating)
+            {
+                BeginInvestigation(match, closest.OwnerClientId, closest.transform.position);
                 return;
             }
+            if (closestDistance > match.config.dangerZoneRange * match.config.dangerZoneRange) return;
+            AlertTarget.Value = closest.OwnerClientId;
+            lastSeen = closest.transform.position;
+            stateUntil = match.Now + match.config.guardWarningSeconds;
+            SetMode(GuardMode.Warning, match.Now);
+            PlayBarkRpc(GuardMode.Warning, transform.position);
         }
 
-        void BeginInvestigation(ulong actor, Vector3 position)
+        void BeginInvestigation(HustleMatch match, ulong actor, Vector3 position)
         {
-            target = actor;
-            hasTarget = true;
+            AlertTarget.Value = actor;
             lastSeen = position;
-            investigateStarted = HustleMatch.Instance != null ? HustleMatch.Instance.Now : 0;
-            investigateUntil = investigateStarted + 2.5;
-            Mode.Value = GuardMode.Investigate;
+            stateUntil = match.Now + match.config.guardInvestigationTimeout;
+            Report(match, position);
+            SetMode(GuardMode.Investigate, match.Now);
+            PlayBarkRpc(GuardMode.Investigate, transform.position);
         }
 
-        void TickInvestigate(HustleMatch match)
+        HustlePlayer TrackTarget(HustleMatch match)
         {
-            Move(lastSeen, match.config.guardPatrolSpeed);
-            if (hasTarget)
-            {
-                var player = match.Player(target);
-                if (player != null && match.IsSuspiciousAction(target) && CanSee(player) &&
-                    (player.transform.position - transform.position).sqrMagnitude <= match.config.dangerZoneRange * match.config.dangerZoneRange &&
-                    match.Now - investigateStarted >= .25)
-                {
-                    lastSeen = player.transform.position;
-                    Mode.Value = GuardMode.Chase;
-                    escapeStarted = -1;
-                    return;
-                }
-            }
-            if (match.Now >= investigateUntil && !agent.pathPending && agent.remainingDistance <= .9f)
-            {
-                hasTarget = false;
-                Mode.Value = GuardMode.Search;
-                searchUntil = match.Now + match.config.searchSeconds;
-            }
+            if (AlertTarget.Value == NoTarget || match.IsQueueProtected(AlertTarget.Value)) return null;
+            var player = match.Player(AlertTarget.Value);
+            return player != null && player.RespawnAt.Value == 0 ? player : null;
         }
 
         void TickChase(HustleMatch match)
         {
-            var player = hasTarget ? match.Player(target) : null;
-            if (player == null || match.IsQueueProtected(target))
-            {
-                hasTarget = false; Mode.Value = GuardMode.Return; return;
-            }
+            var player = TrackTarget(match);
+            if (player == null) { BeginSearch(match); return; }
 
-            var visible = CanSee(player);
-            if (visible) lastSeen = player.transform.position;
-            var actionContinues = match.IsSuspiciousAction(target);
-            var insideDanger = (player.transform.position - transform.position).sqrMagnitude <= match.config.dangerZoneRange * match.config.dangerZoneRange;
-            if (actionContinues && insideDanger)
+            var position = player.transform.position;
+            var distance = GroundDistanceSquared(position, transform.position);
+            var visible = distance <= match.config.guardViewRange * match.config.guardViewRange &&
+                HustleMatch.HasLine(Eye, player.Eye, transform, player.transform);
+            if (visible) lastSeen = position;
+            if (visible && distance <= match.config.captureDistance * match.config.captureDistance &&
+                match.TryGuardCapture(player.OwnerClientId, this))
             {
-                escapeStarted = -1;
-                Move(visible ? player.transform.position : lastSeen, match.config.guardChaseSpeed);
-                if (visible && Vector3.Distance(transform.position, player.transform.position) <= match.config.captureDistance &&
-                    HustleMatch.HasLine(Eye, player.Eye, transform, player.transform))
-                {
-                    match.Capture(target);
-                    hasTarget = false;
-                    Mode.Value = GuardMode.Return;
-                }
+                AlertTarget.Value = NoTarget;
+                stateUntil = match.Now + match.config.guardCapturePoseSeconds;
+                SetMode(GuardMode.Capture, match.Now);
+                PlayBarkRpc(GuardMode.Capture, transform.position);
                 return;
             }
 
-            if (escapeStarted < 0) escapeStarted = match.Now;
-            if (match.Now - escapeStarted >= match.config.escapeSeconds)
+            if (distance <= match.config.dangerZoneRange * match.config.dangerZoneRange) escapeStarted = -1;
+            else if (escapeStarted < 0) escapeStarted = match.Now;
+            else if (match.Now - escapeStarted >= match.config.escapeSeconds)
             {
-                hasTarget = false;
-                Mode.Value = GuardMode.Search;
-                searchUntil = match.Now + match.config.searchSeconds;
-                Move(lastSeen, match.config.guardPatrolSpeed);
+                BeginSearch(match);
+                return;
             }
+            Move(match, lastSeen, match.config.guardChaseSpeed, true);
         }
 
-        void TickReturn(HustleMatch match)
+        void Report(HustleMatch match, Vector3 position)
         {
-            if (patrolPoints == null || patrolPoints.Length == 0) { Mode.Value = GuardMode.Patrol; return; }
-            Move(patrolPoints[waypoint].position, match.config.guardPatrolSpeed);
-            if (!agent.pathPending && agent.remainingDistance <= .65f)
-                Mode.Value = GuardMode.Patrol;
+            var network = match.GetPatrolNetwork();
+            var closest = network.Nearest(position);
+            if (closest < 0) return;
+            RadioZone = network.Zone(closest);
+            RadioAt = match.Now;
+            HasRadioReport = true;
+        }
+
+        void BeginSearch(HustleMatch match)
+        {
+            AlertTarget.Value = NoTarget;
+            stateUntil = match.Now + match.config.searchSeconds;
+            SetMode(GuardMode.Search, match.Now);
+        }
+
+        void BeginReturn(HustleMatch match)
+        {
+            AlertTarget.Value = NoTarget;
+            PatrolDestination = match.GetPatrolNetwork().Nearest(transform.position);
+            previous = -1;
+            selector.Clear();
+            SetMode(GuardMode.Return, match.Now);
+        }
+
+        void SetMode(GuardMode mode, double now)
+        {
+            ModeStarted.Value = now;
+            Mode.Value = mode;
+            planMove = true;
+            nextPath = 0;
         }
 
         void TickPatrol(HustleMatch match)
         {
-            if (patrolPoints == null || patrolPoints.Length == 0) return;
-            Move(patrolPoints[waypoint].position, match.config.guardPatrolSpeed);
-            if (!agent.pathPending && agent.remainingDistance <= .65f)
+            var network = match.GetPatrolNetwork();
+            if (PatrolDestination < 0)
             {
-                waypoint = (waypoint + 1) % patrolPoints.Length;
-                Mode.Value = GuardMode.Patrol;
+                if (patrolPoints == null || patrolPoints.Length == 0) return;
+                Move(match, patrolPoints[fallbackWaypoint].position, match.config.guardPatrolSpeed, false);
+                if (Arrived(match))
+                {
+                    fallbackWaypoint = (fallbackWaypoint + 1) % patrolPoints.Length;
+                    planMove = true;
+                    if (Mode.Value != GuardMode.Patrol) SetMode(GuardMode.Patrol, match.Now);
+                }
+                return;
+            }
+
+            Move(match, network.Position(PatrolDestination), match.config.guardPatrolSpeed, false);
+            if (!Arrived(match)) return;
+            if (Mode.Value != GuardMode.Patrol) SetMode(GuardMode.Patrol, match.Now);
+            var arrived = PatrolDestination;
+            network.Visit(arrived, match.Now);
+            var next = selector.Choose(network, arrived, previous, this, match.GuardsForPatrol, match.config, match.Now);
+            if (next < 0)
+            {
+                // An isolated node indicates level authoring data lacks a valid NavMesh edge.
+                PatrolDestination = -1;
+                planMove = true;
+                return;
+            }
+            previous = arrived;
+            PatrolDestination = next;
+            Move(match, network.Position(next), match.config.guardPatrolSpeed, false, true);
+        }
+
+        bool Arrived(HustleMatch match) => !planMove && !agent.pathPending &&
+            agent.pathStatus == NavMeshPathStatus.PathComplete && agent.remainingDistance <= match.config.patrolArrivalDistance;
+
+        void Move(HustleMatch match, Vector3 destination, float speed, bool repath, bool force = false)
+        {
+            agent.isStopped = false;
+            agent.speed = speed;
+            if (!force && (!planMove && !repath || match.Now < nextPath)) return;
+            nextPath = match.Now + match.config.guardRepathSeconds;
+            planMove = !agent.SetDestination(destination);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void PlayBarkRpc(GuardMode trigger, Vector3 position, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != NetworkManager.ServerClientId) return;
+            AudioManager.PlayGuardBark(trigger, position);
+        }
+
+        internal void CollectPatrolLabels(PatrolNetwork network, Camera view, List<PatrolScoreLabel> labels)
+        {
+            if (!IsSpawned || Mode.Value != GuardMode.Patrol || selector.LastOrigin < 0) return;
+            var candidates = network.Edges(selector.LastOrigin);
+            var guardLabel = name.Replace("Campus Guard ", "");
+            if (guardLabel == "Campus Guard") guardLabel = "Center";
+
+            for (var i = 0; i < candidates.Length; i++)
+            {
+                var node = candidates[i].Destination;
+                var screen = view.WorldToScreenPoint(network.Position(node) + Vector3.up * 2f);
+                if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height)
+                    continue;
+
+                var selected = node == selector.LastChoice;
+                var text = $"{(selected ? "> " : "")}{guardLabel}  {selector.LastScores[i]:+0.00;-0.00;0.00}";
+                labels.Add(new PatrolScoreLabel(screen, text, selected));
             }
         }
 
-        void Move(Vector3 destination, float speed)
+        static float GroundDistanceSquared(Vector3 a, Vector3 b)
         {
-            agent.speed = speed;
-            if (Time.time < nextPath) return;
-            nextPath = Time.time + .2f;
-            agent.SetDestination(destination);
+            var delta = a - b;
+            return delta.x * delta.x + delta.z * delta.z;
         }
     }
 }

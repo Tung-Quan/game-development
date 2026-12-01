@@ -94,6 +94,7 @@ namespace HelmetHustle
                 var item = Model.Item(attempt.itemId);
                 if (item == null || !Model.TrySteal(actor, attempt.victim, item.Id)) { EndSteal(actor); continue; }
                 EndSteal(actor); thiefReadyAt[actor] = Now + config.thiefCooldownSeconds; victimImmuneUntil[attempt.victim] = Now + config.victimImmunitySeconds;
+                Player(attempt.victim)?.PlayCrewReaction(CrewPose.Robbed, Now, .55);
                 Feedback(actor, "Quick hands! You stole one " + item.Kind + "."); Feedback(attempt.victim, "Ủa? Có món đồ trong túi vừa biến mất!");
                 Publish();
             }

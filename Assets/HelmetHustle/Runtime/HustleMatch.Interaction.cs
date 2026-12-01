@@ -113,6 +113,7 @@ namespace HelmetHustle
                     var bike = Model.BikeForStation(action.stationId);
                     if (bike == null || !Model.ConsumeLockpick(actor)) { EndInteraction(actor, "You no longer have a Lockpick.", false); continue; }
                     action.lockpickPaid = true; bike.TrunkOpen = true;
+                    Player(actor)?.PlayCrewReaction(CrewPose.TrunkOpen, Now, .55);
                     if (!action.alarmOnStart && action.impactAt > 0 && !action.impactTriggered && Model.TryTriggerTrunkImpact(bike.BikeId))
                     { action.impactTriggered = true; EmitSound(station.transform.position, config.normalHearingRange, false, WorldSound.Impact); }
                     var item = bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;
@@ -141,12 +142,13 @@ namespace HelmetHustle
 
         void EndInteraction(ulong actor, string notice, bool completed)
         {
-            if (interactions.TryGetValue(actor, out var action)) occupiedStations.Remove(action.stationId);
-            interactions.Remove(actor);
+            // An E release can reach the host after the attempt already finished.
+            if (!interactions.Remove(actor, out var action)) return;
+            occupiedStations.Remove(action.stationId);
             if (NetworkManager != null && NetworkManager.ConnectedClients.ContainsKey(actor))
                 ActionStateRpc(false, 0, 0, RpcTarget.Single(actor, RpcTargetUse.Temp));
             if (!string.IsNullOrEmpty(notice)) Feedback(actor, notice);
-            if (action != null && action.kind == InteractionKind.Trunk)
+            if (action.kind == InteractionKind.Trunk)
             {
                 var bike = Model != null ? Model.BikeForStation(action.stationId) : null;
                 if (bike != null && bike.TrunkOpen) PublishWorld();

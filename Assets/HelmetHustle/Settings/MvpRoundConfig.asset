@@ -54,22 +54,37 @@ MonoBehaviour:
   staminaRegenDelay: 1
   sprintUnlockThreshold: 30
   slipSeconds: 1.2
-  stealRange: 1.5
-  stealSeconds: 1.2
+  stealRange: 1.2
+  stealSeconds: 2.5
   victimSightCancelSeconds: 0.4
   thiefCooldownSeconds: 8
   victimImmunitySeconds: 12
   spottedCooldownSeconds: 3
   guardFov: 100
-  guardViewRange: 12
+  guardViewRange: 11
   normalHearingRange: 8
   loudHearingRange: 14
   dangerZoneRange: 5
   guardPatrolSpeed: 1.5
-  guardChaseSpeed: 4
+  guardChaseSpeed: 3.6
   captureDistance: 1.2
-  escapeSeconds: 4
+  escapeSeconds: 3
   searchSeconds: 5
+  guardWarningSeconds: 0.5
+  guardCapturePoseSeconds: 0.55
+  guardScanSeconds: 0.12
+  guardRepathSeconds: 0.2
+  guardInvestigationTimeout: 20
+  guardSoundConfirmRadius: 3
+  patrolArrivalDistance: 0.65
+  patrolVisitSeconds: 40
+  patrolVisitWeight: 1
+  patrolDistanceWeight: 0.5
+  patrolRadioSeconds: 10
+  patrolRadioWeight: 1.5
+  patrolCoverageWeight: 0.8
+  patrolPreviousWeight: 2
+  patrolCoverageLookaheadWeight: 22
   captureHoldSeconds: 4
   spawnProtectionSeconds: 3
   shopDepositZ: -33

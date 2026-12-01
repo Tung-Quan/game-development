@@ -13,6 +13,24 @@ MonoBehaviour:
   m_Name: SoundLibrary
   m_EditorClassIdentifier: 
   sounds:
+  - id: bark_investigate
+    clips:
+    - {fileID: 8300000, guid: 0fc4992161e64aedb233c3b0de4a79b8, type: 3}
+    volume: 0.78
+    pitchJitter: 0
+    maxDistance: 14
+  - id: bark_chase
+    clips:
+    - {fileID: 8300000, guid: f8941605234a4b04a14f62b40a437002, type: 3}
+    volume: 0.94
+    pitchJitter: 0
+    maxDistance: 19
+  - id: bark_capture
+    clips:
+    - {fileID: 8300000, guid: 31c2dd8a52624dc599a6bf11785ca3c8, type: 3}
+    volume: 0.85
+    pitchJitter: 0
+    maxDistance: 15
   - id: footstep_dry
     clips:
     - {fileID: 8300000, guid: c593662ecd8134bb0a2fc72243930ba0, type: 3}

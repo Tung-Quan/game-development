@@ -45,6 +45,7 @@ A match starts with Đại Ca's intro. Players then pick a character, press Read
 | Tab | Đại Ca's Item List |
 | Esc | Settings (the round clock keeps running) |
 | Space / Esc | Next frame or skip, during Đại Ca's intro |
+| F8 (host, Editor or Development build) | Show the guards' patrol scores in the game view |
 
 ## Project layout
 
@@ -72,6 +73,8 @@ Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults re
 - Đại Ca's story stills in `Assets/HelmetHustle/Resources/Story/`. The café, crew and portrait images are drawn from shapes by `Docs/Art/Story/draw_story_stills.py`. The campus still is rendered from the game scene by `StoryStills.RenderCampus`.
 - The rain sound, generated in code.
 - Story text, Đại Ca's lines and guard barks, written for the GDD.
+- Player and guard visuals: original low-poly rigs and procedural motion built with Unity primitives.
+- Guard voices: Vietnamese synthesis rendered with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) from the final GDD's dialogue. The game ships the generated WAV clips.
 
 ### Third-party
 

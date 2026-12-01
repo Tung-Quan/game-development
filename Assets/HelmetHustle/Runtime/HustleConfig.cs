@@ -74,12 +74,30 @@ namespace HelmetHustle
         [Min(0)] public float loudHearingRange = 14f;
         [Min(.1f)] public float dangerZoneRange = 5f;
         [Min(.1f)] public float guardPatrolSpeed = 1.5f;
-        [Min(.1f)] public float guardChaseSpeed = 4f;
+        [Min(.1f)] public float guardChaseSpeed = 3.6f;
         [Min(.1f)] public float captureDistance = 1.2f;
-        [Min(.1f)] public float escapeSeconds = 4f;
+        [Min(.1f)] public float escapeSeconds = 3f;
         [Min(.1f)] public float searchSeconds = 5f;
         [Min(.1f)] public float captureHoldSeconds = 4f;
         [Min(0)] public float spawnProtectionSeconds = 1f;
+
+        [Min(.05f)] public float guardWarningSeconds = .5f;
+        [Min(.05f)] public float guardCapturePoseSeconds = .55f;
+        [Min(.05f)] public float guardScanSeconds = .12f;
+        [Min(.05f)] public float guardRepathSeconds = .2f;
+        [Min(1)] public float guardInvestigationTimeout = 20f;
+        [Min(.1f)] public float guardSoundConfirmRadius = 3f;
+
+        [Header("Guard patrol scoring")]
+        [Min(.05f)] public float patrolArrivalDistance = .65f;
+        [Min(.1f)] public float patrolVisitSeconds = 40f;
+        [Min(0)] public float patrolVisitWeight = 1f;
+        [Min(0)] public float patrolDistanceWeight = .5f;
+        [Min(.1f)] public float patrolRadioSeconds = 10f;
+        [Min(0)] public float patrolRadioWeight = 1.5f;
+        [Min(0)] public float patrolCoverageWeight = .8f;
+        [Min(0)] public float patrolPreviousWeight = 2f;
+        [Min(0)] public float patrolCoverageLookaheadWeight = 22f;
 
         [Header("World placement")]
         public float shopDepositZ = -33f;

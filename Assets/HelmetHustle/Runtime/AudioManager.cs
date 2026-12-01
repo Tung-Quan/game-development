@@ -16,7 +16,8 @@ namespace HelmetHustle
         [Min(1)] public int spatialVoices = 12;
         [Min(0)] public float musicFadeSeconds = 1f;
 
-        AudioSource ui;
+        AudioSource ui, guardVoice;
+        int guardVoicePriority;
         AudioSource[] voices;
         readonly AudioSource[] music = new AudioSource[2];
         int nextVoice, activeMusic;
@@ -40,6 +41,7 @@ namespace HelmetHustle
             DontDestroyOnLoad(gameObject);
             if (library == null) library = Resources.Load<SoundLibrary>("SoundLibrary");
             ui = NewSource("UI", 0);
+            guardVoice = NewSource("Guard dialogue", 1);
             voices = new AudioSource[spatialVoices];
             for (int i = 0; i < voices.Length; i++) voices[i] = NewSource("Voice " + i, 1);
             for (int i = 0; i < music.Length; i++) { music[i] = NewSource("Music " + i, 0); music[i].loop = true; }
@@ -62,8 +64,24 @@ namespace HelmetHustle
         // 2D sound: UI, notifications, stingers, sounds of the local player.
         public static void Play(string id) { if (TryInstance(out var audio)) audio.PlayAt(id, null); }
 
-        // 3D sound heard from a world position: trunks, alarms, guard barks, other players.
+        // 3D sound heard from a world position: trunks, alarms, other players.
         public static void Play(string id, Vector3 position) { if (TryInstance(out var audio)) audio.PlayAt(id, position); }
+
+        public static void PlayGuardBark(GuardMode trigger, Vector3 position)
+        {
+            if (!TryInstance(out var audio)) return;
+            switch (trigger)
+            {
+                case GuardMode.Investigate: audio.PlayGuardVoice(SoundIds.BarkInvestigate, position, 1); break;
+                case GuardMode.Warning: audio.PlayGuardVoice(SoundIds.BarkChase, position, 2); break;
+                case GuardMode.Capture: audio.PlayGuardVoice(SoundIds.BarkCapture, position, 3); break;
+            }
+        }
+
+        internal static void StopGuardBarks()
+        {
+            if (Instance != null) Instance.guardVoice.Stop();
+        }
 
         // Cross-fades to a looping track; the same id again is ignored, null fades the music out.
         public static void PlayMusic(string id) { if (TryInstance(out var audio)) audio.SwitchMusic(id); }
@@ -108,10 +126,33 @@ namespace HelmetHustle
             var gain = sound.volume * volume[(int)Channel.Sfx];
             if (position == null) { ui.PlayOneShot(clip, gain); Played?.Invoke(id); return; }
             var source = voices[nextVoice]; nextVoice = (nextVoice + 1) % voices.Length;
-            source.transform.position = position.Value;
+            PlaySpatial(id, source, sound, clip, position.Value, gain);
+        }
+
+        void PlayGuardVoice(string id, Vector3 position, int priority)
+        {
+            if (!TryResolve(id, out var sound, out var clip)) return;
+            var listener = FindAnyObjectByType<AudioListener>();
+            if (listener != null &&
+                (listener.transform.position - position).sqrMagnitude >= sound.maxDistance * sound.maxDistance) return;
+
+            if (guardVoice.isPlaying && priority <= guardVoicePriority &&
+                (listener == null || (listener.transform.position - guardVoice.transform.position).sqrMagnitude <
+                    guardVoice.maxDistance * guardVoice.maxDistance)) return;
+
+            // One dialogue source per client. A warning or capture can interrupt a less urgent line.
+            guardVoice.Stop();
+            guardVoicePriority = priority;
+            PlaySpatial(id, guardVoice, sound, clip, position, sound.volume * volume[(int)Channel.Sfx]);
+        }
+
+        static void PlaySpatial(string id, AudioSource source, SoundLibrary.Sound sound, AudioClip clip, Vector3 position, float gain)
+        {
+            source.transform.position = position;
             source.maxDistance = sound.maxDistance;
             source.pitch = 1f + UnityEngine.Random.Range(-sound.pitchJitter, sound.pitchJitter);
-            source.clip = clip; source.volume = gain;
+            source.clip = clip;
+            source.volume = gain;
             source.Play();
             Played?.Invoke(id);
         }
