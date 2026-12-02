@@ -540,15 +540,17 @@ namespace HelmetHustle
             if (shopOpen) RefreshShopSummary(match);
         }
 
-        // Every frame during a round: the hold-E bar and the briefing fade.
+        // Every frame during a round: the local action bars and the briefing fade.
         void UpdateRoundFrame(HustleMatch match)
         {
+            var progress = match.LocalInteracting && match.LocalInteractionDuration > 0
+                ? Mathf.Clamp01((float)((match.Now - match.LocalInteractionStart) / match.LocalInteractionDuration)) * 100
+                : 0;
             var collecting = match.LocalInteracting && !match.LocalStealing;
-            if (collection != null)
-                collection.value = collecting && match.LocalInteractionDuration > 0
-                    ? Mathf.Clamp01((float)((match.Now - match.LocalInteractionStart) / match.LocalInteractionDuration)) * 100
-                    : 0;
+            if (collection != null) collection.value = collecting ? progress : 0;
+            if (theft != null) theft.value = match.LocalStealing ? progress : 0;
             Show(collection, collecting);
+            Show(theft, match.LocalStealing);
 
             if (match.RoundNumber.Value != briefedRound)
             {
@@ -842,9 +844,6 @@ namespace HelmetHustle
                 : player != null ? player.Prompt : "";
             SetText(prompt, promptText);
             Show(prompt, !string.IsNullOrEmpty(promptText));
-            if (theft != null) theft.value = player != null ? player.StealProgress * 100 : 0;
-            Show(theft, player != null && player.StealProgress > 0);
-
             var alert = ReadGuardAlert(player);
             Show(guardEye, alert != GuardAlert.None);
             guardEye?.EnableInClassList(Classes.Chase, alert == GuardAlert.Chase);
