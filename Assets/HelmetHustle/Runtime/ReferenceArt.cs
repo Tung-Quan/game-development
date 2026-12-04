@@ -6,7 +6,7 @@ using TMPro;
 namespace HelmetHustle
 {
     // Cosmetic preview only: authored colliders, interaction IDs and network state stay intact.
-    public static class ReferenceArt
+    public static partial class ReferenceArt
     {
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         static readonly Dictionary<PrimitiveType, Mesh> meshes = new Dictionary<PrimitiveType, Mesh>();
@@ -18,7 +18,7 @@ namespace HelmetHustle
             if (materials.TryGetValue(hex, out var m) && m != null) return m;
             ColorUtility.TryParseHtmlString("#" + hex, out var c);
             m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Reference art " + hex, color = c, enableInstancing = true };
-            m.SetFloat("_Smoothness", .48f); m.SetFloat("_Metallic", metal); materials[hex] = m; return m;
+            m.SetFloat("_Smoothness", .48f); m.SetFloat("_Metallic", metal); materials[hex] = m; materialKeys[m] = hex; return m;
         }
         static Transform Group(Transform parent, string name)
         { var t = new GameObject(name).transform; t.SetParent(parent, false); return t; }
@@ -38,22 +38,30 @@ namespace HelmetHustle
         public static void Apply()
         {
             var stations = Object.FindObjectsByType<CampusInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var bikes = new HashSet<Transform>(); int count = 0;
+            var bikes = new HashSet<Transform>(); int count = 0; string previousPaint = null;
+            var styles = new int[System.Enum.GetValues(typeof(BikeStyle)).Length];
+            // Bikes in bikeId order, so "never the same paint as the previous bike" follows the parking rows.
+            var trunks = new List<CampusInteractable>();
+            foreach (var s in stations) if (s.bikeId >= 0 && s.interaction == InteractionKind.Trunk) trunks.Add(s);
+            trunks.Sort((a, b) => a.bikeId.CompareTo(b.bikeId));
+            foreach (var s in trunks)
+            {
+                var bike = s.transform.parent;
+                if (!bikes.Add(bike) || bike.Find("Reference vehicle") != null) continue;
+                // Only body meshes (the root's own and its direct parts): loot renderers keep independent availability.
+                foreach (var r in bike.GetComponents<Renderer>()) r.enabled = false;
+                foreach (Transform child in bike) if (child.GetComponent<CampusInteractable>() == null) Hide(child);
+                // The saddle is built on its own front hinge, outside the merged body, so it can lift (TrunkPresentation).
+                var hinge = Group(bike,"Seat hinge"); hinge.localPosition = SeatHinge;
+                var look = LookFor(s.bikeId, previousPaint); previousPaint = look.Paint; styles[(int)look.Style]++;
+                BuildBike(Group(bike,"Reference vehicle"),hinge,look); count++;
+                var well = Ball(bike,"Trunk well",new Vector3(0,.80f,-.45f),new Vector3(.42f,.12f,.70f),"1A2026"); well.gameObject.SetActive(false);
+                var anchor = Group(bike,"Trunk loot"); anchor.localPosition = new Vector3(0,.868f,-.45f);
+                TrunkPresentation.Attach(s,hinge,well.gameObject,anchor);
+            }
+            if (count > 0) RetireAuthoredScooterBatches(bikes);
             foreach (var s in stations)
             {
-                if (s.bikeId >= 0 && s.interaction == InteractionKind.Trunk && bikes.Add(s.transform.parent))
-                {
-                    var bike = s.transform.parent;
-                    if (bike.Find("Reference vehicle") != null) continue;
-                    // Only direct body meshes: loot renderers retain independent availability.
-                    foreach (Transform child in bike) if (child.GetComponent<CampusInteractable>() == null) Hide(child);
-                    // The saddle is built on its own front hinge, outside the merged body, so it can lift (TrunkPresentation).
-                    var hinge = Group(bike,"Seat hinge"); hinge.localPosition = SeatHinge;
-                    Vehicle(Group(bike,"Reference vehicle"),s.bikeId % 3 == 1,hinge); count++;
-                    var well = Ball(bike,"Trunk well",new Vector3(0,.80f,-.45f),new Vector3(.42f,.12f,.70f),"1A2026"); well.gameObject.SetActive(false);
-                    var anchor = Group(bike,"Trunk loot"); anchor.localPosition = new Vector3(0,.868f,-.45f);
-                    TrunkPresentation.Attach(s,hinge,well.gameObject,anchor);
-                }
                 if (s.visual == null || s.visual.transform.Find("Reference details") != null) continue;
                 if (s.interaction == InteractionKind.Shop || s.interaction == InteractionKind.Deposit)
                 { Hide(s.visual.transform); Store(Group(s.visual.transform,"Reference details"),s.interaction == InteractionKind.Deposit); }
@@ -69,7 +77,8 @@ namespace HelmetHustle
                 foreach(var text in s.visual.GetComponentsInChildren<TMP_Text>(true))
                     if (text.name == "Mirror label" || text.name == "Common raincoat label" || text.name == "Loot reveal label") text.gameObject.SetActive(false);
             }
-            Debug.Log("ReferenceArt: " + count + " vehicle bodies upgraded; interaction state preserved.");
+            Debug.Log("ReferenceArt: " + count + " vehicle bodies upgraded (" + string.Join(", ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, styles.Length), i => (BikeStyle)i + " " + styles[i])) + "); interaction state preserved.");
+            CampusDressing.Apply();
         }
         static void FoldedCoat(Transform p, float y)
         {
@@ -117,52 +126,6 @@ namespace HelmetHustle
             return g.gameObject;
         }
 
-        static void Vehicle(Transform p, bool moto, Transform seat)
-        {
-            string paint = moto ? "F4A52B" : "BD2536", rubber = "202B34", chrome = "BCCDD5";
-            foreach(float z in new[]{-.64f,.66f})
-            {
-                Ring(p,"Tyre",new Vector3(0,.29f,z),new Vector3(.82f,.57f,.57f),rubber);
-                Ring(p,"Alloy",new Vector3(0,.29f,z),new Vector3(.68f,.40f,.40f),chrome);
-                var hub=Part(p,"Hub",PrimitiveType.Cylinder,new Vector3(0,.29f,z),new Vector3(.16f,.103f,.16f),paint); hub.localEulerAngles=new Vector3(0,0,90);
-                Ball(p,"Rounded mudguard",new Vector3(0,.53f,z),new Vector3(.34f,.17f,.67f),paint);
-                for(int side=-1;side<=1;side+=2)
-                for(int spoke=0;spoke<6;spoke++)
-                { float a=spoke*Mathf.PI/3; Rod(p,"Spoke",new Vector3(side*.075f,.29f,z),new Vector3(side*.075f,.29f+Mathf.Sin(a)*.18f,z+Mathf.Cos(a)*.18f),.014f,rubber); }
-            }
-            Ball(p,"Rear fairing",new Vector3(0,.61f,-.51f),new Vector3(.59f,.49f,.92f),paint);
-            Ball(seat,"Padded saddle",new Vector3(0,.87f,-.43f)-SeatHinge,new Vector3(.53f,.15f,.93f),rubber);
-            Box(seat,"Saddle seam",new Vector3(0,.835f,-.42f)-SeatHinge,new Vector3(.49f,.025f,.77f),"68424A");
-            Box(p,"Footboard",new Vector3(0,.31f,.10f),new Vector3(.45f,.07f,.64f),rubber);
-            if(moto)
-            {
-                Ball(p,"Fuel tank",new Vector3(0,.79f,.14f),new Vector3(.49f,.39f,.62f),paint);
-                Ball(p,"Engine",new Vector3(0,.49f,.02f),new Vector3(.31f,.38f,.36f),chrome);
-                for(int i=0;i<5;i++) Box(p,"Cooling fin",new Vector3(0,.39f+i*.046f,.02f),new Vector3(.36f,.018f,.31f),rubber);
-            }
-            else
-            {
-                var shield=Ball(p,"Rounded leg shield",new Vector3(0,.63f,.44f),new Vector3(.53f,.76f,.23f),paint); shield.localEulerAngles=new Vector3(-15,0,0);
-                Box(p,"Front chrome strip",new Vector3(0,.66f,.568f),new Vector3(.055f,.39f,.02f),chrome);
-            }
-            for(int side=-1;side<=1;side+=2)
-            {
-                Rod(p,"Fork",new Vector3(side*.11f,.29f,.66f),new Vector3(side*.11f,.96f,.48f),.031f,chrome);
-                Rod(p,"Handlebar",new Vector3(0,1.02f,.48f),new Vector3(side*.34f,1.05f,.43f),.027f,chrome);
-                Rod(p,"Grip",new Vector3(side*.26f,1.05f,.43f),new Vector3(side*.37f,1.05f,.43f),.039f,rubber);
-                Ball(p,"Amber indicator",new Vector3(side*.22f,.96f,.65f),new Vector3(.085f,.065f,.065f),"FFBD3F");
-                Rod(p,"Rear rack",new Vector3(side*.22f,.88f,-.7f),new Vector3(side*.22f,.87f,-.96f),.017f,chrome);
-            }
-            Rod(p,"Rack rail",new Vector3(-.22f,.87f,-.96f),new Vector3(.22f,.87f,-.96f),.017f,chrome);
-            Ball(p,"Lamp housing",new Vector3(0,1.01f,.57f),new Vector3(.36f,.31f,.27f),paint);
-            Ball(p,"Headlight bezel",new Vector3(0,1.01f,.69f),new Vector3(.27f,.27f,.055f),chrome);
-            Ball(p,"Headlight lens",new Vector3(0,1.01f,.72f),new Vector3(.23f,.23f,.03f),moto?"80D8F0":"F4F0D9");
-            Rod(p,"Exhaust",new Vector3(.27f,.32f,-.91f),new Vector3(.27f,.35f,-.25f),.055f,chrome);
-            Box(p,"Tail lamp",new Vector3(0,.65f,-.97f),new Vector3(.22f,.08f,.035f),"F55743");
-            Box(p,"Plate",new Vector3(0,.48f,-.97f),new Vector3(.21f,.15f,.025f),"F1EEDD");
-            Rod(p,"Stand",new Vector3(-.15f,.3f,-.15f),new Vector3(-.31f,.025f,-.3f),.018f,rubber);
-            Combine(p);
-        }
         static void Store(Transform p, bool deposit)
         {
             string trim=deposit?"247D8B":"B92636", cream="F2E9D5", dark="243744";
