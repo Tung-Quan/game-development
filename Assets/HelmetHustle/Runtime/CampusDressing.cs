@@ -12,7 +12,7 @@ namespace HelmetHustle
     // Nothing here has a collider, a NavMesh obstacle, a network identity or gameplay script, so movement,
     // slipping, NavMesh, guard sight (physics raycasts) and interactions are unchanged.
     // Everything is merged into a handful of meshes by material.
-    public static class CampusDressing
+    public static partial class CampusDressing
     {
         public const int Seed = 4242;
         public const string RootName = "Campus dressing";
@@ -40,6 +40,7 @@ namespace HelmetHustle
             Asphalt();
             GroundWear(random);
             Greenery(random);
+            GuardOffice(random);
             var renderers = Flush(root);
             Debug.Log($"CampusDressing: {renderers} merged decoration meshes, no colliders.");
         }
