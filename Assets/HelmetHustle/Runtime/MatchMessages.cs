@@ -11,6 +11,8 @@ namespace HelmetHustle
         public int tier;
         public bool available;
         public bool opened;
+        // Trunks: an interaction currently holds this trunk (drives the visual seat; no gameplay reads it).
+        public bool busy;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -20,9 +22,10 @@ namespace HelmetHustle
             serializer.SerializeValue(ref tier);
             serializer.SerializeValue(ref available);
             serializer.SerializeValue(ref opened);
+            serializer.SerializeValue(ref busy);
         }
 
-        public bool Equals(WorldSlot other) => id == other.id && revision == other.revision && revealedKind == other.revealedKind && tier == other.tier && available == other.available && opened == other.opened;
+        public bool Equals(WorldSlot other) => id == other.id && revision == other.revision && revealedKind == other.revealedKind && tier == other.tier && available == other.available && opened == other.opened && busy == other.busy;
     }
 
     [Serializable] public sealed class LootEntry

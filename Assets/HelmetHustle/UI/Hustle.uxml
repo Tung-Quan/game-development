@@ -26,6 +26,7 @@
             <!-- 2 Item List -->
             <ui:VisualElement class="hud-panel item-list-panel" picking-mode="Ignore">
                 <ui:Label text="ĐẠI CA'S ITEM LIST" class="hud-eyebrow" />
+                <ui:Label text="Secured at the Deposit  ·  +carried in your bag" class="item-list-legend" />
                 <ui:VisualElement name="itemListRows" class="item-rows" />
                 <ui:Label name="completionTime" text="Completion time: –" class="hud-small" />
             </ui:VisualElement>
@@ -82,6 +83,7 @@
                 <ui:Label name="prompt" class="prompt hidden" />
                 <ui:ProgressBar name="theftProgress" title="PICKPOCKET" low-value="0" high-value="100" class="hold-bar hidden" />
                 <ui:ProgressBar name="collectionProgress" title="HOLD E" low-value="0" high-value="100" class="hold-bar hidden" />
+                <HelmetHustle.CountdownRing name="countdownRing" class="hidden" />
             </ui:VisualElement>
 
             <!-- 5 Stamina and backpack -->
@@ -263,6 +265,7 @@
             <ui:VisualElement class="window popup-window">
                 <ui:Label text="Đại Ca's Item List" class="window-header" />
                 <ui:VisualElement class="window-body">
+                    <ui:Label text="Count = secured at the Deposit (scores)  ·  +carried = in your bag (not scored until deposited)" class="caption" />
                     <ui:VisualElement name="missionItemRows" class="item-rows item-rows--large" />
                     <ui:Label name="missionCompletion" class="body-text" />
                     <ui:Label text="Backpack" class="caption section-caption" />
@@ -279,16 +282,52 @@
 
         <!-- Shop -->
         <ui:VisualElement name="shopPanel" class="overlay hidden">
-            <ui:VisualElement class="window popup-window">
+            <ui:VisualElement class="window popup-window shop-window">
                 <ui:Label text="Campus Supply Kiosk" class="window-header" />
                 <ui:VisualElement class="window-body">
-                    <ui:Label name="shopSummary" class="body-text" />
-                    <ui:IntegerField name="lockpickCount" label="Lockpicks" value="1" class="shop-field" />
-                    <ui:IntegerField name="wrenchCount" label="Wrenches" value="1" class="shop-field" />
+                    <ui:VisualElement class="icon-row shop-cash-row" picking-mode="Ignore">
+                        <ui:VisualElement class="icon icon--cash" picking-mode="Ignore" />
+                        <ui:Label name="shopCash" text="Available Cash: 0" class="shop-cash" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="product-cards">
+                        <ui:VisualElement name="lockpickCard" class="product-card">
+                            <ui:VisualElement class="product-card__image product-card__image--lockpick" picking-mode="Ignore" />
+                            <ui:Label text="Lockpick" class="product-card__name" />
+                            <ui:Label text="Opens one motorbike trunk. Used up when the lock opens, even if the trunk is empty." class="product-card__desc" />
+                            <ui:Label name="lockpickPrice" text="0 Cash each" class="product-card__price" />
+                            <ui:VisualElement class="qty-stepper">
+                                <ui:Button name="lockpickMinus" text="−" class="qty-stepper__button" />
+                                <ui:IntegerField name="lockpickCount" value="1" class="qty-stepper__field" />
+                                <ui:Button name="lockpickPlus" text="+" class="qty-stepper__button" />
+                            </ui:VisualElement>
+                            <ui:Label name="lockpickSubtotal" text="Subtotal: 0 Cash" class="product-card__subtotal" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="wrenchCard" class="product-card">
+                            <ui:VisualElement class="product-card__image product-card__image--wrench" picking-mode="Ignore" />
+                            <ui:Label text="Wrench" class="product-card__name" />
+                            <ui:Label text="Removes one side mirror. Used up when the mirror comes off." class="product-card__desc" />
+                            <ui:Label name="wrenchPrice" text="0 Cash each" class="product-card__price" />
+                            <ui:VisualElement class="qty-stepper">
+                                <ui:Button name="wrenchMinus" text="−" class="qty-stepper__button" />
+                                <ui:IntegerField name="wrenchCount" value="1" class="qty-stepper__field" />
+                                <ui:Button name="wrenchPlus" text="+" class="qty-stepper__button" />
+                            </ui:VisualElement>
+                            <ui:Label name="wrenchSubtotal" text="Subtotal: 0 Cash" class="product-card__subtotal" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="shop-totals">
+                        <ui:VisualElement class="row">
+                            <ui:Label name="shopTotal" text="Total: 0 Cash" class="shop-totals__total" />
+                            <ui:VisualElement class="spacer" />
+                            <ui:Label name="shopRemaining" text="Remaining Cash: 0" class="shop-totals__remaining" />
+                        </ui:VisualElement>
+                        <ui:Label name="shopSlots" text="Backpack slots needed: 0" class="shop-totals__slots" />
+                    </ui:VisualElement>
+                    <ui:Label name="shopSummary" class="shop-summary" />
                     <ui:VisualElement class="row button-row">
                         <ui:Button name="closeShop" text="Cancel" />
                         <ui:VisualElement class="spacer" />
-                        <ui:Button name="buyToolsButton" text="Pack order" class="primary" />
+                        <ui:Button name="buyToolsButton" text="Purchase" class="primary shop-purchase" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

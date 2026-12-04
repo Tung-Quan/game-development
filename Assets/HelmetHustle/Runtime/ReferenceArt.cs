@@ -47,7 +47,12 @@ namespace HelmetHustle
                     if (bike.Find("Reference vehicle") != null) continue;
                     // Only direct body meshes: loot renderers retain independent availability.
                     foreach (Transform child in bike) if (child.GetComponent<CampusInteractable>() == null) Hide(child);
-                    Vehicle(Group(bike,"Reference vehicle"),s.bikeId % 3 == 1); count++;
+                    // The saddle is built on its own front hinge, outside the merged body, so it can lift (TrunkPresentation).
+                    var hinge = Group(bike,"Seat hinge"); hinge.localPosition = SeatHinge;
+                    Vehicle(Group(bike,"Reference vehicle"),s.bikeId % 3 == 1,hinge); count++;
+                    var well = Ball(bike,"Trunk well",new Vector3(0,.80f,-.45f),new Vector3(.42f,.12f,.70f),"1A2026"); well.gameObject.SetActive(false);
+                    var anchor = Group(bike,"Trunk loot"); anchor.localPosition = new Vector3(0,.868f,-.45f);
+                    TrunkPresentation.Attach(s,hinge,well.gameObject,anchor);
                 }
                 if (s.visual == null || s.visual.transform.Find("Reference details") != null) continue;
                 if (s.interaction == InteractionKind.Shop || s.interaction == InteractionKind.Deposit)
@@ -87,7 +92,32 @@ namespace HelmetHustle
             }
             var t=Group(parent,name);t.localPosition=pos;t.localScale=scale;t.gameObject.AddComponent<MeshFilter>().sharedMesh=tyreMesh;t.gameObject.AddComponent<MeshRenderer>().sharedMaterial=Mat(color);return t;
         }
-        static void Vehicle(Transform p, bool moto)
+        // Front edge of the saddle, where a scooter seat is hinged (vehicle space).
+        static readonly Vector3 SeatHinge = new Vector3(0,.875f,.03f);
+
+        // Presentation-only trunk contents (built once per bike on first reveal): no colliders, no network identity.
+        // Part names match LootTierPalette.TintedParts so the revealed tier tints them.
+        public static GameObject TrunkLoot(Transform anchor, Domain.ItemKind kind)
+        {
+            var g = Group(anchor, kind + " in trunk");
+            if (kind == Domain.ItemKind.Helmet)
+            {
+                Ball(g,"Helmet shell",new Vector3(0,.10f,-.02f),new Vector3(.30f,.25f,.33f),"F2C230");
+                Box(g,"Helmet rim",new Vector3(0,.005f,-.02f),new Vector3(.29f,.03f,.32f),"202B34");
+                Ball(g,"Helmet visor",new Vector3(0,.11f,.12f),new Vector3(.24f,.11f,.07f),"243744");
+                Rod(g,"Chin strap",new Vector3(-.12f,.01f,-.02f),new Vector3(.12f,.01f,.06f),.01f,"202B34");
+            }
+            else if (kind == Domain.ItemKind.Raincoat)
+            {
+                Ball(g,"Folded raincoat bag",new Vector3(0,.06f,0),new Vector3(.34f,.12f,.44f),"376FA4");
+                Box(g,"Folded seam",new Vector3(0,.11f,0),new Vector3(.27f,.014f,.36f),"376FA4");
+                Box(g,"Reflective band",new Vector3(0,.122f,.06f),new Vector3(.30f,.014f,.05f),"BCCDD5");
+            }
+            g.gameObject.SetActive(false);
+            return g.gameObject;
+        }
+
+        static void Vehicle(Transform p, bool moto, Transform seat)
         {
             string paint = moto ? "F4A52B" : "BD2536", rubber = "202B34", chrome = "BCCDD5";
             foreach(float z in new[]{-.64f,.66f})
@@ -101,8 +131,8 @@ namespace HelmetHustle
                 { float a=spoke*Mathf.PI/3; Rod(p,"Spoke",new Vector3(side*.075f,.29f,z),new Vector3(side*.075f,.29f+Mathf.Sin(a)*.18f,z+Mathf.Cos(a)*.18f),.014f,rubber); }
             }
             Ball(p,"Rear fairing",new Vector3(0,.61f,-.51f),new Vector3(.59f,.49f,.92f),paint);
-            Ball(p,"Padded saddle",new Vector3(0,.87f,-.43f),new Vector3(.53f,.15f,.93f),rubber);
-            Box(p,"Saddle seam",new Vector3(0,.835f,-.42f),new Vector3(.49f,.025f,.77f),"68424A");
+            Ball(seat,"Padded saddle",new Vector3(0,.87f,-.43f)-SeatHinge,new Vector3(.53f,.15f,.93f),rubber);
+            Box(seat,"Saddle seam",new Vector3(0,.835f,-.42f)-SeatHinge,new Vector3(.49f,.025f,.77f),"68424A");
             Box(p,"Footboard",new Vector3(0,.31f,.10f),new Vector3(.45f,.07f,.64f),rubber);
             if(moto)
             {

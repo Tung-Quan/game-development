@@ -34,7 +34,7 @@ namespace HelmetHustle
             foreach (var id in Model.DepositQueue.ToArray())
                 if (!InDepositArea(id))
                 {
-                    Model.LeaveDepositQueue(id); depositEnds.Remove(id);
+                    Model.LeaveDepositQueue(id); if (depositEnds.Remove(id)) SendTimer(id, 1, false);
                     Feedback(id, "You left the Deposit area and lost your place in line.");
                 }
             var head = Model.DepositQueueHead;
@@ -42,11 +42,12 @@ namespace HelmetHustle
             if (!depositEnds.TryGetValue(head.Value, out var end))
             {
                 end = Now + Model.DepositDuration(head.Value); depositEnds[head.Value] = end;
+                SendTimer(head.Value, 1, true, end - Now);
                 Feedback(head.Value, $"Deposit started. Keep your place for {end - Now:0.0}s.");
             }
             if (Now < end) return;
             var result = Model.CompleteDeposit(head.Value, Now);
-            depositEnds.Remove(head.Value);
+            depositEnds.Remove(head.Value); SendTimer(head.Value, 1, false);
             Feedback(head.Value, result.accepted > 0 ? result.replaced > 0 ? "Deposit complete. A lower-value item was replaced." : "Deposit complete. Your loot is secured." : "Nothing could be deposited.");
             Publish();
         }

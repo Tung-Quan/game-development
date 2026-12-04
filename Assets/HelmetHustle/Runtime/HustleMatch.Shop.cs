@@ -34,6 +34,7 @@ namespace HelmetHustle
                 purchases.ContainsKey(actor) || lockpicks < 0 || wrenches < 0 || !Model.CanBuy(actor, lockpicks, wrenches, Now, out _))
             { Feedback(actor, "Not enough Cash, backpack space or time to buy those tools."); return; }
             purchases[actor] = new ShopPurchase { lockpicks = lockpicks, wrenches = wrenches, completesAt = Now + config.shopBaseSeconds + config.shopItemSeconds * (lockpicks + wrenches) };
+            SendTimer(actor, 0, true, purchases[actor].completesAt - Now);
             Feedback(actor, $"Shop order is being packed ({config.shopBaseSeconds + config.shopItemSeconds * (lockpicks + wrenches):0.0}s).");
         }
 
@@ -43,9 +44,9 @@ namespace HelmetHustle
             {
                 var actor = pair.Key; var purchase = pair.Value;
                 if (!Model.CanAct(actor, Now) || shopPoint == null || !NearPoint(actor, shopPoint.position, config.interactionRange))
-                { purchases.Remove(actor); Feedback(actor, "Shop order cancelled."); continue; }
+                { purchases.Remove(actor); SendTimer(actor, 0, false); Feedback(actor, "Shop order cancelled."); continue; }
                 if (Now < purchase.completesAt) continue;
-                purchases.Remove(actor);
+                purchases.Remove(actor); SendTimer(actor, 0, false);
                 if (Model.BuyTools(actor, purchase.lockpicks, purchase.wrenches))
                 { Feedback(actor, "Tools bought. They use backpack slots and do not carry over."); Publish(); }
                 else Feedback(actor, "Purchase failed. Check Cash and backpack space.");
