@@ -21,8 +21,8 @@ namespace HelmetHustle
         [Min(0)] public float carriedSpeedLoss = .02f;
         [Min(1)] public int bikeCount = 96;
         [Min(1)] public int guardCount = 3;
-        [Range(0, 1)] public float impactChance = .08f;
-        [Range(0, 1)] public float mirrorClangChance = .12f;
+        [Range(0, 1)] public float impactChance = .15f;
+        [Range(0, 1)] public float mirrorClangChance = .20f;
         [Range(0, 1)] public float slipChance = .10f;
 
         [Header("Interaction timings")]

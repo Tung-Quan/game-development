@@ -128,6 +128,10 @@ namespace HelmetHustle.Domain
         const int WrenchPrice = 12;
         const int WinnerBonus = 8;
         const int LoseBonus = 5;
+        // Tamper risk, raised from the GDD's 3 per cluster / 8% / 12% so alarms and noises happen more often.
+        public const int AlarmBikesPerCluster = 6;
+        public const double TrunkImpactChance = .15;
+        public const double MirrorClangChance = .20;
         readonly Dictionary<int, HeistBikeState> bikes = new Dictionary<int, HeistBikeState>();
         readonly Dictionary<int, HeistItemState> items = new Dictionary<int, HeistItemState>();
         readonly Dictionary<ulong, HeistPlayerState> players = new Dictionary<ulong, HeistPlayerState>();
@@ -527,12 +531,12 @@ namespace HelmetHustle.Domain
             Shuffle(trunkContents);
             var alarms = new HashSet<int>();
             foreach (var group in bikes.Values.GroupBy(b => b.Cluster))
-                foreach (var bike in group.OrderBy(_ => random.Next()).Take(3)) alarms.Add(bike.BikeId);
+                foreach (var bike in group.OrderBy(_ => random.Next()).Take(AlarmBikesPerCluster)) alarms.Add(bike.BikeId);
             for (int i = 0; i < shuffledBikes.Length; i++)
             {
                 var bike = shuffledBikes[i]; var contents = trunkContents[i];
                 bike.AlarmAssigned = alarms.Contains(bike.BikeId);
-                bike.ImpactAssigned = random.NextDouble() < .08;
+                bike.ImpactAssigned = random.NextDouble() < TrunkImpactChance;
                 if ((int)contents >= 0)
                 {
                     var tier = contents == ItemKind.Raincoat ? PremiumCoatTier() : WeightedTier();
@@ -543,7 +547,7 @@ namespace HelmetHustle.Domain
                 foreach (var station in bike.MirrorStationIds)
                 {
                     var tier = WeightedTier();
-                    NewItem(bike, station, ItemKind.Mirror, tier, LootValue(ItemKind.Mirror, tier), random.NextDouble() < .12);
+                    NewItem(bike, station, ItemKind.Mirror, tier, LootValue(ItemKind.Mirror, tier), random.NextDouble() < MirrorClangChance);
                 }
                 if (bike.RaincoatStationId >= 0)
                     NewItem(bike, bike.RaincoatStationId, ItemKind.Raincoat, LootTier.Common, LootValue(ItemKind.Raincoat, LootTier.Common), false);

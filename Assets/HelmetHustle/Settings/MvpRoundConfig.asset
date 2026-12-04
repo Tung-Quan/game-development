@@ -23,8 +23,8 @@ MonoBehaviour:
   carriedSpeedLoss: 0.02
   bikeCount: 96
   guardCount: 3
-  impactChance: 0.08
-  mirrorClangChance: 0.12
+  impactChance: 0.15
+  mirrorClangChance: 0.2
   slipChance: 0.1
   trunkUnlockSeconds: 7.5
   premiumRaincoatSeconds: 8
