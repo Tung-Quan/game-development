@@ -25,6 +25,8 @@ Unity -batchmode -quit -projectPath . -executeMethod HelmetHustle.Editor.Windows
 
 It writes a Development build to `Builds/Windows/` and the result to `Docs/MVP/build-result.txt`.
 
+After a pull, choose **Helmet Hustle > Build and Play Windows** to rebuild and start the game in one step. From then on, double-click `Play.bat` in the repository root to start the last build. It warns you if the build is older than the latest commit.
+
 ### From the Unity Editor
 
 1. Open this folder as a Unity project with Unity `6000.6.6f1`.
