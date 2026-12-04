@@ -86,6 +86,8 @@ namespace HelmetHustle
             }
             occupiedStations.Add(stationId); interactions[actor] = action;
             ActionStateRpc(true, Now, action.end - Now, RpcTarget.Single(actor, RpcTargetUse.Temp));
+            // Replicates the trunk's busy flag; a trunk whose lock is already open lifts its seat for everyone right away.
+            if (action.kind == InteractionKind.Trunk) PublishWorld();
         }
 
         [Rpc(SendTo.Server)] public void HoldInteractionRpc(RpcParams rpc = default)
@@ -148,11 +150,8 @@ namespace HelmetHustle
             if (NetworkManager != null && NetworkManager.ConnectedClients.ContainsKey(actor))
                 ActionStateRpc(false, 0, 0, RpcTarget.Single(actor, RpcTargetUse.Temp));
             if (!string.IsNullOrEmpty(notice)) Feedback(actor, notice);
-            if (action.kind == InteractionKind.Trunk)
-            {
-                var bike = Model != null ? Model.BikeForStation(action.stationId) : null;
-                if (bike != null && bike.TrunkOpen) PublishWorld();
-            }
+            // Always republish a trunk: its busy flag cleared, so the seat closes (GDD 1.2 B) on every client.
+            if (action.kind == InteractionKind.Trunk && Model != null) PublishWorld();
         }
 
         bool InReach(ulong actor, CampusInteractable target)

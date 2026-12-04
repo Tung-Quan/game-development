@@ -21,7 +21,7 @@ namespace HelmetHustle
         void ApplyWorld()
         {
             foreach (var slot in world)
-                if (stations.TryGetValue(slot.id, out var station)) station.Apply(slot.available, slot.revision, slot.opened, slot.revealedKind, slot.tier);
+                if (stations.TryGetValue(slot.id, out var station)) station.Apply(slot.available, slot.revision, slot.opened, slot.revealedKind, slot.tier, slot.busy);
         }
 
         void Publish()
@@ -62,12 +62,13 @@ namespace HelmetHustle
             if (Model == null) return;
             foreach (var station in stations.Values.OrderBy(s => s.id))
             {
-                bool available = true, opened = false; int revealedKind = -1; int tier = -1;
+                bool available = true, opened = false, busy = false; int revealedKind = -1; int tier = -1;
                 if (station.interaction == InteractionKind.Trunk)
                 {
                     var bike = Model.BikeForStation(station.id);
                     var item = bike != null && bike.TrunkItemId >= 0 ? Model.Item(bike.TrunkItemId) : null;
                     opened = bike != null && bike.TrunkOpen;
+                    busy = occupiedStations.Contains(station.id);
                     available = bike != null && (!opened || (item != null && item.Location == LootLocation.World));
                     if (opened && item != null && item.Location == LootLocation.World) { revealedKind = (int)item.Kind; tier = (int)item.Tier; }
                 }
@@ -78,7 +79,7 @@ namespace HelmetHustle
                     if (station.interaction == InteractionKind.Mirror) tier = item != null ? (int)item.Tier : -1;
                 }
                 var old = lastWorld.TryGetValue(station.id, out var prior) ? prior : new WorldSlot { id = station.id, revision = station.Revision };
-                var next = new WorldSlot { id = station.id, revision = old.revision, revealedKind = revealedKind, tier = tier, available = available, opened = opened };
+                var next = new WorldSlot { id = station.id, revision = old.revision, revealedKind = revealedKind, tier = tier, available = available, opened = opened, busy = busy };
                 if (!old.Equals(next)) next.revision++;
                 lastWorld[station.id] = next;
                 if (worldIndices.TryGetValue(station.id, out var index))
@@ -125,6 +126,20 @@ namespace HelmetHustle
             if (rpc.Receive.SenderClientId != NetworkManager.ServerClientId) return;
             LocalInteracting = active; LocalInteractionStart = start; LocalInteractionDuration = duration;
             LocalStealing = active && duration == config.stealSeconds; LocalStealStart = start;
+        }
+
+        // kind 0 = Shop packing, 1 = Deposit. Presentation only: the host still owns both timers.
+        [Rpc(SendTo.SpecifiedInParams)] void TimerStateRpc(int kind, bool active, double start, double duration, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != NetworkManager.ServerClientId) return;
+            if (kind == 0) { LocalShopStart = active ? start : 0; LocalShopDuration = active ? duration : 0; }
+            else { LocalDepositStart = active ? start : 0; LocalDepositDuration = active ? duration : 0; }
+        }
+
+        void SendTimer(ulong id, int kind, bool active, double duration = 0)
+        {
+            if (NetworkManager != null && NetworkManager.ConnectedClients.ContainsKey(id))
+                TimerStateRpc(kind, active, Now, duration, RpcTarget.Single(id, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.SpecifiedInParams)] void ShopStateRpc(RpcParams rpc = default)

@@ -45,6 +45,8 @@ namespace HelmetHustle
         float nextRegister, nextHeartbeat, lastStaminaSync;
         double lastSprintStopped;
         bool stealing, interactionHeld, sprintRequested;
+        // The station this player is aiming at or holding E on (HUD countdown captions read it).
+        public CampusInteractable Target => target;
 
         public static Vector3 SpawnPoint(ulong id) => PlayerSpawnArea.TryGetSlot(id, out var slot) ? slot : new Vector3(-9f + (id % 4) * 2f, .15f, -52.5f);
         public void Initialize(CorePlayerManager playerManager) => core = playerManager;

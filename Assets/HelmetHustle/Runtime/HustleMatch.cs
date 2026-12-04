@@ -37,6 +37,11 @@ namespace HelmetHustle
         public bool LocalInteracting { get; private set; }
         public double LocalInteractionStart { get; private set; }
         public double LocalInteractionDuration { get; private set; }
+        // Owner-only timers the host runs for this player (Shop packing, Deposit), shown as HUD countdown rings.
+        public double LocalShopStart { get; private set; }
+        public double LocalShopDuration { get; private set; }
+        public double LocalDepositStart { get; private set; }
+        public double LocalDepositDuration { get; private set; }
         public string Notice { get; private set; } = "Choose a crew role, then follow Đại Ca's order.";
         public Gdd33RoundModel Model { get; private set; }
         public double Now => NetworkManager != null && NetworkManager.IsListening ? NetworkManager.ServerTime.Time : 0;

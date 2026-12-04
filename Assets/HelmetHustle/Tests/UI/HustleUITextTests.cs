@@ -42,6 +42,61 @@ namespace HelmetHustle.UITests
             Assert.That(HustleUI.ItemValues(new[] { 1350 }), Is.EqualTo("1,350"));
         }
 
+        // Task 1 polish: the Item List shows secured progress and, separately, own carried loot per type.
+        [Test] public void CarriedLootIsCountedPerKindAndNeverAsSecured()
+        {
+            var carried = new[]
+            {
+                new LootEntry { kind = (int)ItemKind.Raincoat, value = 120 },
+                new LootEntry { kind = (int)ItemKind.Helmet, value = 415 },
+                new LootEntry { kind = (int)ItemKind.Raincoat, value = 300 },
+                null,
+            };
+            Assert.That(HustleUI.CarriedCount(carried, ItemKind.Raincoat), Is.EqualTo(2));
+            Assert.That(HustleUI.CarriedCount(carried, ItemKind.Helmet), Is.EqualTo(1));
+            Assert.That(HustleUI.CarriedCount(carried, ItemKind.Mirror), Is.EqualTo(0));
+            Assert.That(HustleUI.CarriedCount(null, ItemKind.Mirror), Is.EqualTo(0));
+            Assert.That(HustleUI.CarriedTag(2), Is.EqualTo("+2 carried"));
+            Assert.That(HustleUI.CarriedTag(0), Is.Empty, "no tag when nothing of that type is carried");
+            Assert.That(HustleUI.DepositedValues(new LootEntry[0], ItemKind.Raincoat), Is.Empty, "carrying never fills a secured slot");
+        }
+
+        // Task 2 polish: the Shop product cards quote an order the same way Gdd33RoundModel.CanBuy checks it.
+        [Test] public void ShopQuoteAddsSubtotalsRemainingCashAndSlots()
+        {
+            var quote = HustleUI.QuoteShopOrder(2, 1, 14, 12, 160, 10);
+            Assert.That(quote.Valid, Is.True);
+            Assert.That(quote.LockpickSubtotal, Is.EqualTo(28));
+            Assert.That(quote.WrenchSubtotal, Is.EqualTo(12));
+            Assert.That(quote.Total, Is.EqualTo(40));
+            Assert.That(quote.Remaining, Is.EqualTo(120));
+            Assert.That(quote.SlotsNeeded, Is.EqualTo(3));
+        }
+
+        [Test] public void ShopQuoteRejectsEmptyTooExpensiveAndTooBigOrders()
+        {
+            Assert.That(HustleUI.QuoteShopOrder(0, 0, 14, 12, 160, 10).Valid, Is.False, "an empty order cannot be bought");
+            var broke = HustleUI.QuoteShopOrder(10, 5, 14, 12, 160, 20);
+            Assert.That(broke.Valid, Is.False);
+            Assert.That(broke.Remaining, Is.EqualTo(160 - 200));
+            StringAssert.Contains("Cash", broke.Problem);
+            var full = HustleUI.QuoteShopOrder(3, 2, 14, 12, 500, 4);
+            Assert.That(full.Valid, Is.False);
+            StringAssert.Contains("backpack", full.Problem);
+            Assert.That(HustleUI.QuoteShopOrder(4, 0, 14, 12, 56, 4).Valid, Is.True, "spending exactly all Cash and slots is allowed");
+        }
+
+        [Test] public void ShopQuantitiesAreClampedAgainstNegativeAndHugeInput()
+        {
+            Assert.That(HustleUI.ClampShopQuantity(-5), Is.EqualTo(0));
+            Assert.That(HustleUI.ClampShopQuantity(long.MaxValue), Is.EqualTo(HustleUI.MaxShopQuantity));
+            Assert.That(HustleUI.ClampShopQuantity(7), Is.EqualTo(7));
+            var huge = HustleUI.QuoteShopOrder(int.MaxValue, int.MaxValue, 14, 12, 160, 10);
+            Assert.That(huge.Total, Is.EqualTo(HustleUI.MaxShopQuantity * 26), "no overflow into a negative total");
+            Assert.That(huge.Valid, Is.False);
+            Assert.That(HustleUI.QuoteShopOrder(-3, 1, 14, 12, 160, 10).Lockpicks, Is.EqualTo(0));
+        }
+
         [Test] public void DepositedValuesKeepOnlyTheRequestedKind()
         {
             var deposited = new[]

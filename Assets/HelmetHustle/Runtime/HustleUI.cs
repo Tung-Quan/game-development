@@ -48,7 +48,7 @@ namespace HelmetHustle
                 CashValue = "cashValue", ToolsValue = "toolsValue", EventBanner = "eventBanner", EventText = "eventText",
                 GuardEye = "guardEye", GuardEyeText = "guardEyeText", ChaseVignette = "chaseVignette",
                 DepositPanel = "depositPanel", DepositQueue = "depositQueue", DepositProtected = "depositProtected", DepositWarning = "depositWarning",
-                Prompt = "prompt", TheftProgress = "theftProgress", CollectionProgress = "collectionProgress",
+                Prompt = "prompt", CountdownRing = "countdownRing", TheftProgress = "theftProgress", CollectionProgress = "collectionProgress",
                 StaminaText = "staminaText", Stamina = "stamina", BackpackSlots = "backpackSlots", CarriedValue = "carriedValue", SecuredValue = "securedValue";
 
             public const string BriefingTitle = "briefingTitle", BriefingLine = "briefingLine", BriefingItems = "briefingItems",
@@ -57,6 +57,11 @@ namespace HelmetHustle
             public const string MissionItemRows = "missionItemRows", MissionCompletion = "missionCompletion", MissionBackpack = "missionBackpack",
                 MissionValues = "missionValues", CloseMission = "closeMission", ShopSummary = "shopSummary", LockpickCount = "lockpickCount",
                 WrenchCount = "wrenchCount", BuyTools = "buyToolsButton", CloseShop = "closeShop";
+
+            public const string LockpickCard = "lockpickCard", WrenchCard = "wrenchCard", LockpickMinus = "lockpickMinus", LockpickPlus = "lockpickPlus",
+                WrenchMinus = "wrenchMinus", WrenchPlus = "wrenchPlus", LockpickPrice = "lockpickPrice", WrenchPrice = "wrenchPrice",
+                LockpickSubtotal = "lockpickSubtotal", WrenchSubtotal = "wrenchSubtotal", ShopCash = "shopCash", ShopTotal = "shopTotal",
+                ShopRemaining = "shopRemaining", ShopSlots = "shopSlots";
 
             public const string SettingsEyebrow = "settingsEyebrow", MasterVolume = "masterVolume", MusicVolume = "musicVolume", SfxVolume = "sfxVolume",
                 MouseSensitivity = "mouseSensitivity", Resume = "resumeButton", SettingsLeave = "settingsLeaveButton";
@@ -68,19 +73,22 @@ namespace HelmetHustle
             public static readonly IReadOnlyDictionary<string, Type> Types = Map(
                 (typeof(VisualElement), new[] { Hud, Menu, Lobby, Character, Mission, Shop, Settings, Results, Victory, Briefing, JoinRow, LobbyPlayers,
                     RunnerCard, TechnicianCard, CarrierCard, ItemListRows, EventBanner, GuardEye, ChaseVignette, DepositPanel, BackpackSlots,
-                    MissionItemRows, ResultsRows, Podium, Story, Tip, StoryImage, StoryTitleCard }),
+                    MissionItemRows, ResultsRows, Podium, Story, Tip, StoryImage, StoryTitleCard, LockpickCard, WrenchCard }),
                 (typeof(Button), new[] { HostPvp, JoinPvp, JoinCode, Solo, OpenSettings, Quit, LanHost, LanJoin, ResetConnection, ChooseCharacter, Ready,
-                    StartMatch, ConfirmCharacter, BackCharacter, CloseMission, BuyTools, CloseShop, Resume, SettingsLeave, NextRound, StorySkip, StoryNext }),
+                    StartMatch, ConfirmCharacter, BackCharacter, CloseMission, BuyTools, CloseShop, Resume, SettingsLeave, NextRound, StorySkip, StoryNext,
+                    LockpickMinus, LockpickPlus, WrenchMinus, WrenchPlus }),
                 (typeof(Label), new[] { MenuStatus, Version, LobbyRoomCode, LobbyRoomHint, LobbyPlayerCount, LobbyRole, LobbyCaption, RoomStatus,
                     RunnerStats, TechnicianStats, CarrierStats, RunnerFlavour, TechnicianFlavour, CarrierFlavour, Timer, RoundInfo, CompletionTime,
                     CashValue, ToolsValue, EventText, GuardEyeText, DepositQueue, DepositProtected, DepositWarning, Prompt, StaminaText, CarriedValue,
                     SecuredValue, BriefingTitle, BriefingLine, BriefingItems, BriefingCash, BriefingWeather, BriefingCountdown, MissionCompletion,
                     MissionBackpack, MissionValues, ShopSummary, SettingsEyebrow, ResultsHeading, MatchScore, ResultsDaiCa, RewardStatus,
                     VictoryHeading, VictoryTitle, VictoryWinner, VictorySubtitle, VictoryDaiCa,
-                    StoryCaption, StorySpeaker, StoryLine, StoryGloss, StoryProgress, TipText }),
+                    StoryCaption, StorySpeaker, StoryLine, StoryGloss, StoryProgress, TipText,
+                    LockpickPrice, WrenchPrice, LockpickSubtotal, WrenchSubtotal, ShopCash, ShopTotal, ShopRemaining, ShopSlots }),
                 (typeof(TextField), new[] { PlayerName, RoomCode, LanAddress }),
                 (typeof(IntegerField), new[] { LockpickCount, WrenchCount }),
                 (typeof(ProgressBar), new[] { TheftProgress, CollectionProgress, Stamina }),
+                (typeof(CountdownRing), new[] { CountdownRing }),
                 (typeof(Slider), new[] { MasterVolume, MusicVolume, SfxVolume, MouseSensitivity }));
 
             static IReadOnlyDictionary<string, Type> Map(params (Type type, string[] names)[] groups)
@@ -105,7 +113,7 @@ namespace HelmetHustle
         {
             public const string Hidden = "hidden", LeaveButton = "leave-button", Selected = "selected", IsReady = "is-ready",
                 Complete = "complete", TimerLow = "timer--low", StaminaLocked = "stamina-bar--locked", Chase = "guard-eye--chase",
-                AlertEyebrow = "eyebrow--alert", OwnRow = "results-row--own";
+                AlertEyebrow = "eyebrow--alert", OwnRow = "results-row--own", ProductActive = "product-card--active", ShopInvalid = "shop-invalid";
         }
 
         enum RoomKind { None, Solo, OnlineHost, OnlineJoin, LanHost, LanJoin }
@@ -144,7 +152,17 @@ namespace HelmetHustle
         Label resultsHeading, matchScore, resultsDaiCa, rewardStatus, victoryHeading, victoryTitle, victoryWinner, victorySubtitle, victoryDaiCa;
         TextField nameInput, addressInput, codeInput;
         IntegerField lockpickCount, wrenchCount;
+        VisualElement lockpickCard, wrenchCard;
+        Label lockpickPrice, wrenchPrice, lockpickSubtotal, wrenchSubtotal, shopCash, shopTotal, shopRemaining, shopSlots;
+        Button buyToolsButton;
+        // Set when Purchase sends an order; cleared when the Shop opens again, so one click sends one order.
+        bool shopOrderSent;
         ProgressBar theft, collection, stamina;
+        CountdownRing countdownRing;
+        // Client-side bookkeeping for the countdown ring: which interaction it is drawing, where its trunk-unlock
+        // milestone sits, and how long the current Caught / Slip lasts (read once when the host changes it).
+        double ringActionStart = -1, stunSeenUntil, stunTotal;
+        float ringMilestone = -1f;
         Slider masterVolume, musicVolume, sfxVolume, mouseSensitivity;
         Button resetConnection, readyButton, startButton, nextRoundButton, resumeButton, settingsLeave;
         Button[] connectButtons;
@@ -228,6 +246,7 @@ namespace HelmetHustle
             depositPanel = Find<VisualElement>(Names.DepositPanel); depositQueue = Find<Label>(Names.DepositQueue);
             depositProtected = Find<Label>(Names.DepositProtected); depositWarning = Find<Label>(Names.DepositWarning);
             prompt = Find<Label>(Names.Prompt); theft = Find<ProgressBar>(Names.TheftProgress); collection = Find<ProgressBar>(Names.CollectionProgress);
+            countdownRing = Find<CountdownRing>(Names.CountdownRing);
             staminaText = Find<Label>(Names.StaminaText); stamina = Find<ProgressBar>(Names.Stamina); backpackSlots = Find<VisualElement>(Names.BackpackSlots);
             carriedValue = Find<Label>(Names.CarriedValue); securedValue = Find<Label>(Names.SecuredValue);
 
@@ -237,6 +256,11 @@ namespace HelmetHustle
             missionItemRows = Find<VisualElement>(Names.MissionItemRows); missionCompletion = Find<Label>(Names.MissionCompletion);
             missionBackpack = Find<Label>(Names.MissionBackpack); missionValues = Find<Label>(Names.MissionValues);
             shopSummary = Find<Label>(Names.ShopSummary); lockpickCount = Find<IntegerField>(Names.LockpickCount); wrenchCount = Find<IntegerField>(Names.WrenchCount);
+            lockpickCard = Find<VisualElement>(Names.LockpickCard); wrenchCard = Find<VisualElement>(Names.WrenchCard);
+            lockpickPrice = Find<Label>(Names.LockpickPrice); wrenchPrice = Find<Label>(Names.WrenchPrice);
+            lockpickSubtotal = Find<Label>(Names.LockpickSubtotal); wrenchSubtotal = Find<Label>(Names.WrenchSubtotal);
+            shopCash = Find<Label>(Names.ShopCash); shopTotal = Find<Label>(Names.ShopTotal); shopRemaining = Find<Label>(Names.ShopRemaining);
+            shopSlots = Find<Label>(Names.ShopSlots); buyToolsButton = Find<Button>(Names.BuyTools);
 
             settingsEyebrow = Find<Label>(Names.SettingsEyebrow); resumeButton = Find<Button>(Names.Resume); settingsLeave = Find<Button>(Names.SettingsLeave);
             masterVolume = Find<Slider>(Names.MasterVolume); musicVolume = Find<Slider>(Names.MusicVolume); sfxVolume = Find<Slider>(Names.SfxVolume);
@@ -272,6 +296,12 @@ namespace HelmetHustle
             OnClick(Names.CloseMission, ToggleMissionList);
             OnClick(Names.BuyTools, BuyTools);
             OnClick(Names.CloseShop, () => shopOpen = false);
+            OnClick(Names.LockpickMinus, () => StepQuantity(lockpickCount, -1));
+            OnClick(Names.LockpickPlus, () => StepQuantity(lockpickCount, 1));
+            OnClick(Names.WrenchMinus, () => StepQuantity(wrenchCount, -1));
+            OnClick(Names.WrenchPlus, () => StepQuantity(wrenchCount, 1));
+            BindQuantity(lockpickCount);
+            BindQuantity(wrenchCount);
             OnClick(Names.Resume, () => SetSettingsOpen(false));
             OnClick(Names.StoryNext, AdvanceStory);
             OnClick(Names.StorySkip, EndStory);
@@ -308,8 +338,8 @@ namespace HelmetHustle
             if (nameInput != null && HustleConnection.Instance != null) nameInput.value = HustleConnection.Instance.PlayerName;
             if (addressInput != null) addressInput.value = "127.0.0.1";
             if (codeInput != null) codeInput.textEdition.placeholder = "Room code";
-            if (lockpickCount != null) lockpickCount.value = 1;
-            if (wrenchCount != null) wrenchCount.value = 1;
+            lockpickCount?.SetValueWithoutNotify(1);
+            wrenchCount?.SetValueWithoutNotify(1);
             SetText(Find<Label>(Names.Version), "v" + Application.version);
         }
 
@@ -407,20 +437,45 @@ namespace HelmetHustle
 
         public void OpenShop()
         {
-            shopOpen = true; missionOpen = false; settingsOpen = false;
-            if (lockpickCount != null) lockpickCount.value = 1;
-            if (wrenchCount != null) wrenchCount.value = 1;
+            shopOpen = true; missionOpen = false; settingsOpen = false; shopOrderSent = false;
+            lockpickCount?.SetValueWithoutNotify(1);
+            wrenchCount?.SetValueWithoutNotify(1);
             var match = HustleMatch.Instance;
             if (match == null) return;
-            if (lockpickCount != null) lockpickCount.label = $"Lockpicks  ·  {match.config.lockpickPrice} Cash each";
-            if (wrenchCount != null) wrenchCount.label = $"Wrenches  ·  {match.config.wrenchPrice} Cash each";
             RefreshShopSummary(match);
+        }
+
+        // Typed input: the field keeps whatever IntegerField parsed (it ignores text that is not a number);
+        // negative or oversized values are clamped here, so an order is always 0..MaxShopQuantity per tool.
+        void BindQuantity(IntegerField field)
+        {
+            if (field == null) return;
+            field.RegisterValueChangedCallback(change =>
+            {
+                var clamped = ClampShopQuantity(change.newValue);
+                if (clamped != change.newValue) field.SetValueWithoutNotify(clamped);
+                if (HustleMatch.Instance != null) RefreshShopSummary(HustleMatch.Instance);
+            });
+            // Leaving an emptied field shows 0 instead of a blank box.
+            field.RegisterCallback<FocusOutEvent>(_ => field.SetValueWithoutNotify(ClampShopQuantity(field.value)));
+        }
+
+        void StepQuantity(IntegerField field, int delta)
+        {
+            if (field == null || shopOrderSent) return;
+            field.value = ClampShopQuantity((long)field.value + delta);
         }
 
         void BuyTools()
         {
-            if (HustleMatch.Instance != null)
-                HustleMatch.Instance.BuyToolsRpc(Mathf.Max(0, lockpickCount != null ? lockpickCount.value : 0), Mathf.Max(0, wrenchCount != null ? wrenchCount.value : 0));
+            var match = HustleMatch.Instance;
+            if (match == null || shopOrderSent) return;
+            var quote = CurrentShopQuote(match);
+            // The host checks the order again (HustleMatch.BuyToolsRpc); this only avoids sending one we know is invalid.
+            if (!quote.Valid) { RefreshShopSummary(match); return; }
+            shopOrderSent = true;
+            buyToolsButton?.SetEnabled(false);
+            match.BuyToolsRpc(quote.Lockpicks, quote.Wrenches);
             shopOpen = false;
         }
 
@@ -509,7 +564,7 @@ namespace HelmetHustle
             Cursor.lockState = modal ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = modal;
             if (phase == RoundPhase.Playing) UpdateRoundFrame(match);
-            else Show(briefing, false);
+            else { Show(briefing, false); Show(countdownRing, false); }
             if (phase == RoundPhase.Results && !resultsBuilt) RefreshResults(match, manager, finished);
 
             if (Time.unscaledTime < nextRefresh) return;
@@ -540,6 +595,96 @@ namespace HelmetHustle
             if (shopOpen) RefreshShopSummary(match);
         }
 
+        // ---- Countdown ring (post-submission polish): every short timer except the round clock -------------------
+        public static readonly Color RingCaught = new Color(.90f, .23f, .21f), RingSlip = new Color(.98f, .78f, .18f),
+            RingAction = new Color(.96f, .56f, .16f), RingSteal = new Color(.86f, .27f, .55f),
+            RingShop = new Color(.25f, .58f, .96f), RingDeposit = new Color(.26f, .74f, .42f);
+
+        public readonly struct Countdown
+        {
+            public readonly bool Show;
+            public readonly float Elapsed, SecondsLeft, Milestone;
+            public readonly string Caption;
+            public readonly Color Color;
+            public Countdown(float elapsed, float left, string caption, Color color, float milestone = -1f)
+            { Show = true; Elapsed = elapsed; SecondsLeft = left; Caption = caption; Color = color; Milestone = milestone; }
+        }
+
+        static bool Running(double now, double start, double duration) => duration > 0 && now < start + duration;
+        static Countdown Timed(double now, double start, double duration, string caption, Color color, float milestone = -1f) =>
+            new Countdown(Mathf.Clamp01((float)((now - start) / duration)), (float)(start + duration - now), caption, color, milestone);
+
+        // Picks the one countdown the HUD should draw. Being stopped outranks everything you were doing;
+        // a Hold-E action outranks the Shop and Deposit (you cannot run those at the same time anyway).
+        public static Countdown PickCountdown(double now, double caughtUntil, double slipUntil, double stunTotal,
+            bool interacting, bool stealing, double actionStart, double actionDuration, string actionCaption, float milestone,
+            double shopStart, double shopDuration, double depositStart, double depositDuration)
+        {
+            if (now < caughtUntil && stunTotal > 0) return Timed(now, caughtUntil - stunTotal, stunTotal, "Caught · Guard Room", RingCaught);
+            if (now < slipUntil && stunTotal > 0) return Timed(now, slipUntil - stunTotal, stunTotal, "Slipped", RingSlip);
+            if (interacting && Running(now, actionStart, actionDuration))
+                return Timed(now, actionStart, actionDuration, stealing ? "Pickpocketing" : actionCaption, stealing ? RingSteal : RingAction, stealing ? -1f : milestone);
+            if (Running(now, shopStart, shopDuration)) return Timed(now, shopStart, shopDuration, "Packing your order", RingShop);
+            if (Running(now, depositStart, depositDuration)) return Timed(now, depositStart, depositDuration, "Depositing loot", RingDeposit);
+            return default;
+        }
+
+        // Trunk searches split at the lock: "Unlocking trunk" until the milestone tick, then "Taking Helmet" etc.
+        public static string ActionCaption(InteractionKind kind, bool beforeUnlock, int revealedKind)
+        {
+            switch (kind)
+            {
+                case InteractionKind.Trunk:
+                    if (beforeUnlock) return "Unlocking trunk";
+                    return revealedKind >= 0 && revealedKind < Kinds.Length ? "Taking " + ItemName(Kinds[revealedKind]) : "Searching trunk";
+                case InteractionKind.Raincoat: return "Taking Raincoat";
+                case InteractionKind.Mirror: return "Removing mirror";
+                default: return "Working";
+            }
+        }
+
+        static string ItemName(ItemKind kind) => kind == ItemKind.Helmet ? "Helmet" : kind == ItemKind.Raincoat ? "Raincoat" : "Mirror";
+
+        void UpdateCountdownRing(HustleMatch match)
+        {
+            if (countdownRing == null) return;
+            var player = HustlePlayer.Local;
+            var now = match.Now;
+            double caughtUntil = 0, slipUntil = 0;
+            if (player != null)
+            {
+                var stunned = player.StunnedUntil.Value;
+                // The host only sends "until"; the ring's full length is what was left when that value changed.
+                if (stunned != stunSeenUntil) { stunSeenUntil = stunned; stunTotal = System.Math.Max(0, stunned - now); }
+                if (now < player.RespawnAt.Value) caughtUntil = stunned;
+                else slipUntil = stunned;
+            }
+
+            var target = player != null ? player.Target : null;
+            if (!match.LocalInteracting) ringActionStart = -1;
+            else if (match.LocalInteractionStart != ringActionStart)
+            {
+                // A new Hold-E action: a still-locked trunk gets a tick where the lock opens.
+                ringActionStart = match.LocalInteractionStart;
+                ringMilestone = -1f;
+                if (!match.LocalStealing && target != null && target.interaction == InteractionKind.Trunk && !target.IsOpen &&
+                    match.config != null && match.LocalInteractionDuration > 0)
+                {
+                    var unlock = match.config.trunkUnlockSeconds * (match.LocalState.character == (int)PlayerCharacter.Technician ? match.config.technicianMultiplier : 1f);
+                    ringMilestone = Mathf.Min(1f, (float)(unlock / match.LocalInteractionDuration));
+                }
+            }
+            var elapsedFraction = match.LocalInteractionDuration > 0 ? (float)((now - match.LocalInteractionStart) / match.LocalInteractionDuration) : 0f;
+            var beforeUnlock = ringMilestone > 0f && elapsedFraction < ringMilestone && (target == null || !target.IsOpen);
+            var caption = target != null ? ActionCaption(target.interaction, beforeUnlock, target.RevealedKind) : "Working";
+
+            var ring = PickCountdown(now, caughtUntil, slipUntil, stunTotal, match.LocalInteracting, match.LocalStealing,
+                match.LocalInteractionStart, match.LocalInteractionDuration, caption, ringMilestone,
+                match.LocalShopStart, match.LocalShopDuration, match.LocalDepositStart, match.LocalDepositDuration);
+            Show(countdownRing, ring.Show);
+            if (ring.Show) countdownRing.Set(ring.Elapsed, ring.SecondsLeft, ring.Caption, ring.Color, ring.Milestone);
+        }
+
         // Every frame during a round: the local action bars and the briefing fade.
         void UpdateRoundFrame(HustleMatch match)
         {
@@ -551,6 +696,7 @@ namespace HelmetHustle
             if (theft != null) theft.value = match.LocalStealing ? progress : 0;
             Show(collection, collecting);
             Show(theft, match.LocalStealing);
+            UpdateCountdownRing(match);
 
             if (match.RoundNumber.Value != briefedRound)
             {
@@ -813,7 +959,7 @@ namespace HelmetHustle
             SetText(roundInfo, $"ROUND {match.RoundNumber.Value} · {WeatherName(match.Weather.Value).ToUpperInvariant()}");
 
             var required = Required(match);
-            RebuildItemRows(itemListRows, ref itemRowsKey, required, state.deposited);
+            RebuildItemRows(itemListRows, ref itemRowsKey, required, state.deposited, state.items);
             var completion = "Completion time: " + (match.Registered && state.completionTime >= 0 ? FormatSeconds(state.completionTime) : "–");
             SetText(completionTime, completion);
             SetText(cashValue, "Cash " + FormatNumber(state.cash));
@@ -840,7 +986,7 @@ namespace HelmetHustle
             RebuildSlots(state, capacity);
 
             var promptText = player != null && match.Now < player.StunnedUntil.Value
-                ? "CAUGHT — released in " + Mathf.CeilToInt((float)(player.StunnedUntil.Value - match.Now)) + " s"
+                ? (match.Now < player.RespawnAt.Value ? "CAUGHT — held in the Guard Room" : "SLIPPED — getting back up")
                 : player != null ? player.Prompt : "";
             SetText(prompt, promptText);
             Show(prompt, !string.IsNullOrEmpty(promptText));
@@ -861,7 +1007,7 @@ namespace HelmetHustle
             UpdateTip(match, player, alert, required, state);
 
             if (!missionOpen) return;
-            RebuildItemRows(missionItemRows, ref missionRowsKey, required, state.deposited);
+            RebuildItemRows(missionItemRows, ref missionRowsKey, required, state.deposited, state.items);
             SetText(missionCompletion, completion);
             SetText(missionBackpack, BackpackSummary(state, used, capacity));
             SetText(missionValues, $"Carried Loot Value {FormatNumber(carried)} (lost on Capture)  ·  Secured Loot Value {FormatNumber(secured)}");
@@ -879,10 +1025,13 @@ namespace HelmetHustle
 
         static int[] Required(HustleMatch match) => new[] { match.RequiredHelmets.Value, match.RequiredRaincoats.Value, match.RequiredMirrors.Value };
 
-        static void RebuildItemRows(VisualElement container, ref string key, int[] required, LootEntry[] deposited)
+        // Secured (deposited) progress is the official Item List count (GDD 1.2 E: only deposited loot scores);
+        // the "+N carried" tag shows this player's own backpack loot of that type, which is still at risk.
+        static void RebuildItemRows(VisualElement container, ref string key, int[] required, LootEntry[] deposited, LootEntry[] carried)
         {
             if (container == null) return;
-            var next = string.Join(",", required) + "|" + string.Join(",", deposited.Select(d => d.kind + ":" + d.value));
+            var next = string.Join(",", required) + "|" + string.Join(",", deposited.Select(d => d.kind + ":" + d.value)) +
+                "|" + string.Join(",", Kinds.Select(k => CarriedCount(carried, k)));
             if (next == key) return;
             key = next;
             container.Clear();
@@ -890,10 +1039,14 @@ namespace HelmetHustle
             {
                 var values = DepositedValues(deposited, Kinds[i]);
                 var row = NewBox("item-row");
+                row.Add(NewBox("icon", "icon--" + Kinds[i].ToString().ToLowerInvariant()));
                 row.Add(NewLabel(Kinds[i].ToString(), "item-row__name"));
                 var count = NewLabel(ItemCount(values.Length, required[i]), "item-row__count");
                 count.EnableInClassList(Classes.Complete, required[i] > 0 && values.Length >= required[i]);
                 row.Add(count);
+                var carriedTag = NewLabel(CarriedTag(CarriedCount(carried, Kinds[i])), "item-row__carried");
+                carriedTag.EnableInClassList(Classes.Hidden, carriedTag.text.Length == 0);
+                row.Add(carriedTag);
                 row.Add(NewLabel(ItemValues(values), "item-row__values"));
                 container.Add(row);
             }
@@ -999,15 +1152,39 @@ namespace HelmetHustle
             }
         }
 
+        ShopQuote CurrentShopQuote(HustleMatch match)
+        {
+            var state = match.LocalState;
+            var free = Mathf.Max(1, state.capacity) - (state.items.Length + state.lockpicks + state.wrenches);
+            return QuoteShopOrder(lockpickCount != null ? lockpickCount.value : 0, wrenchCount != null ? wrenchCount.value : 0,
+                match.config.lockpickPrice, match.config.wrenchPrice, state.cash, free);
+        }
+
         void RefreshShopSummary(HustleMatch match)
         {
-            if (shopSummary == null || match == null) return;
+            if (match == null) return;
             var config = match.config;
-            var lockpicks = Mathf.Max(0, lockpickCount != null ? lockpickCount.value : 0);
-            var wrenches = Mathf.Max(0, wrenchCount != null ? wrenchCount.value : 0);
-            var cost = lockpicks * config.lockpickPrice + wrenches * config.wrenchPrice;
-            SetText(shopSummary, $"Lockpick {config.lockpickPrice} Cash  ·  Wrench {config.wrenchPrice} Cash  ·  this order {cost} Cash  ·  you have {FormatNumber(match.LocalState.cash)} Cash\n" +
-                "Tools use backpack slots and do not carry over to the next round.");
+            var quote = CurrentShopQuote(match);
+            SetText(shopCash, "Available Cash: " + FormatNumber(match.LocalState.cash));
+            SetText(lockpickPrice, FormatNumber(config.lockpickPrice) + " Cash each");
+            SetText(wrenchPrice, FormatNumber(config.wrenchPrice) + " Cash each");
+            SetText(lockpickSubtotal, "Subtotal: " + FormatNumber(quote.LockpickSubtotal) + " Cash");
+            SetText(wrenchSubtotal, "Subtotal: " + FormatNumber(quote.WrenchSubtotal) + " Cash");
+            lockpickCard?.EnableInClassList(Classes.ProductActive, quote.Lockpicks > 0);
+            wrenchCard?.EnableInClassList(Classes.ProductActive, quote.Wrenches > 0);
+            SetText(shopTotal, "Total: " + FormatNumber(quote.Total) + " Cash");
+            SetText(shopRemaining, "Remaining Cash: " + FormatNumber(quote.Remaining));
+            shopRemaining?.EnableInClassList(Classes.ShopInvalid, quote.Remaining < 0);
+            SetText(shopSlots, $"Backpack slots: {quote.SlotsNeeded} needed  ·  {Mathf.Max(0, quote.FreeSlots)} free");
+            shopSlots?.EnableInClassList(Classes.ShopInvalid, quote.SlotsNeeded > quote.FreeSlots);
+            var seconds = config.shopBaseSeconds + config.shopItemSeconds * quote.SlotsNeeded;
+            SetText(shopSummary, quote.Valid
+                ? $"Packing takes {seconds.ToString("0.0", Culture)} s: stay at the kiosk. Tools use backpack slots and do not carry over to the next round."
+                : quote.Problem);
+            shopSummary?.EnableInClassList(Classes.ShopInvalid, !quote.Valid);
+            buyToolsButton?.SetEnabled(quote.Valid && !shopOrderSent);
+            lockpickCount?.SetEnabled(!shopOrderSent);
+            wrenchCount?.SetEnabled(!shopOrderSent);
         }
 
         static string BackpackSummary(PrivateState state, int used, int capacity)
@@ -1078,6 +1255,40 @@ namespace HelmetHustle
 
         public static int[] DepositedValues(IEnumerable<LootEntry> deposited, ItemKind kind) =>
             deposited == null ? Array.Empty<int>() : deposited.Where(d => d != null && d.kind == (int)kind).Select(d => d.value).ToArray();
+
+        public const int MaxShopQuantity = 99;
+
+        public static int ClampShopQuantity(long quantity) => (int)Math.Max(0, Math.Min(MaxShopQuantity, quantity));
+
+        public readonly struct ShopQuote
+        {
+            public readonly int Lockpicks, Wrenches, LockpickSubtotal, WrenchSubtotal, Total, Remaining, SlotsNeeded, FreeSlots;
+            public readonly string Problem;
+            public bool Valid => Problem == null;
+            public ShopQuote(int lockpicks, int wrenches, int lockpickSubtotal, int wrenchSubtotal, int total, int remaining, int slotsNeeded, int freeSlots, string problem)
+            {
+                Lockpicks = lockpicks; Wrenches = wrenches; LockpickSubtotal = lockpickSubtotal; WrenchSubtotal = wrenchSubtotal; Total = total;
+                Remaining = remaining; SlotsNeeded = slotsNeeded; FreeSlots = freeSlots; Problem = problem;
+            }
+        }
+
+        // Mirrors Gdd33RoundModel.CanBuy (Cash and backpack slots) for the Shop screen; the host still decides.
+        public static ShopQuote QuoteShopOrder(long lockpicks, long wrenches, int lockpickPrice, int wrenchPrice, int cash, int freeSlots)
+        {
+            var l = ClampShopQuantity(lockpicks); var w = ClampShopQuantity(wrenches);
+            var lockpickSubtotal = l * Math.Max(0, lockpickPrice); var wrenchSubtotal = w * Math.Max(0, wrenchPrice);
+            var total = lockpickSubtotal + wrenchSubtotal; var slots = l + w;
+            string problem = null;
+            if (slots == 0) problem = "Choose at least one tool.";
+            else if (total > cash) problem = $"Not enough Cash: this order costs {FormatNumber(total)}, you have {FormatNumber(cash)}.";
+            else if (slots > freeSlots) problem = $"Not enough backpack space: {slots} slots needed, {Math.Max(0, freeSlots)} free.";
+            return new ShopQuote(l, w, lockpickSubtotal, wrenchSubtotal, total, cash - total, slots, freeSlots, problem);
+        }
+
+        public static int CarriedCount(IEnumerable<LootEntry> carried, ItemKind kind) =>
+            carried == null ? 0 : carried.Count(c => c != null && c.kind == (int)kind);
+
+        public static string CarriedTag(int carried) => carried > 0 ? $"+{carried} carried" : "";
 
         public static string ItemCount(int have, int need) => need > 0 && have >= need ? $"{have}/{need} ✓" : $"{have}/{need}";
 

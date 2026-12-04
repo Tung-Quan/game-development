@@ -16,6 +16,7 @@ namespace HelmetHustle
         static readonly Dictionary<PrimitiveType, Mesh> meshes = new Dictionary<PrimitiveType, Mesh>();
         readonly Transform owner, root, torso, head, leftArm, rightArm, leftElbow, rightElbow, leftLeg, rightLeg, leftKnee, rightKnee;
         readonly (Renderer renderer, bool hidden)[] originals;
+        readonly bool guard;
         Vector3 previousPosition;
         float speed;
 
@@ -43,20 +44,19 @@ namespace HelmetHustle
             leftKnee = Joint(leftLeg, "Left knee", new Vector3(0, -.39f, 0));
             rightKnee = Joint(rightLeg, "Right knee", new Vector3(0, -.39f, 0));
 
-            var guard = role == CrewRole.Guard;
+            guard = role == CrewRole.Guard;
+            if (guard) { BuildGuard(); return; }
             var jacket = role switch
             {
                 CrewRole.Runner => Tint(36, 106, 132),
                 CrewRole.Technician => Tint(129, 64, 49),
-                CrewRole.Carrier => Tint(75, 99, 62),
-                _ => Tint(39, 59, 78)
+                _ => Tint(75, 99, 62)
             };
             var accent = role switch
             {
                 CrewRole.Runner => Tint(116, 221, 203),
                 CrewRole.Technician => Tint(249, 183, 92),
-                CrewRole.Carrier => Tint(208, 175, 104),
-                _ => Tint(209, 235, 48)
+                _ => Tint(208, 175, 104)
             };
             var dark = Tint(38, 43, 52);
             var skin = role == CrewRole.Carrier ? Tint(161, 106, 76) : Tint(208, 147, 104);
@@ -67,8 +67,8 @@ namespace HelmetHustle
             Part(torso, "Jacket", box, new Vector3(0, .24f, 0), new Vector3(width, .48f, .23f), jacket, local);
             Part(torso, "Hem", box, new Vector3(0, .025f, .005f), new Vector3(width + .012f, .065f, .244f), dark, local);
             Part(torso, "Collar", box, new Vector3(0, .47f, .01f), new Vector3(.20f, .07f, .19f), accent, local);
-            Part(head, "Face", guard ? sphere : box, Vector3.zero, new Vector3(.215f, .235f, .195f), skin, local);
-            Part(head, "Hair", guard ? sphere : box, new Vector3(0, .092f, -.016f), new Vector3(.226f, .080f, .216f), hair, local);
+            Part(head, "Face", box, Vector3.zero, new Vector3(.215f, .235f, .195f), skin, local);
+            Part(head, "Hair", box, new Vector3(0, .092f, -.016f), new Vector3(.226f, .080f, .216f), hair, local);
             for (var sign = -1; sign <= 1; sign += 2)
             {
                 Part(head, "Eye", box, new Vector3(sign * .052f, .018f, .099f), new Vector3(.028f, .024f, .008f), hair, local);
@@ -77,38 +77,19 @@ namespace HelmetHustle
                 var elbow = sign < 0 ? leftElbow : rightElbow;
                 var leg = sign < 0 ? leftLeg : rightLeg;
                 var knee = sign < 0 ? leftKnee : rightKnee;
-                Part(arm, "Sleeve", guard ? sphere : box, new Vector3(0, -.115f, 0), new Vector3(.126f, .275f, .132f), jacket, local);
-                Part(elbow, "Forearm", guard ? sphere : box, new Vector3(0, -.099f, 0), new Vector3(.094f, .208f, .103f), guard ? jacket : skin, local);
+                Part(arm, "Sleeve", box, new Vector3(0, -.115f, 0), new Vector3(.126f, .275f, .132f), jacket, local);
+                Part(elbow, "Forearm", box, new Vector3(0, -.099f, 0), new Vector3(.094f, .208f, .103f), skin, local);
                 Part(elbow, "Hand", sphere, new Vector3(0, -.222f, .005f), new Vector3(.106f, .121f, .106f), skin, local);
-                Part(leg, "Trousers", guard ? sphere : box, new Vector3(0, -.18f, 0), new Vector3(.162f, .402f, .174f), dark, local);
-                Part(knee, "Shin", guard ? sphere : box, new Vector3(0, -.178f, 0), new Vector3(.13f, .376f, .141f), dark, local);
-                Part(knee, "Shoe", guard ? sphere : box, new Vector3(0, -.407f, .047f), new Vector3(.157f, .13f, .25f), guard ? dark : accent, local);
+                Part(leg, "Trousers", box, new Vector3(0, -.18f, 0), new Vector3(.162f, .402f, .174f), dark, local);
+                Part(knee, "Shin", box, new Vector3(0, -.178f, 0), new Vector3(.13f, .376f, .141f), dark, local);
+                Part(knee, "Shoe", box, new Vector3(0, -.407f, .047f), new Vector3(.157f, .13f, .25f), accent, local);
             }
 
-            if (guard || role == CrewRole.Runner)
+            if (role == CrewRole.Runner)
             {
-                Part(head, "Cap", guard ? sphere : box, new Vector3(0, .132f, .008f), new Vector3(.244f, .078f, .229f), jacket, local);
-                Part(head, "Cap bill", guard ? sphere : box, new Vector3(0, .106f, .125f), new Vector3(.224f, .023f, .139f), guard ? dark : accent, local);
+                Part(head, "Cap", box, new Vector3(0, .132f, .008f), new Vector3(.244f, .078f, .229f), jacket, local);
+                Part(head, "Cap bill", box, new Vector3(0, .106f, .125f), new Vector3(.224f, .023f, .139f), accent, local);
             }
-            if (guard)
-            {
-                var reflective = Tint(211, 224, 222);
-                Part(torso, "Safety vest", box, new Vector3(0, .25f, .005f), new Vector3(.382f, .40f, .25f), accent, local);
-                Part(torso, "Reflective waist", box, new Vector3(0, .14f, .005f), new Vector3(.389f, .042f, .257f), reflective, local);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Part(torso, "Reflective shoulder", box, new Vector3(side * .12f, .32f, .005f), new Vector3(.035f, .25f, .26f), reflective, local);
-                    Part(head, "Eye white", sphere, new Vector3(side * .052f, .023f, .092f), new Vector3(.041f, .037f, .024f), Tint(245,245,235), local);
-                    Part(head, "Pupil", sphere, new Vector3(side * .052f, .023f, .107f), new Vector3(.019f, .023f, .012f), hair, local);
-                    Part(head, "Moustache", sphere, new Vector3(side * .025f, -.045f, .095f), new Vector3(.060f, .021f, .035f), hair, local);
-                }
-                Part(head, "Nose", sphere, new Vector3(0, -.014f, .102f), new Vector3(.052f, .064f, .067f), skin, local);
-                Part(torso, "Vest zip", box, new Vector3(0, .27f, .134f), new Vector3(.016f, .34f, .009f), dark, local);
-                Part(torso, "Badge", box, new Vector3(-.10f, .38f, .121f), new Vector3(.071f, .075f, .017f), accent, local);
-                Part(torso, "Radio", box, new Vector3(.115f, .355f, .125f), new Vector3(.07f, .136f, .045f), dark, local);
-                Part(torso, "Antenna", box, new Vector3(.134f, .462f, .127f), new Vector3(.018f, .101f, .025f), dark, local);
-            }
-            else
             {
                 var packWidth = role == CrewRole.Carrier ? .41f : .31f;
                 var packDepth = role == CrewRole.Carrier ? .23f : .15f;
@@ -118,6 +99,85 @@ namespace HelmetHustle
                 Part(torso, "Strap R", box, new Vector3(.106f, .27f, .123f), new Vector3(.04f, .394f, .025f), dark, local);
                 if (role == CrewRole.Technician)
                     Part(head, "Safety glasses", box, new Vector3(0, .024f, .108f), new Vector3(.218f, .056f, .027f), accent, local);
+            }
+        }
+
+        // Parking guard: light-blue uniform shirt, navy trousers, belt, peaked cap and an open hi-vis vest.
+        // Capsule limbs overlap across the joints so the silhouette reads as one figure instead of beads.
+        void BuildGuard()
+        {
+            var shirt = Tint(146, 178, 204);
+            var shirtShade = Tint(118, 150, 180);
+            var trousers = Tint(37, 49, 72);
+            var capNavy = Tint(31, 42, 64);
+            var black = Tint(27, 28, 31);
+            var belt = Tint(43, 34, 28);
+            var brass = Tint(201, 164, 76);
+            var vest = Tint(202, 222, 70);
+            var reflective = Tint(214, 224, 222);
+            var skin = Tint(204, 145, 104);
+            var hair = Tint(36, 31, 29);
+            var box = PrimitiveType.Cube;
+            var sphere = PrimitiveType.Sphere;
+            var capsule = PrimitiveType.Capsule;
+            var cylinder = PrimitiveType.Cylinder;
+
+            // Torso tapers from shoulders to waist; the shoulder capsule rounds the top corners.
+            Part(torso, "Pelvis", box, new Vector3(0, .02f, 0), new Vector3(.33f, .16f, .205f), trousers, false);
+            Part(torso, "Belt", box, new Vector3(0, .09f, 0), new Vector3(.345f, .05f, .215f), belt, false);
+            Part(torso, "Buckle", box, new Vector3(0, .09f, .109f), new Vector3(.06f, .038f, .008f), brass, false);
+            Part(torso, "Shirt waist", box, new Vector3(0, .21f, 0), new Vector3(.335f, .20f, .205f), shirt, false);
+            Part(torso, "Shirt chest", box, new Vector3(0, .36f, 0), new Vector3(.385f, .19f, .23f), shirt, false);
+            Part(torso, "Shoulders", capsule, new Vector3(0, .435f, 0), new Vector3(.15f, .235f, .15f), shirt, false).localEulerAngles = new Vector3(0, 0, 90);
+            Part(torso, "Collar", box, new Vector3(0, .495f, .012f), new Vector3(.17f, .05f, .15f), shirtShade, false);
+            Part(torso, "Baton", capsule, new Vector3(-.19f, 0, .05f), new Vector3(.038f, .12f, .038f), black, false);
+
+            // Open vest: two front panels, sides and back, with reflective bands.
+            for (var side = -1; side <= 1; side += 2)
+            {
+                Part(torso, "Vest front", box, new Vector3(side * .11f, .30f, .118f), new Vector3(.15f, .31f, .012f), vest, false);
+                Part(torso, "Vest side", box, new Vector3(side * .2f, .30f, 0), new Vector3(.012f, .31f, .235f), vest, false);
+                Part(torso, "Vest band", box, new Vector3(side * .11f, .22f, .125f), new Vector3(.15f, .03f, .004f), reflective, false);
+                Part(torso, "Vest brace", box, new Vector3(side * .11f, .37f, .125f), new Vector3(.03f, .13f, .004f), reflective, false);
+            }
+            Part(torso, "Vest back", box, new Vector3(0, .30f, -.118f), new Vector3(.40f, .31f, .012f), vest, false);
+            Part(torso, "Vest back band", box, new Vector3(0, .22f, -.125f), new Vector3(.40f, .03f, .004f), reflective, false);
+            Part(torso, "Badge", box, new Vector3(-.11f, .40f, .126f), new Vector3(.045f, .055f, .006f), brass, false);
+            Part(torso, "Radio", box, new Vector3(.12f, .40f, .135f), new Vector3(.052f, .09f, .034f), black, false);
+            Part(torso, "Antenna", cylinder, new Vector3(.135f, .47f, .135f), new Vector3(.012f, .035f, .012f), black, false);
+
+            // Head, neck and peaked cap.
+            Part(head, "Neck", cylinder, new Vector3(0, -.10f, -.005f), new Vector3(.09f, .05f, .09f), skin, false);
+            Part(head, "Face", sphere, Vector3.zero, new Vector3(.20f, .235f, .205f), skin, false);
+            Part(head, "Hair", sphere, new Vector3(0, .035f, -.035f), new Vector3(.205f, .17f, .19f), hair, false);
+            Part(head, "Nose", sphere, new Vector3(0, -.012f, .1f), new Vector3(.042f, .052f, .05f), skin, false);
+            Part(head, "Moustache", box, new Vector3(0, -.047f, .096f), new Vector3(.08f, .017f, .02f), hair, false);
+            for (var side = -1; side <= 1; side += 2)
+            {
+                Part(head, "Ear", sphere, new Vector3(side * .1f, -.012f, -.01f), new Vector3(.04f, .055f, .04f), skin, false);
+                Part(head, "Eye white", sphere, new Vector3(side * .045f, .02f, .09f), new Vector3(.034f, .026f, .02f), Tint(242, 240, 230), false);
+                Part(head, "Pupil", sphere, new Vector3(side * .045f, .02f, .1f), new Vector3(.016f, .02f, .01f), hair, false);
+                Part(head, "Brow", box, new Vector3(side * .046f, .052f, .097f), new Vector3(.048f, .011f, .012f), hair, false);
+            }
+            Part(head, "Cap band", cylinder, new Vector3(0, .098f, 0), new Vector3(.218f, .03f, .218f), black, false);
+            Part(head, "Cap crown", cylinder, new Vector3(0, .135f, .01f), new Vector3(.25f, .018f, .262f), capNavy, false);
+            Part(head, "Cap bill", box, new Vector3(0, .082f, .118f), new Vector3(.19f, .012f, .095f), black, false).localEulerAngles = new Vector3(14, 0, 0);
+            Part(head, "Cap badge", box, new Vector3(0, .108f, .11f), new Vector3(.04f, .032f, .008f), brass, false);
+
+            for (var sign = -1; sign <= 1; sign += 2)
+            {
+                var arm = sign < 0 ? leftArm : rightArm;
+                var elbow = sign < 0 ? leftElbow : rightElbow;
+                var leg = sign < 0 ? leftLeg : rightLeg;
+                var knee = sign < 0 ? leftKnee : rightKnee;
+                Part(arm, "Upper arm", capsule, new Vector3(0, -.12f, 0), new Vector3(.12f, .15f, .12f), shirt, false);
+                Part(elbow, "Forearm", capsule, new Vector3(0, -.095f, 0), new Vector3(.1f, .12f, .1f), shirt, false);
+                Part(elbow, "Cuff", cylinder, new Vector3(0, -.175f, 0), new Vector3(.104f, .014f, .104f), shirtShade, false);
+                Part(elbow, "Hand", sphere, new Vector3(0, -.225f, .005f), new Vector3(.088f, .105f, .095f), skin, false);
+                Part(leg, "Thigh", capsule, new Vector3(0, -.19f, 0), new Vector3(.165f, .22f, .165f), trousers, false);
+                Part(knee, "Shin", capsule, new Vector3(0, -.19f, 0), new Vector3(.13f, .21f, .13f), trousers, false);
+                Part(knee, "Shoe", box, new Vector3(0, -.43f, .03f), new Vector3(.115f, .08f, .2f), black, false);
+                Part(knee, "Toe cap", sphere, new Vector3(0, -.43f, .125f), new Vector3(.115f, .08f, .09f), black, false);
             }
         }
 
@@ -158,9 +218,17 @@ namespace HelmetHustle
             var bend = 0f; var roll = 0f; var yaw = 0f; var bob = idle * .012f;
             var look = 0f; var armL = 0f; var armR = 0f; var elbowL = 14f; var elbowR = 14f;
             var legL = 0f; var legR = 0f; var kneeL = 0f; var kneeR = 0f;
+            var spread = 9f;
 
             switch (pose)
             {
+                case CrewPose.Idle when guard:
+                    // On duty: thumbs at the belt, slow weight shift from foot to foot.
+                    var shift = (float)Math.Sin(now * .8);
+                    armL = armR = -5f; spread = 16f; elbowL = elbowR = 52f;
+                    roll = shift * 1.6f; kneeL = Mathf.Max(0, shift) * 7f; kneeR = Mathf.Max(0, -shift) * 7f;
+                    bob = idle * .006f - Mathf.Abs(shift) * .006f;
+                    break;
                 case CrewPose.Walk:
                 case CrewPose.Sprint:
                     var fast = pose == CrewPose.Sprint;
@@ -214,7 +282,7 @@ namespace HelmetHustle
             root.localPosition = Vector3.Lerp(root.localPosition, Vector3.up * bob, blend);
             Rotate(torso, bend, yaw, roll, blend);
             Rotate(head, look, -yaw * .55f, 0, blend);
-            Rotate(leftArm, armL, 0, -9, blend); Rotate(rightArm, armR, 0, 9, blend);
+            Rotate(leftArm, armL, 0, -spread, blend); Rotate(rightArm, armR, 0, spread, blend);
             Rotate(leftElbow, -elbowL, 0, 0, blend); Rotate(rightElbow, -elbowR, 0, 0, blend);
             Rotate(leftLeg, legL, 0, 0, blend); Rotate(rightLeg, legR, 0, 0, blend);
             Rotate(leftKnee, kneeL, 0, 0, blend); Rotate(rightKnee, kneeR, 0, 0, blend);
@@ -233,7 +301,7 @@ namespace HelmetHustle
             return joint;
         }
 
-        static void Part(Transform parent, string name, PrimitiveType shape, Vector3 position, Vector3 scale, Color32 color, bool local)
+        static Transform Part(Transform parent, string name, PrimitiveType shape, Vector3 position, Vector3 scale, Color32 color, bool local)
         {
             if (!meshes.TryGetValue(shape, out var mesh) || mesh == null)
             {
@@ -257,6 +325,7 @@ namespace HelmetHustle
             var renderer = part.gameObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             if (local) renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            return part;
         }
     }
 }

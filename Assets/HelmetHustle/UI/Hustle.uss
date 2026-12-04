@@ -136,10 +136,15 @@
 /* ---------- Item List rows (HUD and Tab popup) ---------- */
 .item-rows { margin: 4px 0; }
 .item-row { flex-direction: row; align-items: center; min-height: 22px; }
-.item-row__name { width: 82px; font-size: 16px; }
+.item-row__name { width: 76px; font-size: 16px; }
 .item-row__count { width: 68px; font-size: 16px; -unity-font-style: bold; }
 .item-row__count.complete { color: var(--green); }
-.item-row__values { flex-grow: 1; font-size: 15px; color: var(--ink-soft); white-space: normal; }
+.item-row__values { flex-grow: 1; flex-shrink: 1; font-size: 15px; color: var(--ink-soft); white-space: normal; }
+/* Own backpack loot of this type: shown next to the secured count, never counted toward it (GDD 1.2 E). */
+.item-row__carried { font-size: 12px; -unity-font-style: bold; color: var(--ink); background-color: var(--yellow-soft);
+    border-width: 1px; border-color: var(--yellow); border-radius: 3px; padding: 0 5px; margin-right: 6px; white-space: nowrap; }
+.item-rows--large .item-row__carried { font-size: 14px; }
+.item-list-legend { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
 .item-rows--large .item-row { min-height: 28px; }
 .item-rows--large .item-row__name, .item-rows--large .item-row__count { font-size: 18px; }
 .item-rows--large .item-row__name { width: 100px; }
@@ -179,8 +184,34 @@
 .victory-body > .dai-ca-box { flex-grow: 0; width: 100%; }
 
 /* ---------- Settings / popups ---------- */
-.shop-field .unity-base-field__label { width: 260px; min-width: 260px; }
-.shop-field { margin: 6px 4px; }
+/* ---------- Shop: two product cards (Lockpick | Wrench), quantity steppers, order totals ---------- */
+.shop-window { width: 640px; }
+.shop-window > .window-body { padding: 12px 20px 14px 20px; }
+.shop-cash-row { justify-content: center; margin-bottom: 8px; }
+.shop-cash { font-size: 20px; -unity-font-style: bold; }
+.product-cards { flex-direction: row; justify-content: space-between; }
+.product-card { width: 49%; align-items: center; background-color: var(--card); border-width: 2px; border-color: var(--line); border-radius: 6px;
+    padding: 8px 10px 10px 10px; }
+.product-card--active { border-color: var(--orange); background-color: var(--orange-soft); }
+.product-card__image { width: 118px; height: 118px; border-radius: 6px; background-color: var(--header); -unity-background-scale-mode: scale-to-fit; }
+.product-card__image--lockpick { background-image: url("project://database/Assets/HelmetHustle/UI/Products/product_lockpick.png"); }
+.product-card__image--wrench { background-image: url("project://database/Assets/HelmetHustle/UI/Products/product_wrench.png"); }
+.product-card__name { font-size: 20px; margin-top: 6px; -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/PaytoneOne-UI.asset"); }
+.product-card__desc { font-size: 13px; color: var(--muted); white-space: normal; -unity-text-align: middle-center; min-height: 34px; margin: 2px 0 4px 0; }
+.product-card__price { font-size: 16px; -unity-font-style: bold; color: var(--orange-dark); }
+.product-card__subtotal { font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
+.qty-stepper { flex-direction: row; align-items: center; justify-content: center; margin: 6px 0 2px 0; }
+.screen .unity-button.qty-stepper__button { width: 42px; min-width: 42px; min-height: 40px; height: 40px; margin: 0; padding: 0; font-size: 24px;
+    -unity-font-style: bold; }
+.qty-stepper__field { width: 72px; margin: 0 6px; }
+.qty-stepper__field .unity-base-text-field__input { min-height: 36px; font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.shop-totals { margin-top: 10px; padding: 6px 10px; background-color: var(--card); border-width: 2px; border-color: var(--line-soft); border-radius: 6px; }
+.shop-totals__total { font-size: 18px; -unity-font-style: bold; }
+.shop-totals__remaining { font-size: 16px; }
+.shop-totals__remaining.shop-invalid, .shop-totals__slots.shop-invalid { color: var(--red); -unity-font-style: bold; }
+.shop-totals__slots { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
+.shop-summary { font-size: 13px; color: var(--muted); white-space: normal; margin-top: 6px; }
+.shop-summary.shop-invalid { color: var(--red); -unity-font-style: bold; }
 
 /* ---------- In-round HUD ---------- */
 .hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
@@ -196,7 +227,7 @@
 .timer--low { color: var(--red); }
 .round-info { font-size: 12px; -unity-font-style: bold; color: var(--muted); -unity-text-align: middle-center; }
 
-.item-list-panel { left: 16px; top: 16px; width: 300px; }
+.item-list-panel { left: 16px; top: 16px; width: 340px; }
 .cash-panel { right: 16px; top: 16px; width: 260px; align-items: center; }
 .cash-value { font-size: 22px; -unity-font-style: bold; }
 .event-banner { right: 16px; top: 114px; width: 260px; background-color: rgba(251, 227, 225, 0.95); border-color: var(--red); }
@@ -226,6 +257,14 @@
 .prompt { font-size: 17px; white-space: normal; -unity-text-align: middle-center; background-color: rgba(255, 255, 255, 0.92);
     border-width: 2px; border-color: var(--line); border-radius: 6px; padding: 6px 16px; }
 .hold-bar { width: 240px; margin-top: 8px; }
+/* The countdown ring replaces the old linear Hold-E / pickpocket bars on screen (they still track progress). */
+.interaction .hold-bar { display: none; }
+.countdown-ring { margin-top: 10px; align-items: center; }
+.countdown-ring__dial { width: 104px; height: 104px; align-items: center; justify-content: center; }
+.countdown-ring__time { font-size: 26px; letter-spacing: 0; -unity-font-style: bold; color: rgb(255, 255, 255); -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(20, 22, 26, 0.9); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+.countdown-ring__caption { margin-top: 6px; font-size: 14px; -unity-font-style: bold; white-space: nowrap;
+    color: rgb(255, 255, 255); background-color: rgba(28, 31, 37, 0.82); border-radius: 10px; padding: 3px 12px; }
 
 .stamina-panel { left: 16px; bottom: 34px; width: 340px; }
 .stamina-bar { margin: 6px 0; }

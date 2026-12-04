@@ -20,11 +20,16 @@ namespace HelmetHustle
         public bool IsOpen { get; private set; }
         public int RevealedKind { get; private set; } = -1;
         public int Tier { get; private set; } = -1;
-        public void Apply(bool available, int revision, bool opened = false, int revealedKind = -1, int tier = -1)
+        // Trunk only: someone is working on this trunk right now (replicated, drives the opening seat).
+        public bool IsBusy { get; private set; }
+        // Trunk only: the lifting-seat view ReferenceArt attaches to the campus bikes; null keeps the older static props.
+        public TrunkPresentation Presentation { get; set; }
+        public void Apply(bool available, int revision, bool opened = false, int revealedKind = -1, int tier = -1, bool busy = false)
         {
-            Available = available; Revision = revision; IsOpen = opened; RevealedKind = revealedKind; Tier = tier;
+            Available = available; Revision = revision; IsOpen = opened; RevealedKind = revealedKind; Tier = tier; IsBusy = busy;
             if (interaction == InteractionKind.Trunk)
             {
+                if (Presentation != null) { Presentation.Apply(available, opened, busy, revealedKind, tier); return; }
                 if (openedVisual != null) openedVisual.SetActive(opened);
                 if (visual != null) visual.SetActive(available && opened);
                 if (visual != null && available && opened)
