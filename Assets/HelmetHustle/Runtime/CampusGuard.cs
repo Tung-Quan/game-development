@@ -11,7 +11,7 @@ namespace HelmetHustle
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class CampusGuard : NetworkBehaviour
     {
-        const ulong NoTarget = ulong.MaxValue;
+        internal const ulong NoTarget = ulong.MaxValue;
         // Kept for the authored level's layout data and as a fallback when the scene has no graph.
         public Transform[] patrolPoints;
         public readonly NetworkVariable<GuardMode> Mode = new NetworkVariable<GuardMode>();
@@ -25,7 +25,7 @@ namespace HelmetHustle
         Quaternion homeRotation;
         int round, previous = -1, fallbackWaypoint;
         double stateUntil, escapeStarted = -1, nextScan, nextPath;
-        bool planMove;
+        bool planMove, urgent;
 
         public Vector3 Eye => transform.position + Vector3.up * 1.62f;
         internal int PatrolDestination { get; private set; } = -1;
@@ -64,6 +64,17 @@ namespace HelmetHustle
             var radius = Mathf.Min(range, limit);
             if (GroundDistanceSquared(position, transform.position) <= radius * radius)
                 BeginInvestigation(match, NoTarget, position);
+        }
+
+        // Bike alarm or student report: go straight there, even if already checking something quieter.
+        internal bool CanRespond => CanInvestigate || Mode.Value == GuardMode.Investigate;
+
+        internal void Dispatch(HustleMatch match, ulong actor, Vector3 position)
+        {
+            if (!IsServer || match == null || match.Phase.Value != RoundPhase.Playing || !CanRespond) return;
+            BeginInvestigation(match, actor, position);
+            urgent = true;
+            stateUntil = match.Now + Mathf.Max(match.config.guardInvestigationTimeout, 30f);
         }
 
         public void Witness(ulong actor)
@@ -147,7 +158,7 @@ namespace HelmetHustle
                     TickChase(match);
                     break;
                 case GuardMode.Investigate:
-                    Move(match, lastSeen, match.config.guardPatrolSpeed, false);
+                    Move(match, lastSeen, urgent ? match.config.guardAlarmSpeed : match.config.guardPatrolSpeed, false);
                     if ((Arrived(match) && match.Now >= ModeStarted.Value + match.config.guardScanSeconds) ||
                         match.Now >= stateUntil) BeginSearch(match);
                     break;
@@ -301,6 +312,7 @@ namespace HelmetHustle
         {
             ModeStarted.Value = now;
             Mode.Value = mode;
+            urgent = false;
             planMove = true;
             nextPath = 0;
         }

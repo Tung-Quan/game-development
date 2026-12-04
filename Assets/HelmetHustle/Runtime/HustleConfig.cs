@@ -21,8 +21,8 @@ namespace HelmetHustle
         [Min(0)] public float carriedSpeedLoss = .02f;
         [Min(1)] public int bikeCount = 96;
         [Min(1)] public int guardCount = 3;
-        [Range(0, 1)] public float impactChance = .08f;
-        [Range(0, 1)] public float mirrorClangChance = .12f;
+        [Range(0, 1)] public float impactChance = .15f;
+        [Range(0, 1)] public float mirrorClangChance = .20f;
         [Range(0, 1)] public float slipChance = .10f;
 
         [Header("Interaction timings")]
@@ -87,6 +87,16 @@ namespace HelmetHustle
         [Min(.05f)] public float guardRepathSeconds = .2f;
         [Min(1)] public float guardInvestigationTimeout = 20f;
         [Min(.1f)] public float guardSoundConfirmRadius = 3f;
+        // A bike alarm or a student's shout sends the nearest free guard straight to the spot at a brisk walk.
+        [Min(0)] public float alarmResponseRange = 45f;
+        [Min(.1f)] public float guardAlarmSpeed = 2.9f;
+
+        [Header("Students (ambient witnesses)")]
+        [Min(0)] public int studentCount = 7;
+        [Min(.1f)] public float studentWalkSpeed = 1.35f;
+        [Min(.1f)] public float studentViewRange = 9f;
+        [Range(10, 170)] public float studentFov = 130f;
+        [Min(1)] public float studentShoutCooldown = 12f;
 
         [Header("Guard patrol scoring")]
         [Min(.05f)] public float patrolArrivalDistance = .65f;

@@ -63,12 +63,12 @@ namespace HelmetHustle.Tests
             Assert.That(sight.Advance(true, 2.41, .4), Is.True);
         }
 
-        [Test] public void AlarmAssignmentHasExactlyThreeBikesPerClusterAndEmitsOnce()
+        [Test] public void AlarmAssignmentHasExactlySixBikesPerClusterAndEmitsOnce()
         {
             var model = Round();
-            Assert.That(model.Bikes.Values.Count(b => b.AlarmAssigned), Is.EqualTo(12));
+            Assert.That(model.Bikes.Values.Count(b => b.AlarmAssigned), Is.EqualTo(24));
             foreach (var group in model.Bikes.Values.GroupBy(b => b.Cluster))
-                Assert.That(group.Count(b => b.AlarmAssigned), Is.EqualTo(3));
+                Assert.That(group.Count(b => b.AlarmAssigned), Is.EqualTo(Gdd33RoundModel.AlarmBikesPerCluster));
             foreach (var bike in model.Bikes.Values)
             {
                 Assert.That(model.TryTriggerBikeAlarm(bike.BikeId), Is.EqualTo(bike.AlarmAssigned));
