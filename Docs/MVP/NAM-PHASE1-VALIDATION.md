@@ -103,7 +103,7 @@ Verified in the single-host Unity test fixture:
 - Assigned mirror clang enters Investigate once, remains consumed across cancel/resume and is not emitted again at collection completion. Wrench consumption is checked.
 - Assigned trunk impact is not consumed by early cancellation, waits for unlock and then enters a nearby guard's Investigate state.
 - Natural-round integration (200.5697175 s test duration) executes Shop purchase, inventory setup, protected Deposit, rejection of Capture in queue, Deposit scoring, Capture outside queue, carried-loot/tool loss, preservation of deposited score, return to spawn, the real 200-second timeout, Results publication, and start/reset of round 2. Loot is directly seeded into inventory to isolate the Shop/Deposit/Capture integration; separate Hold-E tests exercise collection.
-- EditMode covers observation timing/reset, competing transfers, Deposit protection, full thief inventory, one-shot event flags, exact 12 alarms/3 per cluster and new-round event reset.
+- EditMode covers observation timing/reset, competing transfers, Deposit protection, full thief inventory, one-shot event flags, exact 24 alarms/6 per cluster (raised from the GDD's 12/3 after playtesting) and new-round event reset.
 
 ### Failures investigated and fixed
 
