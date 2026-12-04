@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace HelmetHustle
 {
-    internal enum CrewRole { Runner, Technician, Carrier, Guard }
+    internal enum CrewRole { Runner, Technician, Carrier, Guard, Student }
     internal enum CrewPose : byte { Idle, Walk, Sprint, Interact, TrunkOpen, Pickpocket, Robbed, Slip, Caught, GuardWarning, GuardCapture }
 
     // An articulated cosmetic rig. Joints move locally; the player motor, camera and guard agent
@@ -20,7 +20,7 @@ namespace HelmetHustle
         Vector3 previousPosition;
         float speed;
 
-        CrewRig(Transform owner, CrewRole role, bool local, Renderer[] oldRenderers)
+        CrewRig(Transform owner, CrewRole role, bool local, Renderer[] oldRenderers, int look = 0)
         {
             this.owner = owner;
             previousPosition = owner.position;
@@ -46,6 +46,7 @@ namespace HelmetHustle
 
             guard = role == CrewRole.Guard;
             if (guard) { BuildGuard(); return; }
+            if (role == CrewRole.Student) { BuildStudent(look); return; }
             var jacket = role switch
             {
                 CrewRole.Runner => Tint(36, 106, 132),
@@ -180,6 +181,68 @@ namespace HelmetHustle
                 Part(knee, "Toe cap", sphere, new Vector3(0, -.43f, .125f), new Vector3(.115f, .08f, .09f), black, false);
             }
         }
+
+        // Ambient campus student: casual clothes picked from a palette by look, so every client dresses them alike.
+        public static CrewRig Student(Transform owner, int look) => new CrewRig(owner, CrewRole.Student, false, Array.Empty<Renderer>(), look);
+
+        static readonly Color32[] StudentShirts =
+        {
+            Tint(236, 236, 228), Tint(44, 88, 160), Tint(196, 62, 54), Tint(232, 190, 60), Tint(72, 140, 94),
+            Tint(122, 126, 134), Tint(218, 140, 162), Tint(70, 170, 190)
+        };
+        static readonly Color32[] StudentTrousers = { Tint(54, 78, 120), Tint(35, 37, 42), Tint(170, 150, 112), Tint(92, 96, 104) };
+        static readonly Color32[] StudentSkins = { Tint(222, 172, 130), Tint(206, 148, 106), Tint(176, 120, 86) };
+        static readonly Color32[] StudentBags = { Tint(38, 43, 52), Tint(160, 50, 46), Tint(48, 92, 70), Tint(220, 200, 170) };
+        static readonly Color32[] StudentHelmets = { Tint(240, 240, 236), Tint(214, 52, 48), Tint(36, 60, 120), Tint(238, 196, 40) };
+
+        void BuildStudent(int look)
+        {
+            var random = new System.Random(look * 7919 + 13);
+            Color32 Pick(Color32[] palette) => palette[random.Next(palette.Length)];
+            var shirt = Pick(StudentShirts);
+            var trousers = Pick(StudentTrousers);
+            var skin = Pick(StudentSkins);
+            var bag = Pick(StudentBags);
+            var hair = random.Next(4) == 0 ? Tint(84, 56, 40) : Tint(30, 27, 26);
+            var shoe = random.Next(2) == 0 ? Tint(240, 240, 236) : Tint(40, 42, 48);
+            var longHair = random.Next(2) == 0;
+            var carriesHelmet = random.Next(3) > 0;
+            var box = PrimitiveType.Cube;
+            var sphere = PrimitiveType.Sphere;
+            var capsule = PrimitiveType.Capsule;
+
+            Part(torso, "Shirt", box, new Vector3(0, .24f, 0), new Vector3(.35f, .48f, .21f), shirt, false);
+            Part(torso, "Shirt hem", box, new Vector3(0, .02f, 0), new Vector3(.355f, .05f, .215f), Shade(shirt), false);
+            Part(torso, "Neck", capsule, new Vector3(0, .5f, 0), new Vector3(.08f, .05f, .08f), skin, false);
+            Part(head, "Face", box, Vector3.zero, new Vector3(.205f, .23f, .19f), skin, false);
+            Part(head, "Hair", box, new Vector3(0, .09f, -.016f), new Vector3(.218f, .078f, .21f), hair, false);
+            if (longHair) Part(head, "Long hair", box, new Vector3(0, -.03f, -.085f), new Vector3(.214f, .22f, .05f), hair, false);
+            for (var sign = -1; sign <= 1; sign += 2)
+            {
+                Part(head, "Eye", box, new Vector3(sign * .05f, .018f, .096f), new Vector3(.026f, .022f, .008f), Tint(30, 27, 26), false);
+                var arm = sign < 0 ? leftArm : rightArm;
+                var elbow = sign < 0 ? leftElbow : rightElbow;
+                var leg = sign < 0 ? leftLeg : rightLeg;
+                var knee = sign < 0 ? leftKnee : rightKnee;
+                Part(arm, "Sleeve", capsule, new Vector3(0, -.1f, 0), new Vector3(.115f, .12f, .115f), shirt, false);
+                Part(elbow, "Forearm", capsule, new Vector3(0, -.09f, 0), new Vector3(.085f, .11f, .085f), skin, false);
+                Part(elbow, "Hand", sphere, new Vector3(0, -.21f, .005f), new Vector3(.085f, .1f, .09f), skin, false);
+                Part(leg, "Trousers", capsule, new Vector3(0, -.19f, 0), new Vector3(.15f, .21f, .15f), trousers, false);
+                Part(knee, "Shin", capsule, new Vector3(0, -.19f, 0), new Vector3(.125f, .2f, .125f), trousers, false);
+                Part(knee, "Shoe", box, new Vector3(0, -.42f, .04f), new Vector3(.12f, .09f, .23f), shoe, false);
+            }
+            Part(torso, "Backpack", box, new Vector3(0, .26f, -.18f), new Vector3(.29f, .34f, .13f), bag, false);
+            Part(torso, "Strap L", box, new Vector3(-.1f, .27f, .112f), new Vector3(.035f, .38f, .02f), bag, false);
+            Part(torso, "Strap R", box, new Vector3(.1f, .27f, .112f), new Vector3(.035f, .38f, .02f), bag, false);
+            if (carriesHelmet)
+            {
+                var helmet = Pick(StudentHelmets);
+                Part(leftElbow, "Carried helmet", sphere, new Vector3(-.02f, -.3f, .04f), new Vector3(.24f, .2f, .26f), helmet, false);
+                Part(leftElbow, "Carried visor", box, new Vector3(-.02f, -.31f, .16f), new Vector3(.17f, .07f, .02f), Tint(40, 54, 70), false);
+            }
+        }
+
+        static Color32 Shade(Color32 c) => new Color32((byte)(c.r * .8f), (byte)(c.g * .8f), (byte)(c.b * .8f), 255);
 
         public static CrewRig Replace(Transform owner, CrewRole role, bool local)
         {

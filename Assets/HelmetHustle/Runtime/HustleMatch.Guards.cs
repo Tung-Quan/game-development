@@ -65,9 +65,27 @@ namespace HelmetHustle
         public void EmitSound(Vector3 position, float range, bool loud, WorldSound sound)
         {
             if (!IsServer) return;
+            if (sound == WorldSound.BikeAlarm) DispatchNearestGuard(CampusGuard.NoTarget, position);
             foreach (var guard in GetGuards())
                 if (guard != null) guard.Hear(position, range, loud);
             WorldSoundRpc(sound, position);
+        }
+
+        // The nearest guard that is free to respond (not chasing, warning or capturing) heads to the spot.
+        internal CampusGuard DispatchNearestGuard(ulong actor, Vector3 position)
+        {
+            CampusGuard best = null;
+            var bestDistance = config.alarmResponseRange * config.alarmResponseRange;
+            foreach (var guard in GetGuards())
+            {
+                if (guard == null || !guard.IsSpawned || !guard.CanRespond) continue;
+                var delta = guard.transform.position - position;
+                var distance = delta.x * delta.x + delta.z * delta.z;
+                if (distance > bestDistance) continue;
+                best = guard; bestDistance = distance;
+            }
+            if (best != null) best.Dispatch(this, actor, position);
+            return best;
         }
     }
 }
