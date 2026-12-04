@@ -45,7 +45,7 @@ namespace HelmetHustle
                 ConfirmCharacter = "confirmCharacterButton", BackCharacter = "backCharacterButton";
 
             public const string Timer = "timer", RoundInfo = "roundInfo", ItemListRows = "itemListRows", CompletionTime = "completionTime",
-                CashValue = "cashValue", ToolsValue = "toolsValue", EventBanner = "eventBanner", EventText = "eventText",
+                CashValue = "cashValue", ToolsValue = "toolsValue", WrenchValue = "wrenchValue", ControlsHint = "controlsHint", EventBanner = "eventBanner", EventText = "eventText",
                 GuardEye = "guardEye", GuardEyeText = "guardEyeText", ChaseVignette = "chaseVignette",
                 DepositPanel = "depositPanel", DepositQueue = "depositQueue", DepositProtected = "depositProtected", DepositWarning = "depositWarning",
                 Prompt = "prompt", CountdownRing = "countdownRing", TheftProgress = "theftProgress", CollectionProgress = "collectionProgress",
@@ -79,7 +79,7 @@ namespace HelmetHustle
                     LockpickMinus, LockpickPlus, WrenchMinus, WrenchPlus }),
                 (typeof(Label), new[] { MenuStatus, Version, LobbyRoomCode, LobbyRoomHint, LobbyPlayerCount, LobbyRole, LobbyCaption, RoomStatus,
                     RunnerStats, TechnicianStats, CarrierStats, RunnerFlavour, TechnicianFlavour, CarrierFlavour, Timer, RoundInfo, CompletionTime,
-                    CashValue, ToolsValue, EventText, GuardEyeText, DepositQueue, DepositProtected, DepositWarning, Prompt, StaminaText, CarriedValue,
+                    CashValue, ToolsValue, WrenchValue, ControlsHint, EventText, GuardEyeText, DepositQueue, DepositProtected, DepositWarning, Prompt, StaminaText, CarriedValue,
                     SecuredValue, BriefingTitle, BriefingLine, BriefingItems, BriefingCash, BriefingWeather, BriefingCountdown, MissionCompletion,
                     MissionBackpack, MissionValues, ShopSummary, SettingsEyebrow, ResultsHeading, MatchScore, ResultsDaiCa, RewardStatus,
                     VictoryHeading, VictoryTitle, VictoryWinner, VictorySubtitle, VictoryDaiCa,
@@ -145,7 +145,7 @@ namespace HelmetHustle
         VisualElement[] characterCards;
         Label[] characterStats, characterFlavours;
         Label menuStatus, lobbyRoomCode, lobbyRoomHint, lobbyPlayerCount, lobbyRole, lobbyCaption, roomStatus;
-        Label timer, roundInfo, completionTime, cashValue, toolsValue, eventText, guardEyeText, depositQueue, depositProtected, depositWarning;
+        Label timer, roundInfo, completionTime, cashValue, toolsValue, wrenchValue, controlsHint, eventText, guardEyeText, depositQueue, depositProtected, depositWarning;
         Label prompt, staminaText, carriedValue, securedValue;
         Label briefingTitle, briefingLine, briefingItems, briefingCash, briefingWeather, briefingCountdown;
         Label missionCompletion, missionBackpack, missionValues, shopSummary, settingsEyebrow;
@@ -171,6 +171,7 @@ namespace HelmetHustle
         int pendingCharacter = -1, selectedCharacter;
         RoomKind roomKind;
         string joinedCode = "", joinedAddress = "", localAddress = "";
+        const float ControlsHintSeconds = 30f; // the key hint fades after the start of each round
         float nextRefresh, nextGuardScan, briefingStart, eventUntil, chaseMusicUntil;
         int briefedRound;
         string countdownText, lastNotice, depositWarningText = "", music;
@@ -241,6 +242,7 @@ namespace HelmetHustle
 
             timer = Find<Label>(Names.Timer); roundInfo = Find<Label>(Names.RoundInfo); itemListRows = Find<VisualElement>(Names.ItemListRows);
             completionTime = Find<Label>(Names.CompletionTime); cashValue = Find<Label>(Names.CashValue); toolsValue = Find<Label>(Names.ToolsValue);
+            wrenchValue = Find<Label>(Names.WrenchValue); controlsHint = Find<Label>(Names.ControlsHint);
             eventBanner = Find<VisualElement>(Names.EventBanner); eventText = Find<Label>(Names.EventText);
             guardEye = Find<VisualElement>(Names.GuardEye); guardEyeText = Find<Label>(Names.GuardEyeText); chaseVignette = Find<VisualElement>(Names.ChaseVignette);
             depositPanel = Find<VisualElement>(Names.DepositPanel); depositQueue = Find<Label>(Names.DepositQueue);
@@ -960,22 +962,26 @@ namespace HelmetHustle
 
             var required = Required(match);
             RebuildItemRows(itemListRows, ref itemRowsKey, required, state.deposited, state.items);
-            var completion = "Completion time: " + (match.Registered && state.completionTime >= 0 ? FormatSeconds(state.completionTime) : "–");
-            SetText(completionTime, completion);
-            SetText(cashValue, "Cash " + FormatNumber(state.cash));
-            SetText(toolsValue, $"Lockpick ×{state.lockpicks} · Wrench ×{state.wrenches}");
+            var listDone = match.Registered && state.completionTime >= 0;
+            var completion = "Completion time: " + (listDone ? FormatSeconds(state.completionTime) : "–");
+            // Minimal HUD: icons carry the labels; the Tab Item List keeps the full wording.
+            SetText(completionTime, listDone ? "Complete " + FormatSeconds(state.completionTime) : "");
+            Show(completionTime, listDone);
+            SetText(cashValue, FormatNumber(state.cash));
+            SetText(toolsValue, "×" + state.lockpicks.ToString(Culture));
+            SetText(wrenchValue, "×" + state.wrenches.ToString(Culture));
 
             var carried = state.items.Sum(i => i.value);
             var secured = state.deposited.Sum(i => i.value);
-            SetText(carriedValue, $"Carried Loot Value {FormatNumber(carried)}  (lost on Capture)");
-            SetText(securedValue, $"Secured Loot Value {FormatNumber(secured)}  (safe at the Deposit)");
+            SetText(carriedValue, "Carried " + FormatNumber(carried));
+            SetText(securedValue, "Secured " + FormatNumber(secured));
 
             var player = HustlePlayer.Local;
             var staminaNow = player != null ? player.Stamina.Value : config.maxStamina;
             var locked = player != null && player.SprintLocked.Value;
             var capacity = Mathf.Max(1, state.capacity);
             var used = state.items.Length + state.lockpicks + state.wrenches;
-            SetText(staminaText, $"Stamina {staminaNow.ToString("0", Culture)}/{config.maxStamina.ToString("0", Culture)} · Backpack {used}/{capacity}");
+            SetText(staminaText, $"{used}/{capacity}");
             if (stamina != null)
             {
                 stamina.highValue = config.maxStamina;
@@ -1003,6 +1009,7 @@ namespace HelmetHustle
             Show(depositWarning, depositWarningText.Length > 0);
 
             Show(eventBanner, Time.unscaledTime < eventUntil);
+            Show(controlsHint, Time.unscaledTime - briefingStart < ControlsHintSeconds);
             if (Time.unscaledTime - briefingStart < BriefingSeconds) RefreshBriefing(match);
             UpdateTip(match, player, alert, required, state);
 

@@ -25,22 +25,19 @@
 
             <!-- 2 Item List -->
             <ui:VisualElement class="hud-panel item-list-panel" picking-mode="Ignore">
-                <ui:Label text="ĐẠI CA'S ITEM LIST" class="hud-eyebrow" />
-                <ui:Label text="Secured at the Deposit  ·  +carried in your bag" class="item-list-legend" />
                 <ui:VisualElement name="itemListRows" class="item-rows" />
-                <ui:Label name="completionTime" text="Completion time: –" class="hud-small" />
+                <ui:Label name="completionTime" class="hud-small hidden" />
             </ui:VisualElement>
 
             <!-- 3 Cash and tools -->
             <ui:VisualElement class="hud-panel cash-panel" picking-mode="Ignore">
                 <ui:VisualElement class="icon-row" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon--cash" picking-mode="Ignore" />
-                    <ui:Label name="cashValue" text="Cash 0" class="cash-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="icon-row" picking-mode="Ignore">
-                    <ui:VisualElement class="icon icon--lockpick" picking-mode="Ignore" />
-                    <ui:VisualElement class="icon icon--wrench" picking-mode="Ignore" />
-                    <ui:Label name="toolsValue" text="Lockpick ×0 · Wrench ×0" class="hud-text" />
+                    <ui:Label name="cashValue" text="0" class="cash-value" />
+                    <ui:VisualElement class="icon icon--lockpick tool-icon" picking-mode="Ignore" />
+                    <ui:Label name="toolsValue" text="×0" class="hud-text tool-count" />
+                    <ui:VisualElement class="icon icon--wrench tool-icon" picking-mode="Ignore" />
+                    <ui:Label name="wrenchValue" text="×0" class="hud-text tool-count" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -90,12 +87,12 @@
             <ui:VisualElement class="hud-panel stamina-panel" picking-mode="Ignore">
                 <ui:VisualElement class="icon-row" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon--stamina" picking-mode="Ignore" />
-                    <ui:Label name="staminaText" text="Stamina 100/100 · Backpack 0/10" class="hud-text" />
+                    <ui:ProgressBar name="stamina" low-value="0" high-value="100" class="stamina-bar" />
                 </ui:VisualElement>
-                <ui:ProgressBar name="stamina" low-value="0" high-value="100" class="stamina-bar" />
                 <ui:VisualElement class="icon-row" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon--backpack" picking-mode="Ignore" />
                     <ui:VisualElement name="backpackSlots" class="backpack-slots" />
+                    <ui:Label name="staminaText" text="0/10" class="hud-small backpack-count" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -103,15 +100,15 @@
             <ui:VisualElement class="hud-panel loot-panel" picking-mode="Ignore">
                 <ui:VisualElement class="icon-row" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon--carried" picking-mode="Ignore" />
-                    <ui:Label name="carriedValue" text="Carried Loot Value 0  (lost on Capture)" class="loot-line loot-line--carried" />
+                    <ui:Label name="carriedValue" text="Carried 0" class="loot-line loot-line--carried" />
                 </ui:VisualElement>
                 <ui:VisualElement class="icon-row" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon--secured" picking-mode="Ignore" />
-                    <ui:Label name="securedValue" text="Secured Loot Value 0  (safe at the Deposit)" class="loot-line loot-line--secured" />
+                    <ui:Label name="securedValue" text="Secured 0" class="loot-line loot-line--secured" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:Label text="WASD move · Mouse look · Shift sprint · Hold E search or steal · E Shop / Deposit · Tab Item List · Esc Settings" class="controls-hint" />
+            <ui:Label name="controlsHint" text="WASD move · Shift sprint · Hold E search / steal · E Shop / Deposit · Tab Item List · Esc Settings" class="controls-hint" />
 
             <!-- Pre-Round Briefing: client-side and non-modal, shown for a few seconds when a round starts -->
             <ui:VisualElement name="briefingPanel" class="briefing hidden" picking-mode="Ignore">

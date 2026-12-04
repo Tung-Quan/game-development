@@ -47,11 +47,10 @@
 #shopPanel .window-header, #missionPanel .window-header, #victoryPanel .window-header { -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 44px; }
 
 .deposit-warning { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/warning.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 28px; }
-.event-banner { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/alarm.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left; padding-left: 40px; }
+.event-banner { background-image: url("project://database/Assets/HelmetHustle/UI/Icons/alarm.png"); -unity-background-scale-mode: scale-to-fit; background-position-x: left 8px; background-size: 26px 26px; padding-left: 42px; }
 
 /* ---------- Stamp look ---------- */
 .window { border-width: 3px; }
-.hud-panel { border-width: 3px; }
 .window-header { border-bottom-width: 3px; border-bottom-color: var(--line); letter-spacing: 1px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(0, 0, 0, 0.35); }
 
 /* A darker 4 px bottom border reads as a drop shadow on the flat buttons. */
