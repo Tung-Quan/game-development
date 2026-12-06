@@ -92,7 +92,9 @@ namespace HelmetHustle.Tests
             foreach (var body in students.ActiveStudents)
             {
                 Assert.That(body.GetComponentsInChildren<Collider>(true), Is.Empty, "students never block movement");
-                Assert.That(body.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(10), "student rig is built");
+                // Humanoid student: a skinned body plus face/hair parts. Box student: >10 parts.
+                var humanoid = body.GetComponentsInChildren<SkinnedMeshRenderer>().Length > 0;
+                Assert.That(body.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(humanoid ? 4 : 10), "student rig is built");
             }
 
             foreach (var guard in Object.FindObjectsByType<CampusGuard>()) guard.Mode.Value = GuardMode.Patrol;

@@ -1,0 +1,87 @@
+/* Backpack (B) and the Deposit hand-in list (HustleUI.Backpack.cs). A dark, see-through inventory over the game. */
+
+.bag-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; flex-direction: row; align-items: center; justify-content: flex-start;
+    padding-left: 60px; background-color: rgba(8, 10, 14, 0.45); }
+.bag-overlay--choice { justify-content: center; padding-left: 0; background-color: rgba(8, 10, 14, 0.55); }
+
+.bag-window { width: 520px; max-height: 88%; background-color: rgba(18, 21, 27, 0.92); border-width: 1px; border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 8px; padding: 14px 16px 12px 16px; color: #F3F5F8; }
+.bag-window--locked .bag-row { opacity: 0.55; }
+.bag-header { flex-direction: row; align-items: center; padding-bottom: 8px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.12); }
+.bag-header .icon { width: 26px; height: 26px; }
+.bag-title { font-size: 20px; color: #FFFFFF; letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/HelmetHustle/Fonts/PaytoneOne-UI.asset"); }
+.bag-capacity { font-size: 16px; -unity-font-style: bold; color: rgba(243, 245, 248, 0.85); }
+.bag-cash-row { flex-direction: row; align-items: center; margin-top: 8px; }
+.bag-cash { font-size: 14px; color: #F2C230; -unity-font-style: bold; }
+.bag-columns { flex-direction: row; margin-top: 10px; padding: 0 10px 4px 10px; }
+.bag-col { font-size: 11px; -unity-font-style: bold; color: rgba(243, 245, 248, 0.5); letter-spacing: 1px; }
+.bag-col--name { flex-grow: 1; padding-left: 58px; }
+.bag-col--qty { width: 54px; -unity-text-align: middle-center; }
+.bag-col--price { width: 80px; -unity-text-align: middle-right; }
+.bag-list { flex-shrink: 1; max-height: 520px; }
+
+.bag-row { flex-direction: row; align-items: center; height: 56px; margin-bottom: 4px; padding: 4px 10px 4px 4px; border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.06); border-width: 1px; border-color: rgba(255, 255, 255, 0.05); }
+.bag-row--empty { height: 22px; background-color: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.03); }
+.bag-row--draggable:hover { background-color: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.25); }
+.bag-row--dragging { opacity: 0.35; }
+.bag-row__picture { width: 48px; height: 48px; border-radius: 4px; align-items: center; justify-content: center; margin-right: 10px;
+    background-color: rgba(255, 255, 255, 0.1); border-width: 2px; border-color: rgba(255, 255, 255, 0.18); }
+.bag-row__picture.slot--common { border-color: #B8BEC6; background-color: rgba(184, 190, 198, 0.22); }
+.bag-row__picture.slot--uncommon { border-color: #5BB85B; background-color: rgba(91, 184, 91, 0.22); }
+.bag-row__picture.slot--rare { border-color: #3F7FD6; background-color: rgba(63, 127, 214, 0.25); }
+.bag-row__picture.slot--epic { border-color: #E6B422; background-color: rgba(230, 180, 34, 0.25); }
+.bag-row__picture.slot--tool { border-color: #8A9099; background-color: rgba(138, 144, 153, 0.22); }
+.bag-row__icon { width: 36px; height: 36px; -unity-background-scale-mode: scale-to-fit; }
+.bag-row__text { flex-grow: 1; flex-shrink: 1; }
+.bag-row__name { font-size: 16px; -unity-font-style: bold; color: #FFFFFF; }
+.bag-row__detail { font-size: 12px; color: rgba(243, 245, 248, 0.6); }
+.bag-row__qty { width: 54px; font-size: 16px; -unity-font-style: bold; -unity-text-align: middle-center; color: #FFFFFF; }
+.bag-row__price { width: 80px; flex-direction: row; align-items: center; justify-content: flex-end; }
+.bag-row__price .icon { width: 18px; height: 18px; margin-right: 4px; }
+.bag-row__price-text { font-size: 15px; -unity-font-style: bold; color: #F2C230; }
+
+.bag-hint { font-size: 12px; color: rgba(243, 245, 248, 0.6); margin-top: 8px; white-space: normal; }
+.bag-close { margin: 10px 0 0 0; align-self: flex-end; }
+
+.bag-bin { width: 260px; height: 220px; margin-left: 40px; align-items: center; justify-content: center; border-radius: 10px;
+    border-width: 2px; border-color: rgba(255, 255, 255, 0.22); background-color: rgba(18, 21, 27, 0.55); }
+.bag-bin--hot { border-color: #D9473B; background-color: rgba(217, 71, 59, 0.35); scale: 1.04 1.04; }
+.bag-bin__icon { width: 46px; height: 46px; margin-bottom: 10px; border-radius: 23px; border-width: 3px; border-color: rgba(255, 255, 255, 0.55); }
+.bag-bin--hot .bag-bin__icon { border-color: #FFFFFF; }
+.bag-bin__text { font-size: 16px; -unity-font-style: bold; color: #FFFFFF; }
+.bag-bin__sub { font-size: 12px; color: rgba(243, 245, 248, 0.6); white-space: normal; -unity-text-align: middle-center; margin: 4px 18px 0 18px; }
+
+.bag-ghost { position: absolute; width: 56px; height: 56px; opacity: 0.9; }
+.bag-ghost .bag-row__picture { margin: 0; }
+
+/* Deposit hand-in list */
+.choice-window { width: 720px; }
+.choice-hint { font-size: 13px; color: rgba(243, 245, 248, 0.7); margin: 8px 0 4px 0; white-space: normal; }
+.choice-list { flex-shrink: 1; max-height: 520px; }
+.choice-section { margin-top: 10px; }
+.choice-section__title { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.choice-section__text { font-size: 15px; -unity-font-style: bold; color: #FFFFFF; }
+.choice-cards { flex-direction: row; flex-wrap: wrap; }
+.choice-card { width: 112px; padding: 8px; margin: 0 8px 8px 0; align-items: center; border-radius: 6px; border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.08); background-color: rgba(255, 255, 255, 0.05);
+    transition-property: opacity, scale, border-color, background-color; transition-duration: 0.12s; }
+.choice-card__picture { width: 64px; height: 64px; margin: 0 0 6px 0; }
+.choice-card__picture .bag-row__icon { width: 48px; height: 48px; }
+.choice-card__tier { font-size: 12px; color: rgba(243, 245, 248, 0.75); }
+.choice-card .bag-row__price { width: auto; justify-content: center; margin-top: 2px; }
+.choice-card__tick { position: absolute; top: 5px; right: 5px; width: 14px; height: 14px; border-radius: 7px; border-width: 2px; border-color: rgba(255, 255, 255, 0.35); }
+.choice-card--picked { border-color: #F2C230; background-color: rgba(242, 194, 48, 0.2); scale: 1.03 1.03; }
+.choice-card--picked .choice-card__tick { background-color: #F2C230; border-color: #FFFFFF; }
+.choice-card--dim { opacity: 0.38; }
+.choice-card--dim:hover { opacity: 0.65; }
+.choice-buttons { flex-direction: row; align-items: center; margin-top: 12px; }
+
+/* Thin, quiet scrollbars instead of the theme's big orange ones. */
+.bag-list .unity-scroller--vertical, .choice-list .unity-scroller--vertical { width: 6px; margin-left: 4px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.bag-list .unity-scroller__low-button, .bag-list .unity-scroller__high-button,
+.choice-list .unity-scroller__low-button, .choice-list .unity-scroller__high-button { display: none; }
+.bag-list .unity-base-slider__tracker, .choice-list .unity-base-slider__tracker { background-color: rgba(255, 255, 255, 0.06); border-width: 0; border-radius: 3px; }
+.bag-list .unity-base-slider__dragger, .choice-list .unity-base-slider__dragger { background-color: rgba(255, 255, 255, 0.35); border-width: 0; border-radius: 3px; width: 6px; left: 0; margin: 0; }
+.bag-list .unity-base-slider__dragger-border, .choice-list .unity-base-slider__dragger-border { display: none; }

@@ -114,6 +114,64 @@ namespace HelmetHustle.Tests
             AssertOwnership(model);
         }
 
+        [Test] public void DepositHandsInOnlyThePickedItems()
+        {
+            var model = Round();
+            var need = model.RequiredHelmets;
+            Assume.That(need, Is.GreaterThan(0));
+            var helmets = model.Items.Values.Where(i => i.Kind == ItemKind.Helmet).OrderBy(i => i.Value).Take(need + 1).ToArray();
+            foreach (var item in helmets) Assert.That(model.TakeWorldItem(0, item.Id), Is.True);
+            // Keep the best one back: hand in the cheaper ones the player picked.
+            var picked = helmets.Take(need).Select(i => i.Id).ToArray();
+            Assert.That(model.JoinDepositQueue(0, picked), Is.True);
+            Assert.That(model.CompleteDeposit(0, 1).accepted, Is.EqualTo(need));
+            Assert.That(model.Player(0).Deposited, Is.EquivalentTo(picked));
+            Assert.That(model.Player(0).Inventory, Is.EquivalentTo(new[] { helmets.Last().Id }));
+            Assert.That(model.Player(0).DepositPicks, Is.Null);
+            AssertOwnership(model);
+        }
+
+        [Test] public void DepositPicksMustBeCarriedAndFitTheList()
+        {
+            var model = Round();
+            var carried = model.Items.Values.First(i => i.Kind == ItemKind.Helmet);
+            var other = model.Items.Values.Where(i => i.Kind == ItemKind.Helmet).Skip(1).First();
+            Assert.That(model.TakeWorldItem(0, carried.Id), Is.True);
+            Assert.That(model.JoinDepositQueue(0, new[] { other.Id }), Is.False, "an item in someone else's hands or the world");
+            Assert.That(model.JoinDepositQueue(0, new int[0]), Is.False, "nothing picked");
+            Assert.That(model.JoinDepositQueue(0, new[] { carried.Id }), Is.True);
+        }
+
+        [Test] public void DroppedItemsAndToolsAreGoneForGood()
+        {
+            var model = Round();
+            var item = model.Items.Values.First();
+            Assert.That(model.BuyTools(0, 2, 1), Is.True);
+            Assert.That(model.TakeWorldItem(0, item.Id), Is.True);
+            Assert.That(model.DropItem(1, item.Id), Is.False, "only the carrier can drop it");
+            Assert.That(model.DropItem(0, item.Id), Is.True);
+            Assert.That(item.Location, Is.EqualTo(LootLocation.Destroyed));
+            Assert.That(model.Player(0).Inventory, Is.Empty);
+            Assert.That(model.TakeWorldItem(1, item.Id), Is.False, "not back in the world");
+            Assert.That(model.DropItem(0, item.Id), Is.False);
+            Assert.That(model.DropTool(0, false), Is.True);
+            Assert.That(model.DropTool(0, true), Is.True);
+            Assert.That(model.DropTool(0, true), Is.False);
+            Assert.That(model.SlotsUsed(0), Is.EqualTo(1));
+            AssertOwnership(model);
+        }
+
+        [Test] public void NothingCanBeDroppedWhileQueuedAtTheDeposit()
+        {
+            var model = Round();
+            var helmet = model.Items.Values.First(i => i.Kind == ItemKind.Helmet);
+            Assert.That(model.BuyTools(0, 1, 0), Is.True);
+            Assert.That(model.TakeWorldItem(0, helmet.Id), Is.True);
+            Assert.That(model.JoinDepositQueue(0), Is.True);
+            Assert.That(model.DropItem(0, helmet.Id), Is.False);
+            Assert.That(model.DropTool(0, false), Is.False);
+        }
+
         [Test] public void CaptureReturnsCarriedLootToExactOriginAndPreservesSecuredLoot()
         {
             var model = Round(); var secured = model.Items.Values.First();

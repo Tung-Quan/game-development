@@ -103,7 +103,9 @@ namespace HelmetHustle.Tests
                 var rig = guard.transform.Find("Crew Guard");
                 Assert.That(rig, Is.Not.Null, $"{guard.name} has no guard rig");
                 Assert.That(rig.GetComponentsInChildren<Collider>(true), Is.Empty, $"{guard.name} rig added a collider");
-                Assert.That(rig.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(20), $"{guard.name} uniform parts missing");
+                // Box guard: >20 parts. Humanoid guard: a skinned body plus cap/vest/badge/radio/baton parts.
+                var humanoid = rig.GetComponentsInChildren<SkinnedMeshRenderer>().Length > 0;
+                Assert.That(rig.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(humanoid ? 10 : 20), $"{guard.name} uniform parts missing");
                 Assert.That(guard.GetComponent<UnityEngine.AI.NavMeshAgent>(), Is.Not.Null, $"{guard.name} lost its NavMeshAgent");
             }
         }
