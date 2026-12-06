@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CrewOutfit
+  m_Shader: {fileID: 4800000, guid: 51c208c2c46b4b9fbebd49850d8e7450, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _ClothSmoothness: 0.18
+    - _ShoeSmoothness: 0.55
+    - _SkinSmoothness: 0.42
+    - _Slot: 0
+    m_Colors:
+    - _Belt: {r: 0.12, g: 0.1, b: 0.09, a: 1}
+    - _Shirt: {r: 0.14, g: 0.42, b: 0.52, a: 1}
+    - _Shoes: {r: 0.1, g: 0.1, b: 0.11, a: 1}
+    - _Skin: {r: 0.82, g: 0.58, b: 0.41, a: 1}
+    - _Trousers: {r: 0.15, g: 0.17, b: 0.2, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

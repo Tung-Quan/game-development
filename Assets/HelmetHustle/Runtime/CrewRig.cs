@@ -10,28 +10,40 @@ namespace HelmetHustle
 
     // An articulated cosmetic rig. Joints move locally; the player motor, camera and guard agent
     // keep control of world position. Host timestamps keep one-shot poses in step across observers.
-    internal sealed class CrewRig
+    internal sealed partial class CrewRig
     {
         static readonly Dictionary<Color32, Material> materials = new Dictionary<Color32, Material>();
         static readonly Dictionary<PrimitiveType, Mesh> meshes = new Dictionary<PrimitiveType, Mesh>();
         readonly Transform owner, root, torso, head, leftArm, rightArm, leftElbow, rightElbow, leftLeg, rightLeg, leftKnee, rightKnee;
         readonly (Renderer renderer, bool hidden)[] originals;
         readonly bool guard;
+        // Humanoid body (see CrewRig.Humanoid.cs); null for the box figure.
+        readonly Animator body;
+        readonly (SkinnedMeshRenderer renderer, ShadowCastingMode shadows, Material[] materials)[] bodyRenderers;
+        readonly bool copied;
         Vector3 previousPosition;
         float speed;
 
-        CrewRig(Transform owner, CrewRole role, bool local, Renderer[] oldRenderers, int look = 0)
+        CrewRig(Transform owner, CrewRole role, bool local, Renderer[] oldRenderers, int look = 0, Animator humanoid = null)
         {
             this.owner = owner;
             previousPosition = owner.position;
-            originals = new (Renderer, bool)[oldRenderers.Length];
-            for (var i = 0; i < oldRenderers.Length; i++)
+            if (humanoid != null)
             {
-                var renderer = oldRenderers[i];
-                originals[i] = (renderer, renderer.forceRenderingOff);
-                renderer.forceRenderingOff = true;
+                body = humanoid;
+                guard = role == CrewRole.Guard;
+                // Guards and students get a private copy of the body (their old visuals are hidden);
+                // players keep their own body, animated and synced by CoreAnimator.
+                copied = role is CrewRole.Guard or CrewRole.Student;
+                originals = copied ? Hide(oldRenderers) : Array.Empty<(Renderer, bool)>();
+                var skinned = humanoid.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                bodyRenderers = new (SkinnedMeshRenderer, ShadowCastingMode, Material[])[skinned.Length];
+                for (var i = 0; i < skinned.Length; i++) bodyRenderers[i] = (skinned[i], skinned[i].shadowCastingMode, skinned[i].sharedMaterials);
+                root = copied ? humanoid.transform : Joint(owner, "Crew " + role + " (humanoid)", Vector3.zero);
+                BuildOnBody(role, local, look);
+                return;
             }
-
+            originals = Hide(oldRenderers);
             root = Joint(owner, "Crew " + role, Vector3.zero);
             torso = Joint(root, "Torso", new Vector3(0, .87f, 0));
             head = Joint(torso, "Head", new Vector3(0, .60f, 0));
@@ -183,7 +195,8 @@ namespace HelmetHustle
         }
 
         // Ambient campus student: casual clothes picked from a palette by look, so every client dresses them alike.
-        public static CrewRig Student(Transform owner, int look) => new CrewRig(owner, CrewRole.Student, false, Array.Empty<Renderer>(), look);
+        public static CrewRig Student(Transform owner, int look) =>
+            new CrewRig(owner, CrewRole.Student, false, Array.Empty<Renderer>(), look, UseHumanoidStudents ? CloneHumanoid(owner, "Crew Student") : null);
 
         static readonly Color32[] StudentShirts =
         {
@@ -251,13 +264,24 @@ namespace HelmetHustle
             Renderer[] oldRenderers = role == CrewRole.Guard
                 ? owner.GetComponentsInChildren<MeshRenderer>(true)
                 : owner.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            return new CrewRig(owner, role, local, oldRenderers);
+            var humanoid = role == CrewRole.Guard ? (UseHumanoidGuard ? CloneHumanoid(owner, "Crew Guard") : null)
+                : UseHumanoidCrew ? HumanoidBody(owner) : null;
+            return new CrewRig(owner, role, local, oldRenderers, 0, humanoid);
         }
 
         public void Dispose()
         {
             foreach (var (renderer, hidden) in originals)
                 if (renderer != null) renderer.forceRenderingOff = hidden;
+            if (bodyRenderers != null)
+                foreach (var (renderer, shadows, materials) in bodyRenderers)
+                    if (renderer != null) { renderer.shadowCastingMode = shadows; renderer.sharedMaterials = materials; }
+            if (footIK != null) UnityEngine.Object.Destroy(footIK);
+            if (outfit != null) UnityEngine.Object.Destroy(outfit);
+            if (hands != null) UnityEngine.Object.Destroy(hands.gameObject);
+            foreach (var anchor in anchors)
+                if (anchor != null) UnityEngine.Object.Destroy(anchor.gameObject);
+            anchors.Clear();
             if (root == null) return;
             root.gameObject.SetActive(false);
             root.SetParent(null);
@@ -272,6 +296,9 @@ namespace HelmetHustle
             var planar = new Vector2(delta.x, delta.z).magnitude;
             var instant = dt > 0 && planar < .90f ? Mathf.Min(6f, planar / dt) : 0;
             speed = Mathf.Lerp(speed, instant, 1f - Mathf.Exp(-18f * dt));
+            if (hands != null) hands.Tick(action, now, started, sprinting, speed);
+            // Players: CoreAnimator already plays and syncs locomotion on their own body.
+            if (body != null) { if (copied) DriveCopiedBody(action); return; }
 
             var pose = action;
             if (pose == CrewPose.Idle && speed > .19f) pose = sprinting || speed > 2.55f ? CrewPose.Sprint : CrewPose.Walk;
