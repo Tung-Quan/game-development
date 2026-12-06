@@ -94,6 +94,9 @@ namespace HelmetHustle.Domain
         public double CompletionTime { get; internal set; } = -1;
         public int RoundWins { get; internal set; }
         public bool Queued { get; internal set; }
+        // Items the player chose to hand in at the Deposit, or null for every item that fits the Item List.
+        public IReadOnlyCollection<int> DepositPicks => depositPicks;
+        internal HashSet<int> depositPicks;
         public IReadOnlyList<int> Inventory => inventory;
         public IReadOnlyList<int> Deposited => deposited;
         internal List<int> MutableInventory => inventory;
@@ -224,7 +227,7 @@ namespace HelmetHustle.Domain
             {
                 player.MutableInventory.Clear(); player.MutableDeposited.Clear(); player.Lockpicks = 0; player.Wrenches = 0;
                 player.CashSpent = 0; player.Stamina = 100; player.SprintLocked = false; player.LastDepositTime = -1;
-                player.CompletionTime = -1; player.StunnedUntil = 0; player.Queued = false;
+                player.CompletionTime = -1; player.StunnedUntil = 0; player.Queued = false; player.depositPicks = null;
                 if (RoundNumber > 1 && player.Connected) player.Cash += 30;
                 if (RoundNumber == 1) player.Cash = 160;
             }
@@ -320,20 +323,48 @@ namespace HelmetHustle.Domain
             return false;
         }
 
-        public bool JoinDepositQueue(ulong id)
+        // picks: the carried items the player chose to hand in (null = every item that fits the Item List).
+        // Picks that are not in the backpack are ignored; at least one pick must fit the list.
+        public bool JoinDepositQueue(ulong id, IEnumerable<int> picks = null)
         {
             if (!players.TryGetValue(id, out var player) || player.Queued || !CanDeposit(id)) return false;
+            HashSet<int> chosen = null;
+            if (picks != null)
+            {
+                chosen = new HashSet<int>(picks.Where(player.Inventory.Contains));
+                if (!chosen.Select(Item).Any(item => item != null && CanInsert(player, item))) return false;
+            }
+            player.depositPicks = chosen;
             player.Queued = true; depositQueue.Add(id); return true;
         }
 
         public bool LeaveDepositQueue(ulong id)
         {
             if (!players.TryGetValue(id, out var player) || !player.Queued) return false;
-            player.Queued = false; depositQueue.Remove(id); return true;
+            player.Queued = false; player.depositPicks = null; depositQueue.Remove(id); return true;
+        }
+
+        // Backpack: dropping an item or a tool throws it away for good (it is not put back in the world).
+        // Not while waiting at the Deposit, so the queued hand-in cannot change under the host's timer.
+        public bool DropItem(ulong id, int itemId)
+        {
+            if (!players.TryGetValue(id, out var player) || !player.Connected || player.Queued || !player.MutableInventory.Contains(itemId) ||
+                !items.TryGetValue(itemId, out var item) || item.Location != LootLocation.Carried || item.Holder != id) return false;
+            player.MutableInventory.Remove(itemId);
+            item.Location = LootLocation.Destroyed; item.Holder = null; item.DepositedOwner = null;
+            return true;
+        }
+
+        public bool DropTool(ulong id, bool wrench, int count = 1)
+        {
+            if (!players.TryGetValue(id, out var player) || !player.Connected || player.Queued || count <= 0) return false;
+            if (wrench) { if (player.Wrenches < count) return false; player.Wrenches -= count; }
+            else { if (player.Lockpicks < count) return false; player.Lockpicks -= count; }
+            return true;
         }
 
         public ulong? DepositQueueHead => depositQueue.Count == 0 ? (ulong?)null : depositQueue[0];
-        public int DepositCandidateCount(ulong id) => players.TryGetValue(id, out var p) ? p.Inventory.Select(Item).Count(i => i != null && CanInsert(p, i)) : 0;
+        public int DepositCandidateCount(ulong id) => players.TryGetValue(id, out var p) ? p.Inventory.Where(i => p.depositPicks == null || p.depositPicks.Contains(i)).Select(Item).Count(i => i != null && CanInsert(p, i)) : 0;
         public float DepositDuration(ulong id) => 2.5f + .4f * DepositCandidateCount(id);
 
         public (int accepted, int replaced, int deposited) CompleteDeposit(ulong id, double now)
@@ -344,7 +375,8 @@ namespace HelmetHustle.Domain
             {
                 var quota = Required(kind);
                 if (quota <= 0) continue;
-                var candidates = player.MutableInventory.Select(Item).Where(i => i != null && i.Kind == kind).OrderByDescending(i => i.Value).ToArray();
+                var picks = player.depositPicks;
+                var candidates = player.MutableInventory.Where(i => picks == null || picks.Contains(i)).Select(Item).Where(i => i != null && i.Kind == kind).OrderByDescending(i => i.Value).ToArray();
                 foreach (var item in candidates)
                 {
                     var current = player.MutableDeposited.Select(Item).Where(i => i != null && i.Kind == kind).OrderBy(i => i.Value).ToList();
@@ -445,7 +477,7 @@ namespace HelmetHustle.Domain
         void ClearDepositQueue()
         {
             depositQueue.Clear();
-            foreach (var player in players.Values) player.Queued = false;
+            foreach (var player in players.Values) { player.Queued = false; player.depositPicks = null; }
         }
 
         HeistResult BuildResult(HeistPlayerState player, int rank, int reward) => new HeistResult {

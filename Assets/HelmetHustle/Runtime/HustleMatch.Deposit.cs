@@ -14,15 +14,19 @@ namespace HelmetHustle
     {
         readonly Dictionary<ulong, double> depositEnds = new Dictionary<ulong, double>();
 
-        [Rpc(SendTo.Server)] public void JoinDepositRpc(RpcParams rpc = default)
+        // Hands in every carried item that fits the Item List.
+        [Rpc(SendTo.Server)] public void JoinDepositRpc(RpcParams rpc = default) => JoinDeposit(rpc.Receive.SenderClientId, null);
+
+        // Hands in only the items the player picked in the Deposit list (the rest stay in the backpack).
+        [Rpc(SendTo.Server)] public void JoinDepositWithRpc(int[] picks, RpcParams rpc = default) =>
+            JoinDeposit(rpc.Receive.SenderClientId, picks ?? Array.Empty<int>());
+
+        void JoinDeposit(ulong actor, int[] picks)
         {
-            var actor = rpc.Receive.SenderClientId;
             if (!Throttle(actor) || !Model.CanAct(actor, Now) || !InDepositArea(actor)) return;
-            if (!Model.JoinDepositQueue(actor)) { Feedback(actor, "No depositable items. Your bag stays at risk until you join the queue."); return; }
+            if (!Model.JoinDepositQueue(actor, picks)) { Feedback(actor, "No depositable items. Your bag stays at risk until you join the queue."); return; }
             foreach (var guard in FindObjectsByType<CampusGuard>()) guard.DepositProtectionStarted(actor);
-            Feedback(actor, Model.CanReplaceDeposit(actor)
-                ? "A better-value item may replace the lowest item of that type in your list. Queue protection is active."
-                : "Xếp hàng, xếp hàng! Đồ đang ở vùng an toàn nha!");
+            // No banner here: the Deposit panel and the countdown ring already show the queue.
             UpdateDepositQueue(); SendPrivate(actor);
         }
 

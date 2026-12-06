@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Hustle.uss" />
     <Style src="HustleArt.uss" />
+    <Style src="Backpack.uss" />
     <ui:VisualElement class="screen" picking-mode="Ignore">
 
         <!-- In-round HUD. Numbers match GDD Figure 1.6-4. HustleUI sets the whole subtree to picking-mode Ignore. -->
@@ -108,7 +109,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:Label name="controlsHint" text="WASD move · Shift sprint · Hold E search / steal · E Shop / Deposit · Tab Item List · Esc Settings" class="controls-hint" />
+            <ui:Label name="controlsHint" text="WASD move · Shift sprint · Hold E search / steal · E Shop / Deposit · B Backpack · Tab Item List · Esc Settings" class="controls-hint" />
 
             <!-- Pre-Round Briefing: client-side and non-modal, shown for a few seconds when a round starts -->
             <ui:VisualElement name="briefingPanel" class="briefing hidden" picking-mode="Ignore">

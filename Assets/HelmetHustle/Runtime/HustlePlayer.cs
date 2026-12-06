@@ -187,6 +187,7 @@ namespace HelmetHustle
             if (keyboard == null) return;
             var ui = HustleUI.Instance;
             if (keyboard.tabKey.wasPressedThisFrame) ui?.ToggleMissionList();
+            if (keyboard.bKey.wasPressedThisFrame) ui?.ToggleBackpack();
             if (keyboard.escapeKey.wasPressedThisFrame) ui?.TogglePause();
 
             var actionBusy = match.LocalInteracting || match.LocalStealing;
@@ -227,7 +228,11 @@ namespace HelmetHustle
                     switch (target.interaction)
                     {
                         case InteractionKind.Shop: match.OpenShopRpc(); break;
-                        case InteractionKind.Deposit: match.JoinDepositRpc(); break;
+                        case InteractionKind.Deposit:
+                            // More items than the Item List still needs: the player picks which ones go in.
+                            if (ui != null && ui.NeedsDepositChoice(match)) ui.OpenDepositChoice();
+                            else match.JoinDepositRpc();
+                            break;
                         case InteractionKind.Trunk:
                         case InteractionKind.Raincoat:
                         case InteractionKind.Mirror:

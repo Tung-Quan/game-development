@@ -17,7 +17,7 @@ namespace HelmetHustle
     // Greybox screens of GDD 1.6 (Figures 1.6-2 to 1.6-4) on one UIDocument. Only client-replicated state is read:
     // HustleMatch NetworkVariables, LocalState, Notice, HustlePlayer.Local, guard modes and config. Never Model (host only).
     [RequireComponent(typeof(UIDocument))]
-    public sealed class HustleUI : MonoBehaviour
+    public sealed partial class HustleUI : MonoBehaviour
     {
         // Every element HustleUI looks up by name, with the type it expects. UITests checks Hustle.uxml against Types.
         public static class Names
@@ -189,7 +189,7 @@ namespace HelmetHustle
         readonly HashSet<FirstTimePrompts.Tip> shownTips = new HashSet<FirstTimePrompts.Tip>();
         float tipUntil;
 
-        public bool ModalOpen => missionOpen || settingsOpen || shopOpen || StoryOpen || HustleMatch.Instance == null || HustleMatch.Instance.Phase.Value != RoundPhase.Playing;
+        public bool ModalOpen => missionOpen || settingsOpen || shopOpen || backpackOpen || depositChoiceOpen || StoryOpen || HustleMatch.Instance == null || HustleMatch.Instance.Phase.Value != RoundPhase.Playing;
 
         public bool StoryOpen => storyFrame >= 0;
 
@@ -425,21 +425,21 @@ namespace HelmetHustle
             var match = HustleMatch.Instance;
             var playing = match != null && match.IsSpawned && match.Phase.Value == RoundPhase.Playing;
             if (!playing) return;
-            missionOpen = !missionOpen; settingsOpen = false; shopOpen = false;
+            missionOpen = !missionOpen; settingsOpen = false; shopOpen = false; CloseBag();
         }
 
         // Esc: closes a popup first, then leaves Character Selection, otherwise opens or closes Settings.
         public void TogglePause()
         {
             if (StoryOpen && !settingsOpen) { EndStory(); return; }
-            if (shopOpen || missionOpen) { shopOpen = false; missionOpen = false; return; }
+            if (shopOpen || missionOpen || backpackOpen || depositChoiceOpen) { shopOpen = false; missionOpen = false; CloseBag(); return; }
             if (characterOpen && !settingsOpen) { characterOpen = false; return; }
             SetSettingsOpen(!settingsOpen);
         }
 
         public void OpenShop()
         {
-            shopOpen = true; missionOpen = false; settingsOpen = false; shopOrderSent = false;
+            shopOpen = true; missionOpen = false; settingsOpen = false; shopOrderSent = false; CloseBag();
             lockpickCount?.SetValueWithoutNotify(1);
             wrenchCount?.SetValueWithoutNotify(1);
             var match = HustleMatch.Instance;
@@ -484,7 +484,7 @@ namespace HelmetHustle
         public void ShowConnectionError(string text)
         {
             SetText(menuStatus, text);
-            settingsOpen = false; missionOpen = false; shopOpen = false; characterOpen = false;
+            settingsOpen = false; missionOpen = false; shopOpen = false; characterOpen = false; CloseBag();
         }
 
         // Event banner (HUD 9). Notices from the host use it too; other systems can push broadcast events here.
@@ -545,7 +545,7 @@ namespace HelmetHustle
             // HustlePlayer forwards Esc while a local player exists; without one (menu, joining) Esc is read here.
             var keyboard = Keyboard.current;
             if (HustlePlayer.Local == null && keyboard != null && keyboard.escapeKey.wasPressedThisFrame) TogglePause();
-            if (phase != RoundPhase.Playing) { missionOpen = false; shopOpen = false; }
+            if (phase != RoundPhase.Playing) { missionOpen = false; shopOpen = false; CloseBag(); }
             if (!connected || phase != RoundPhase.Waiting) characterOpen = false;
             UpdateStory(connected, spawned, phase, match, keyboard);
             // Every frame, so the Results panel never shows the previous round's table when the phase flips.
@@ -595,6 +595,7 @@ namespace HelmetHustle
                 case RoundPhase.Results: RefreshResults(match, manager, finished); break;
             }
             if (shopOpen) RefreshShopSummary(match);
+            if (spawned && phase == RoundPhase.Playing) RefreshBag(match);
         }
 
         // ---- Countdown ring (post-submission polish): every short timer except the round clock -------------------
